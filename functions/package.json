@@ -1,0 +1,26 @@
+{
+  "name": "functions",
+  "private": true,
+  "engines": {
+    "node": "20"
+  },
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,auth,hosting",
+    "seed:members": "ts-node --transpile-only scripts/seedMembers.ts",
+    "seed:agenda": "ts-node --transpile-only scripts/seedAgenda.ts",
+    "seed": "npm run seed:members && npm run seed:agenda",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.11",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  }
+}

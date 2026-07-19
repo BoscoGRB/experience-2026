@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+functions/lib/
+web/dist/
+*.tsbuildinfo
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.local
+
+# Env / secrets (never commit real values)
+.env
+.env.local
+web/.env
+web/.env.local
+functions/.env
+functions/.env.local
+
+# Service account keys — never commit
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings (personal permission allowlist, not project config)
+.claude/settings.local.json

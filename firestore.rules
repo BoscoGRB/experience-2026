@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(memberId) {
+      return isSignedIn() && request.auth.uid == memberId;
+    }
+    function ownsExistingDoc() {
+      return isSignedIn() && resource.data.memberId == request.auth.uid;
+    }
+    function ownsIncomingDoc() {
+      return isSignedIn() && request.resource.data.memberId == request.auth.uid;
+    }
+    // Every member doc carries `sessionExpiresAt` (the same event-end
+    // cutoff for all 6 today, functions/src/config.ts EVENT_END). Reading
+    // it here — rather than hardcoding a date literal in this file — means
+    // the cutoff can change without redeploying rules, and Cloud Functions
+    // and Firestore rules enforce the exact same value.
+    function sessionActive(memberId) {
+      return get(/databases/$(database)/documents/members/$(memberId)).data.sessionExpiresAt > request.time;
+    }
+
+    // Member profile. Seeded and updated only via the Admin SDK (seed
+    // script, auth/session Cloud Functions), which bypasses these rules.
+    // A member may only ever read their own record, and only while their
+    // session is still active.
+    match /members/{memberId} {
+      allow read: if isOwner(memberId) && resource.data.sessionExpiresAt > request.time;
+      allow write: if false;
+
+      // Per-session completion state is unambiguously the member's own
+      // data, so it lives under their doc and they manage it directly.
+      match /progress/{sessionId} {
+        allow read, write: if isOwner(memberId) && sessionActive(memberId);
+      }
+    }
+
+    // Agenda content (days, sessions) is never read directly by clients.
+    // Progressive day-unlock depends on the server's real clock, and the
+    // brief requires that check to happen server-side — a direct Firestore
+    // read here would let a client see tomorrow's full schedule simply by
+    // querying the collection. All reads go through callable Cloud
+    // Functions using the Admin SDK instead.
+    match /days/{dayId} {
+      allow read, write: if false;
+    }
+    match /sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    // Q&A recap logs (logistics + content Issy). Written only by the Issy
+    // Cloud Function after anonymizing/scoping the entry; a member may
+    // read their own entries for the "My EGM" recap.
+    match /qaLogs/{logId} {
+      allow read: if ownsExistingDoc() && sessionActive(request.auth.uid);
+      allow write: if false;
+    }
+
+    // Game scores are low-stakes and generated entirely client-side, so a
+    // member may write their own directly without a Cloud Function.
+    match /gameScores/{scoreId} {
+      allow read: if ownsExistingDoc() && sessionActive(request.auth.uid);
+      allow create: if ownsIncomingDoc() && sessionActive(request.auth.uid);
+      allow update, delete: if ownsExistingDoc() && sessionActive(request.auth.uid);
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,40 @@
+// Shared across every Cloud Function so region stays in one place — the
+// brief requires EU data residency (europe-west4) for all backend logic.
+export const REGION = "europe-west4";
+
+export const TIMEZONE = "Europe/Amsterdam";
+
+// Day 1's full agenda becomes visible exactly here. Before this, the
+// landing page is still reachable and members can log in, but no
+// agenda/session content is shown (countdown instead) — enforced by the
+// agenda Cloud Function built in the screens milestone, not here.
+export const EVENT_START = new Date("2026-09-01T00:00:00+02:00");
+
+// Hard cutoff: no new logins and no existing session stays usable past
+// this instant. Stored on every member doc as `sessionExpiresAt` so both
+// Cloud Functions and Firestore rules can enforce it without duplicating
+// the literal date in firestore.rules.
+export const EVENT_END = new Date("2026-09-03T18:00:00+02:00");
+
+export type DayNumber = 1 | 2 | 3;
+
+interface DayBoundary {
+  dayNumber: DayNumber;
+  dayId: string;
+  start: Date;
+  end: Date;
+}
+
+// Explicit per-day windows rather than generic timezone math — the exact
+// 3 calendar days are known in advance, so this is simpler and more
+// auditable than reimplementing Europe/Amsterdam day-boundary conversion.
+// Day 3 ends at EVENT_END (18:00), not midnight.
+export const DAY_BOUNDARIES: DayBoundary[] = [
+  { dayNumber: 1, dayId: "day-1", start: EVENT_START, end: new Date("2026-09-02T00:00:00+02:00") },
+  { dayNumber: 2, dayId: "day-2", start: new Date("2026-09-02T00:00:00+02:00"), end: new Date("2026-09-03T00:00:00+02:00") },
+  { dayNumber: 3, dayId: "day-3", start: new Date("2026-09-03T00:00:00+02:00"), end: EVENT_END },
+];
+
+export function resolveDay(now: number): DayBoundary | undefined {
+  return DAY_BOUNDARIES.find((d) => now >= d.start.getTime() && now < d.end.getTime());
+}
