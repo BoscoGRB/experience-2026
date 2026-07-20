@@ -6,11 +6,13 @@ import { useAuth } from "../lib/AuthContext";
 import { useToday } from "../lib/TodayContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
+import IssyLogisticsChat from "../components/IssyLogisticsChat";
+import styles from "./SessionDetail.module.css";
 
 export default function SessionDetail() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const { user } = useAuth();
-  const { loading, getSession, refresh } = useToday();
+  const { data, loading, getSession, refresh } = useToday();
   const lang = useLang();
   const [completed, setCompleted] = useState(false);
   const [marking, setMarking] = useState(false);
@@ -48,16 +50,18 @@ export default function SessionDetail() {
     return (
       <main>
         <p>{t(lang, "sessionUnavailable")}</p>
-        <Link to="/today">{t(lang, "backToToday")}</Link>
+        <Link to="/home">{t(lang, "backToToday")}</Link>
       </main>
     );
   }
 
   return (
     <main>
-      <Link to="/today">← {t(lang, "backToToday")}</Link>
+      <Link to="/home" className={styles.back}>
+        ← {t(lang, "backToToday")}
+      </Link>
       <h1>{session.title}</h1>
-      <p>
+      <p className={styles.meta}>
         {new Date(session.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
         {" – "}
         {new Date(session.endTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {session.location} ·{" "}
@@ -68,7 +72,7 @@ export default function SessionDetail() {
       {session.materials.length > 0 && (
         <section aria-label={t(lang, "materials")}>
           <h2>{t(lang, "materials")}</h2>
-          <ul>
+          <ul className={styles.materials}>
             {session.materials.map((m, i) => (
               <li key={i}>
                 {m.type === "link" ? (
@@ -87,11 +91,17 @@ export default function SessionDetail() {
       )}
 
       {completed ? (
-        <Link to={`/session/${session.id}/issy`}>{t(lang, "askIssy")}</Link>
+        <Link to={`/session/${session.id}/issy`} className={styles.askIssyLink}>
+          {t(lang, "askIssy")}
+        </Link>
       ) : (
-        <button onClick={markAttended} disabled={marking}>
+        <button className={styles.primaryButton} onClick={markAttended} disabled={marking}>
           {marking ? t(lang, "marking") : t(lang, "markAttended")}
         </button>
+      )}
+
+      {data?.phase === "live" && (
+        <IssyLogisticsChat sessions={data.sessions} tomorrowTeaser={data.tomorrowTeaser} />
       )}
     </main>
   );

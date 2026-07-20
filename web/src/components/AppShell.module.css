@@ -1,0 +1,9 @@
+.shell {
+  min-height: 100%;
+}
+
+.content {
+  padding: 20px 16px calc(var(--nav-height) + 20px);
+  max-width: 640px;
+  margin: 0 auto;
+}

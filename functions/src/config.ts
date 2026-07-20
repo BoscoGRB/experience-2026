@@ -8,13 +8,27 @@ export const TIMEZONE = "Europe/Amsterdam";
 // landing page is still reachable and members can log in, but no
 // agenda/session content is shown (countdown instead) — enforced by the
 // agenda Cloud Function built in the screens milestone, not here.
-export const EVENT_START = new Date("2026-09-01T00:00:00+02:00");
+//
+// Emulator-only override: the real dates are in the future, which would
+// otherwise make it impossible to exercise the "live" agenda locally.
+// FUNCTIONS_EMULATOR is set automatically by `firebase emulators:start`
+// and is never present in production, so EVENT_START_OVERRIDE /
+// EVENT_END_OVERRIDE (ISO strings) have zero effect on deployed functions.
+const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
+
+export const EVENT_START =
+  isEmulator && process.env.EVENT_START_OVERRIDE
+    ? new Date(process.env.EVENT_START_OVERRIDE)
+    : new Date("2026-09-01T00:00:00+02:00");
 
 // Hard cutoff: no new logins and no existing session stays usable past
 // this instant. Stored on every member doc as `sessionExpiresAt` so both
 // Cloud Functions and Firestore rules can enforce it without duplicating
 // the literal date in firestore.rules.
-export const EVENT_END = new Date("2026-09-03T18:00:00+02:00");
+export const EVENT_END =
+  isEmulator && process.env.EVENT_END_OVERRIDE
+    ? new Date(process.env.EVENT_END_OVERRIDE)
+    : new Date("2026-09-03T18:00:00+02:00");
 
 export type DayNumber = 1 | 2 | 3;
 

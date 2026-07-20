@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
+import styles from "./Landing.module.css";
 
 const containerStyle: CSSProperties = {
   position: "relative",
@@ -53,11 +54,15 @@ export default function Landing() {
         />
       )}
       <div style={overlayStyle}>
-        <h1>{member?.name}</h1>
+        <h1 className={styles.heading}>{member?.name}</h1>
         <p>
-          <button onClick={() => navigate("/today")}>{t(lang, "start")}</button>
+          <button className={styles.startButton} onClick={() => navigate("/home")}>
+            {t(lang, "start")}
+          </button>
         </p>
-        <button onClick={() => signOut()}>{t(lang, "signOut")}</button>
+        <button className={styles.signOutButton} onClick={() => signOut()}>
+          {t(lang, "signOut")}
+        </button>
       </div>
     </main>
   );

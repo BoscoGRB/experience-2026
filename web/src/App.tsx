@@ -2,9 +2,15 @@ import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/AuthContext";
 import { TodayProvider } from "./lib/TodayContext";
+import AppShell from "./components/AppShell";
 import Login from "./screens/Login";
 import Landing from "./screens/Landing";
-import Today from "./screens/Today";
+import Home from "./screens/Home";
+import DayPlanning from "./screens/DayPlanning";
+import AskIssy from "./screens/AskIssy";
+import Games from "./screens/Games";
+import GamePlaceholder from "./screens/GamePlaceholder";
+import IssyRunner from "./screens/IssyRunner";
 import SessionDetail from "./screens/SessionDetail";
 import IssyPlaceholder from "./screens/IssyPlaceholder";
 
@@ -13,6 +19,16 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (status === "loading") return <p>Loading…</p>;
   if (status !== "signed-in") return <Navigate to="/login" replace />;
   return <>{children}</>;
+}
+
+// Bottom-tab screens and their sub-screens all get the persistent app
+// shell; only the login and hero/landing screens don't.
+function Tab({ children }: { children: ReactNode }) {
+  return (
+    <RequireAuth>
+      <AppShell>{children}</AppShell>
+    </RequireAuth>
+  );
 }
 
 export default function App() {
@@ -30,30 +46,14 @@ export default function App() {
                 </RequireAuth>
               }
             />
-            <Route
-              path="/today"
-              element={
-                <RequireAuth>
-                  <Today />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/session/:sessionId"
-              element={
-                <RequireAuth>
-                  <SessionDetail />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/session/:sessionId/issy"
-              element={
-                <RequireAuth>
-                  <IssyPlaceholder />
-                </RequireAuth>
-              }
-            />
+            <Route path="/home" element={<Tab><Home /></Tab>} />
+            <Route path="/day-planning" element={<Tab><DayPlanning /></Tab>} />
+            <Route path="/issy" element={<Tab><AskIssy /></Tab>} />
+            <Route path="/games" element={<Tab><Games /></Tab>} />
+            <Route path="/games/runner" element={<Tab><IssyRunner /></Tab>} />
+            <Route path="/games/:gameId" element={<Tab><GamePlaceholder /></Tab>} />
+            <Route path="/session/:sessionId" element={<Tab><SessionDetail /></Tab>} />
+            <Route path="/session/:sessionId/issy" element={<Tab><IssyPlaceholder /></Tab>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </TodayProvider>

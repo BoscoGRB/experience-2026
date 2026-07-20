@@ -1,0 +1,83 @@
+import { Link } from "react-router-dom";
+import { useToday } from "../lib/TodayContext";
+import { useAuth } from "../lib/AuthContext";
+import { useLang } from "../lib/useLang";
+import { t } from "../i18n";
+import { activityType } from "../lib/activityType";
+import { ACTIVITY_ICONS, AnimatedIconFrame } from "../icons";
+import Countdown from "../components/Countdown";
+import styles from "./Home.module.css";
+
+export default function Home() {
+  const { data, loading, error, refresh } = useToday();
+  const { member } = useAuth();
+  const lang = useLang();
+
+  if (loading && !data) return <main><p>{t(lang, "loadingToday")}</p></main>;
+  if (error) return <main><p role="alert">{t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday")}</p></main>;
+  if (!data) return null;
+
+  const firstName = member?.name?.split(" ")[0] ?? "";
+
+  if (data.phase === "countdown") {
+    return (
+      <main>
+        <h1 className={styles.heading}>{t(lang, "countdownTitle")}</h1>
+        <Countdown target={data.eventStart} onComplete={refresh} />
+        {data.teaser && <p>{data.teaser}</p>}
+      </main>
+    );
+  }
+
+  const now = Date.now();
+  const upcoming = data.sessions.filter((s) => new Date(s.endTime).getTime() > now);
+  const nextSession = upcoming[0];
+
+  return (
+    <main>
+      <h1 className={styles.heading}>
+        {t(lang, "welcomeHeading")}, {firstName}!
+      </h1>
+      <p className={styles.dayTitle}>{data.day.title}</p>
+
+      {nextSession && (
+        <Link to={`/session/${nextSession.id}`} className={styles.upNext}>
+          <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
+          <div className={styles.upNextTitle}>{nextSession.title}</div>
+          <div className={styles.upNextMeta}>
+            {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ·{" "}
+            {nextSession.location}
+          </div>
+        </Link>
+      )}
+
+      <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
+      <div className={styles.expectRow}>
+        {upcoming.map((s) => {
+          const Icon = ACTIVITY_ICONS[activityType(s)];
+          return (
+            <Link key={s.id} to={`/session/${s.id}`} className={styles.expectCard}>
+              <div className={styles.expectIcon}>
+                <AnimatedIconFrame motion="float">
+                  <Icon size={30} />
+                </AnimatedIconFrame>
+              </div>
+              <div className={styles.expectTime}>
+                {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </div>
+              <div className={styles.expectTitle}>{s.title}</div>
+            </Link>
+          );
+        })}
+      </div>
+
+      {data.tomorrowTeaser ? (
+        <p className={styles.tomorrow}>
+          {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
+        </p>
+      ) : (
+        <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
+      )}
+    </main>
+  );
+}

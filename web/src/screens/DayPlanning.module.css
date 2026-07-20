@@ -1,0 +1,92 @@
+.dayTitle {
+  color: var(--color-ink-muted);
+  margin-bottom: 24px;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 54px;
+  margin: 0;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  top: 8px;
+  bottom: 8px;
+  border-left: 2px dotted var(--color-border);
+}
+
+.row {
+  position: relative;
+  margin-bottom: 26px;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.row:last-child {
+  margin-bottom: 0;
+}
+
+.iconBadge {
+  position: absolute;
+  left: -54px;
+  top: -4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-card-bg);
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-heading);
+  z-index: 1;
+}
+
+.current .iconBadge {
+  background: var(--color-heading);
+  border-color: var(--color-heading);
+  color: var(--color-button-text);
+}
+
+.time {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--color-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.current .time {
+  color: var(--color-heading);
+}
+
+.badge {
+  background: var(--color-heading);
+  color: var(--color-button-text);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.title {
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.current .title {
+  color: var(--color-heading);
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+  margin-top: 2px;
+}
