@@ -52,3 +52,11 @@ export const DAY_BOUNDARIES: DayBoundary[] = [
 export function resolveDay(now: number): DayBoundary | undefined {
   return DAY_BOUNDARIES.find((d) => now >= d.start.getTime() && now < d.end.getTime());
 }
+
+// Important invariant: crossing a DAY_BOUNDARIES edge (e.g. midnight into
+// day 2) must never affect session validity. Only EVENT_END does that —
+// see sessionExpiresAt / sessionActive() in firestore.rules, which is
+// deliberately keyed off EVENT_END alone, not resolveDay(). Games and other
+// non-agenda screens should never call getToday or otherwise depend on
+// resolveDay, so a day rollover can't interrupt something already in
+// progress there.

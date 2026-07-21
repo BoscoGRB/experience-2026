@@ -14,7 +14,7 @@ export default function Games() {
         {GAMES.map((g) => (
           <Link
             key={g.id}
-            to={g.ready ? "/games/runner" : `/games/${g.id}`}
+            to={g.ready && g.route ? g.route : `/games/${g.id}`}
             className={`${styles.tile} ${g.ready ? styles.tileReady : ""}`}
           >
             <g.Icon size={30} />

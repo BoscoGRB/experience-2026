@@ -1,0 +1,151 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.intro {
+  color: var(--color-ink-muted);
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 450px;
+  margin-bottom: 12px;
+}
+
+.newGameButton {
+  background: var(--color-chat-chip);
+  color: var(--color-button-text);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 450px;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  background: var(--color-card-bg);
+  border: 2px solid var(--color-heading);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.cell {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--color-heading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.given {
+  background: #f1efe9;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.filled {
+  color: var(--color-heading);
+}
+
+.conflict {
+  color: var(--color-danger);
+}
+
+.peer {
+  background: #eef1ea;
+}
+
+.sameValue {
+  background: #e2e8db;
+}
+
+.selected {
+  background: #d9e3d7;
+}
+
+.thickRight {
+  border-right: 2px solid var(--color-heading);
+}
+
+.thickBottom {
+  border-bottom: 2px solid var(--color-heading);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(248, 247, 244, 0.94);
+  text-align: center;
+  padding: 20px;
+}
+
+.overlayTitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-heading);
+  font-size: 1.3rem;
+}
+
+.primaryButton {
+  background: var(--color-chat-chip);
+  color: var(--color-button-text);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 12px 28px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 450px;
+  margin-top: 16px;
+}
+
+.padButton {
+  background: var(--color-chat-chip);
+  color: var(--color-button-text);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 14px 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.padButton:disabled {
+  opacity: 0.4;
+}
+
+.padClear {
+  background: var(--color-ink-muted);
+  font-size: 0.75rem;
+}

@@ -64,15 +64,31 @@
   margin-top: 6px;
 }
 
-.jumpButton {
+.controls {
+  display: flex;
+  gap: 10px;
   width: 100%;
   max-width: 560px;
   margin-top: 14px;
-  background: var(--color-heading);
-  color: var(--color-button-text);
+}
+
+.jumpButton,
+.duckButton {
+  flex: 1;
   border: none;
   border-radius: var(--radius-lg);
   padding: 16px;
   font-weight: 700;
   font-size: 1rem;
+  color: var(--color-button-text);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.jumpButton {
+  background: var(--color-heading);
+}
+
+.duckButton {
+  background: var(--color-chat-chip);
 }

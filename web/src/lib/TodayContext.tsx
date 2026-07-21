@@ -23,6 +23,13 @@ type TodayState = {
 
 const TodayContext = createContext<TodayState | null>(null);
 
+// Deliberately fetched on demand (sign-in, or a screen's own mount effect)
+// rather than polled on an interval — a day-boundary rollover (e.g.
+// midnight into the next event day) should only ever change what Home/Day
+// Planning/Ask Issy show the *next* time they're visited, never interrupt
+// whatever's already on screen. Game screens don't use this context at all
+// for exactly that reason: they must stay unaffected by agenda day changes.
+
 export function TodayProvider({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const [data, setData] = useState<TodayResult | null>(null);
