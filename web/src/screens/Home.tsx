@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import { activityType } from "../lib/activityType";
 import { ACTIVITY_ICONS, AnimatedIconFrame } from "../icons";
 import Countdown from "../components/Countdown";
+import ScreenHeader from "../components/ScreenHeader";
 import styles from "./Home.module.css";
 
 export default function Home() {
@@ -13,19 +14,31 @@ export default function Home() {
   const { member } = useAuth();
   const lang = useLang();
 
-  if (loading && !data) return <main><p>{t(lang, "loadingToday")}</p></main>;
-  if (error) return <main><p role="alert">{t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday")}</p></main>;
+  if (loading && !data) {
+    return (
+      <ScreenHeader title={t(lang, "loadingToday")}>
+        <p>{t(lang, "loadingToday")}</p>
+      </ScreenHeader>
+    );
+  }
+  if (error) {
+    const message = t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday");
+    return (
+      <ScreenHeader title={message}>
+        <p role="alert">{message}</p>
+      </ScreenHeader>
+    );
+  }
   if (!data) return null;
 
   const firstName = member?.name?.split(" ")[0] ?? "";
 
   if (data.phase === "countdown") {
     return (
-      <main>
-        <h1 className={styles.heading}>{t(lang, "countdownTitle")}</h1>
+      <ScreenHeader title={t(lang, "countdownTitle")}>
         <Countdown target={data.eventStart} onComplete={refresh} />
         {data.teaser && <p>{data.teaser}</p>}
-      </main>
+      </ScreenHeader>
     );
   }
 
@@ -34,23 +47,22 @@ export default function Home() {
   const nextSession = upcoming[0];
 
   return (
-    <main>
-      <h1 className={styles.heading}>
-        {t(lang, "welcomeHeading")}, {firstName}!
-      </h1>
-      <p className={styles.dayTitle}>{data.day.title}</p>
-
-      {nextSession && (
-        <Link to={`/session/${nextSession.id}`} className={styles.upNext}>
-          <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
-          <div className={styles.upNextTitle}>{nextSession.title}</div>
-          <div className={styles.upNextMeta}>
-            {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ·{" "}
-            {nextSession.location}
-          </div>
-        </Link>
-      )}
-
+    <ScreenHeader
+      title={`${t(lang, "welcomeHeading")}, ${firstName}!`}
+      subtitle={data.day.title}
+      floatingCard={
+        nextSession && (
+          <Link to={`/session/${nextSession.id}`} className={styles.upNext}>
+            <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
+            <div className={styles.upNextTitle}>{nextSession.title}</div>
+            <div className={styles.upNextMeta}>
+              {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ·{" "}
+              {nextSession.location}
+            </div>
+          </Link>
+        )
+      }
+    >
       <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
       <div className={styles.expectRow}>
         {upcoming.map((s) => {
@@ -78,6 +90,6 @@ export default function Home() {
       ) : (
         <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
       )}
-    </main>
+    </ScreenHeader>
   );
 }

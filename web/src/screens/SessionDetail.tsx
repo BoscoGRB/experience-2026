@@ -7,6 +7,7 @@ import { useToday } from "../lib/TodayContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import IssyLogisticsChat from "../components/IssyLogisticsChat";
+import ScreenHeader from "../components/ScreenHeader";
 import styles from "./SessionDetail.module.css";
 
 export default function SessionDetail() {
@@ -44,29 +45,32 @@ export default function SessionDetail() {
     }
   }
 
-  if (loading && !session) return <main><p>{t(lang, "loadingSession")}</p></main>;
-
-  if (!session) {
+  if (loading && !session) {
     return (
-      <main>
-        <p>{t(lang, "sessionUnavailable")}</p>
-        <Link to="/home">{t(lang, "backToToday")}</Link>
-      </main>
+      <ScreenHeader title={t(lang, "loadingSession")}>
+        <p>{t(lang, "loadingSession")}</p>
+      </ScreenHeader>
     );
   }
 
+  if (!session) {
+    return (
+      <ScreenHeader title={t(lang, "sessionUnavailable")}>
+        <p>{t(lang, "sessionUnavailable")}</p>
+        <Link to="/home">{t(lang, "backToToday")}</Link>
+      </ScreenHeader>
+    );
+  }
+
+  const meta = `${new Date(session.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – ${new Date(
+    session.endTime
+  ).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${session.location} · ${session.host}`;
+
   return (
-    <main>
+    <ScreenHeader title={session.title} subtitle={meta}>
       <Link to="/home" className={styles.back}>
         ← {t(lang, "backToToday")}
       </Link>
-      <h1>{session.title}</h1>
-      <p className={styles.meta}>
-        {new Date(session.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-        {" – "}
-        {new Date(session.endTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {session.location} ·{" "}
-        {session.host}
-      </p>
       <p>{session.description}</p>
 
       {session.materials.length > 0 && (
@@ -103,6 +107,6 @@ export default function SessionDetail() {
       {data?.phase === "live" && (
         <IssyLogisticsChat sessions={data.sessions} tomorrowTeaser={data.tomorrowTeaser} />
       )}
-    </main>
+    </ScreenHeader>
   );
 }

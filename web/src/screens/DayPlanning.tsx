@@ -5,23 +5,36 @@ import { t } from "../i18n";
 import { activityType } from "../lib/activityType";
 import { ACTIVITY_ICONS } from "../icons";
 import Countdown from "../components/Countdown";
+import ScreenHeader from "../components/ScreenHeader";
 import styles from "./DayPlanning.module.css";
 
 export default function DayPlanning() {
   const { data, loading, error, refresh } = useToday();
   const lang = useLang();
 
-  if (loading && !data) return <main><p>{t(lang, "loadingToday")}</p></main>;
-  if (error) return <main><p role="alert">{t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday")}</p></main>;
+  if (loading && !data) {
+    return (
+      <ScreenHeader title={t(lang, "loadingToday")}>
+        <p>{t(lang, "loadingToday")}</p>
+      </ScreenHeader>
+    );
+  }
+  if (error) {
+    const message = t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday");
+    return (
+      <ScreenHeader title={message}>
+        <p role="alert">{message}</p>
+      </ScreenHeader>
+    );
+  }
   if (!data) return null;
 
   if (data.phase === "countdown") {
     return (
-      <main>
-        <h1>{t(lang, "countdownTitle")}</h1>
+      <ScreenHeader title={t(lang, "countdownTitle")}>
         <Countdown target={data.eventStart} onComplete={refresh} />
         {data.teaser && <p>{data.teaser}</p>}
-      </main>
+      </ScreenHeader>
     );
   }
 
@@ -29,10 +42,7 @@ export default function DayPlanning() {
   const nextSessionId = data.sessions.find((s) => new Date(s.endTime).getTime() > now)?.id;
 
   return (
-    <main>
-      <h1>{t(lang, "navDayPlanning")}</h1>
-      <p className={styles.dayTitle}>{data.day.title}</p>
-
+    <ScreenHeader title={t(lang, "navDayPlanning")} subtitle={data.day.title}>
       <ul className={styles.timeline}>
         {data.sessions.map((s) => {
           const Icon = ACTIVITY_ICONS[activityType(s)];
@@ -54,6 +64,6 @@ export default function DayPlanning() {
           );
         })}
       </ul>
-    </main>
+    </ScreenHeader>
   );
 }

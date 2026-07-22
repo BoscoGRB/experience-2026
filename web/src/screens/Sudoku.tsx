@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useLang } from "../lib/useLang";
 import { useWakeLock } from "../lib/useWakeLock";
+import ScreenHeader from "../components/ScreenHeader";
+import GameSubNav from "../components/GameSubNav";
 import { t } from "../i18n";
 import { generatePuzzle, findConflicts, isSolved, type Grid } from "../lib/sudoku";
 import styles from "./Sudoku.module.css";
@@ -71,10 +72,9 @@ export default function Sudoku() {
   const noSelectionOrLocked = !selected || solved || isGiven(selected.row, selected.col);
 
   return (
-    <main className={styles.wrap}>
-      <Link to="/games">← {t(lang, "gameBackToGames")}</Link>
-      <h1>Sudoku</h1>
-      <p className={styles.intro}>{t(lang, "sudokuHint")}</p>
+    <ScreenHeader title="Sudoku">
+    <div className={styles.wrap}>
+      <GameSubNav helpText={t(lang, "sudokuHint")} />
 
       <div className={styles.headerRow}>
         <button type="button" className={styles.newGameButton} onClick={newGame}>
@@ -127,6 +127,7 @@ export default function Sudoku() {
           {t(lang, "sudokuClear")}
         </button>
       </div>
-    </main>
+    </div>
+    </ScreenHeader>
   );
 }

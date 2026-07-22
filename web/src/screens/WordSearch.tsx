@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useLang } from "../lib/useLang";
 import { useWakeLock } from "../lib/useWakeLock";
+import ScreenHeader from "../components/ScreenHeader";
+import GameSubNav from "../components/GameSubNav";
 import { t, type Language } from "../i18n";
 import { generateWordSearch, straightLine, cellsMatch, type Cell, type WordSearchPuzzle } from "../lib/wordSearch";
 import styles from "./WordSearch.module.css";
@@ -211,10 +212,9 @@ export default function WordSearch() {
   const dutchEntries = game.entries.filter((e) => e.category === "dutch" && placedWords.has(e.word));
 
   return (
-    <main className={styles.wrap}>
-      <Link to="/games">← {t(lang, "gameBackToGames")}</Link>
-      <h1>Woordzoeker</h1>
-      <p className={styles.intro}>{t(lang, "wordSearchHint")}</p>
+    <ScreenHeader title="Woordzoeker">
+    <div className={styles.wrap}>
+      <GameSubNav helpText={t(lang, "wordSearchHint")} />
 
       <div className={styles.headerRow}>
         <button type="button" className={styles.newGameButton} onClick={newGame}>
@@ -272,6 +272,7 @@ export default function WordSearch() {
           </div>
         )}
       </div>
-    </main>
+    </div>
+    </ScreenHeader>
   );
 }

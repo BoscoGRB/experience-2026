@@ -1,0 +1,110 @@
+.page {
+  min-height: 100%;
+}
+
+.header {
+  position: relative;
+  background: var(--header-gradient);
+  overflow: hidden;
+  padding: 14px 16px 30px;
+  border-radius: 0 0 28px 28px;
+}
+
+.headerGlow {
+  position: absolute;
+  inset: 0;
+  background: var(--header-glow);
+  pointer-events: none;
+}
+
+.topRow {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+  margin-bottom: 6px;
+}
+
+.themeToggle {
+  width: var(--header-toggle-size);
+  height: var(--header-toggle-size);
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo {
+  height: 38px;
+  width: auto;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Bleeds edge-to-edge across the full header, ignoring .header's own
+   horizontal padding (which the rest of the header content still uses).
+   aspect-ratio matches the source PNG (1600x496) exactly, so at typical
+   phone widths the image renders at its true full-bleed size with zero
+   cropping/letterboxing — max-height only guards against the banner
+   growing absurdly tall on very wide (desktop) viewports. */
+.banner {
+  position: relative;
+  display: block;
+  width: calc(100% + 32px);
+  margin: 0 -16px 12px;
+  aspect-ratio: 1600 / 496;
+  max-height: 140px;
+  object-fit: contain;
+  object-position: left center;
+  z-index: 1;
+}
+
+.titleBlock {
+  position: relative;
+  z-index: 2;
+}
+
+.title {
+  font-family: var(--font-heading);
+  color: var(--header-text);
+  font-weight: 600;
+  font-size: 1.7rem;
+  margin: 0 0 2px;
+}
+
+.subtitle {
+  color: var(--header-text-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* Sits as a sibling AFTER .header (not nested inside it) and is pulled up
+   with a negative margin so it overlaps the header's bottom edge —
+   nesting it inside .header would clip it via that element's
+   overflow:hidden (needed there for the glow effect). */
+.floatingCardWrap {
+  position: relative;
+  z-index: 3;
+  margin: -34px auto 0;
+  padding: 0 16px;
+  max-width: 640px;
+  box-sizing: border-box;
+}
+
+.floatingCard {
+  background: var(--color-card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 30px rgba(3, 0, 55, 0.22);
+  padding: 16px 18px;
+}
+
+.body {
+  padding: 20px 16px calc(var(--nav-height) + 20px);
+  max-width: 640px;
+  margin: 0 auto;
+}

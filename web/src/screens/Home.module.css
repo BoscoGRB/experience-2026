@@ -1,20 +1,7 @@
-.heading {
-  margin-bottom: 4px;
-}
-
-.dayTitle {
-  color: var(--color-ink-muted);
-  margin-bottom: 20px;
-}
-
 .upNext {
-  background: var(--color-upnext-bg);
-  color: var(--color-button-text);
-  border-radius: var(--radius-lg);
-  padding: 18px 20px;
-  margin-bottom: 28px;
   display: block;
   text-decoration: none;
+  color: inherit;
 }
 
 .upNextLabel {
@@ -22,20 +9,21 @@
   letter-spacing: 0.06em;
   font-size: 0.7rem;
   font-weight: 700;
-  opacity: 0.85;
+  color: var(--color-chat-chip);
   margin-bottom: 6px;
 }
 
 .upNextTitle {
   font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.2rem;
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--color-ink);
   margin-bottom: 6px;
 }
 
 .upNextMeta {
-  font-size: 0.9rem;
-  opacity: 0.95;
+  font-size: 0.88rem;
+  color: var(--color-ink-muted);
 }
 
 .sectionTitle {

@@ -6,7 +6,7 @@
 
 .tile {
   background: var(--color-games-tile);
-  color: var(--color-button-text);
+  color: var(--color-games-tile-text);
   border-radius: var(--radius-lg);
   padding: 18px 14px;
   text-decoration: none;
@@ -20,6 +20,7 @@
 
 .tileReady {
   background: var(--color-heading);
+  color: var(--color-button-text);
 }
 
 .tileName {

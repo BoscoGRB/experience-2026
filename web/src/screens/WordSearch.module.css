@@ -4,14 +4,6 @@
   align-items: center;
 }
 
-.intro {
-  color: var(--color-ink-muted);
-  font-size: 0.85rem;
-  margin-bottom: 14px;
-  max-width: 480px;
-  text-align: center;
-}
-
 .headerRow {
   display: flex;
   justify-content: flex-end;
@@ -63,6 +55,10 @@
   background: #d9e3d7;
 }
 
+:global([data-theme="dark"]) .selected {
+  background: #33396e;
+}
+
 .foundTheme {
   background: var(--color-heading);
   color: var(--color-button-text);
@@ -89,6 +85,10 @@
   background: rgba(248, 247, 244, 0.94);
   text-align: center;
   padding: 20px;
+}
+
+:global([data-theme="dark"]) .overlay {
+  background: rgba(17, 20, 42, 0.94);
 }
 
 .overlayTitle {
@@ -144,6 +144,10 @@
   color: var(--color-ink);
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+:global([data-theme="dark"]) .wordChip {
+  background: #232852;
 }
 
 .wordChipFound {

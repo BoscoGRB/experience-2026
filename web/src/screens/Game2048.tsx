@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
 import { useLang } from "../lib/useLang";
+import { useTheme } from "../lib/ThemeContext";
 import { useWakeLock } from "../lib/useWakeLock";
+import ScreenHeader from "../components/ScreenHeader";
+import GameSubNav from "../components/GameSubNav";
 import { t } from "../i18n";
 import {
   hasAnyMoveLeft,
@@ -16,26 +18,44 @@ import {
 } from "../lib/game2048";
 import styles from "./Game2048.module.css";
 
-// Same light-to-heading-green ramp the app already uses, then a gold family
-// for the big tiles (1024+) — a calm puzzle palette, not arcade colors.
+// Light-blue-to-Persian-Blue ramp matching the ISS brand system, then a
+// sand/gold family for the big tiles (1024+) — a calm puzzle palette, not
+// arcade colors. Dark mode gets its own ramp (toward Azure Blue) rather
+// than an inverted/filtered version of this one.
 const TILE_COLORS: Array<{ value: number; bg: string; text: string }> = [
-  { value: 2, bg: "#eef1ea", text: "#2f3437" },
-  { value: 4, bg: "#e2e8db", text: "#2f3437" },
-  { value: 8, bg: "#c9d5bd", text: "#2f3437" },
-  { value: 16, bg: "#aec49b", text: "#2f3437" },
-  { value: 32, bg: "#93b382", text: "#f8f7f4" },
-  { value: 64, bg: "#7a9d6c", text: "#f8f7f4" },
-  { value: 128, bg: "#668a5a", text: "#f8f7f4" },
-  { value: 256, bg: "#557a4c", text: "#f8f7f4" },
-  { value: 512, bg: "#46693f", text: "#f8f7f4" },
-  { value: 1024, bg: "#c9a568", text: "#2f3437" },
-  { value: 2048, bg: "#b98f4a", text: "#f8f7f4" },
-  { value: 4096, bg: "#a97d34", text: "#f8f7f4" },
+  { value: 2, bg: "#eef2fb", text: "#1c1e2b" },
+  { value: 4, bg: "#dbe4f7", text: "#1c1e2b" },
+  { value: 8, bg: "#b9caf0", text: "#1c1e2b" },
+  { value: 16, bg: "#93abe6", text: "#1c1e2b" },
+  { value: 32, bg: "#6f8edb", text: "#ffffff" },
+  { value: 64, bg: "#4a70d0", text: "#ffffff" },
+  { value: 128, bg: "#2c58c9", text: "#ffffff" },
+  { value: 256, bg: "#1a46c4", text: "#ffffff" },
+  { value: 512, bg: "#153ac7", text: "#ffffff" },
+  { value: 1024, bg: "#decfb9", text: "#1c1e2b" },
+  { value: 2048, bg: "#c2a06a", text: "#ffffff" },
+  { value: 4096, bg: "#a9854a", text: "#ffffff" },
 ];
 
-function tileVisual(value: number) {
-  let match = TILE_COLORS[0];
-  for (const entry of TILE_COLORS) {
+const TILE_COLORS_DARK: Array<{ value: number; bg: string; text: string }> = [
+  { value: 2, bg: "#232852", text: "#eceef5" },
+  { value: 4, bg: "#262d5e", text: "#eceef5" },
+  { value: 8, bg: "#2b3570", text: "#eceef5" },
+  { value: 16, bg: "#2f3d85", text: "#eceef5" },
+  { value: 32, bg: "#2f4bab", text: "#ffffff" },
+  { value: 64, bg: "#2a5cc4", text: "#ffffff" },
+  { value: 128, bg: "#1f6fe0", text: "#ffffff" },
+  { value: 256, bg: "#0084ff", text: "#ffffff" },
+  { value: 512, bg: "#0073df", text: "#ffffff" },
+  { value: 1024, bg: "#decfb9", text: "#1c1e2b" },
+  { value: 2048, bg: "#c2a06a", text: "#ffffff" },
+  { value: 4096, bg: "#a9854a", text: "#ffffff" },
+];
+
+function tileVisual(value: number, dark: boolean) {
+  const ramp = dark ? TILE_COLORS_DARK : TILE_COLORS;
+  let match = ramp[0];
+  for (const entry of ramp) {
     if (value >= entry.value) match = entry;
   }
   return match;
@@ -53,6 +73,7 @@ const MOVE_LOCK_MS = 130;
 export default function Game2048() {
   const lang = useLang();
   const { user } = useAuth();
+  const { theme } = useTheme();
   useWakeLock();
   const storageKey = highScoreKey(user?.uid);
 
@@ -154,10 +175,9 @@ export default function Game2048() {
   }
 
   return (
-    <main className={styles.wrap}>
-      <Link to="/games">← {t(lang, "gameBackToGames")}</Link>
-      <h1>2048</h1>
-      <p className={styles.intro}>{t(lang, "game2048Hint")}</p>
+    <ScreenHeader title="2048">
+    <div className={styles.wrap}>
+      <GameSubNav helpText={t(lang, "game2048Hint")} />
 
       <div className={styles.headerRow}>
         <div className={styles.scoreCard}>
@@ -182,7 +202,7 @@ export default function Game2048() {
         </div>
         <div className={styles.tileLayer} ref={layerRef}>
           {tiles.map((tile) => {
-            const visual = tileVisual(tile.value);
+            const visual = tileVisual(tile.value, theme === "dark");
             return (
               <div
                 key={tile.id}
@@ -227,8 +247,7 @@ export default function Game2048() {
           </div>
         )}
       </div>
-
-      <p className={styles.hint}>{t(lang, "game2048Controls")}</p>
-    </main>
+    </div>
+    </ScreenHeader>
   );
 }

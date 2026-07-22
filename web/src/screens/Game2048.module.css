@@ -4,12 +4,6 @@
   align-items: center;
 }
 
-.intro {
-  color: var(--color-ink-muted);
-  font-size: 0.85rem;
-  margin-bottom: 14px;
-}
-
 .headerRow {
   display: flex;
   align-items: center;
@@ -131,6 +125,10 @@
   padding: 20px;
 }
 
+:global([data-theme="dark"]) .overlay {
+  background: rgba(17, 20, 42, 0.94);
+}
+
 .overlayTitle {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -163,10 +161,3 @@
   font-size: 0.85rem;
 }
 
-.hint {
-  color: var(--color-ink-muted);
-  font-size: 0.8rem;
-  margin-top: 16px;
-  text-align: center;
-  max-width: 380px;
-}

@@ -33,12 +33,7 @@ export default function IssyLogisticsChat({
 
   return (
     <section className={styles.card} aria-label={t(lang, "issyLogisticsHeading")}>
-      {greeting && (
-        <>
-          <h1 className={styles.heading}>{t(lang, "issyLogisticsHeading")}</h1>
-          <p className={styles.intro}>{t(lang, "issyGreeting")}</p>
-        </>
-      )}
+      {greeting && <p className={styles.intro}>{t(lang, "issyGreeting")}</p>}
 
       {messages.length > 0 && (
         <div className={styles.messages} aria-live="polite">

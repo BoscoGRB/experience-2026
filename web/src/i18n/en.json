@@ -61,7 +61,6 @@
   "game2048WonBody": "Nice work. Keep playing to go further, or start a new game.",
   "game2048KeepPlaying": "Keep playing",
   "game2048Lost": "No more moves",
-  "game2048Controls": "Swipe in any direction, or use the arrow keys.",
   "sudokuHint": "Tap a cell, then use the number pad. Conflicts are highlighted, but you can always fix them yourself.",
   "sudokuNewPuzzle": "New puzzle",
   "sudokuSolved": "Solved! Nicely done.",
@@ -133,5 +132,10 @@
   "wordSearchNewPuzzle": "New puzzle",
   "wordSearchSolved": "All words found! Well done.",
   "wordSearchThemeWords": "Mission words",
-  "wordSearchDutchWords": "Dutch words"
+  "wordSearchDutchWords": "Dutch words",
+  "themeToggleToDark": "Switch to dark mode",
+  "themeToggleToLight": "Switch to light mode",
+  "gameNavHome": "home",
+  "gameNavBack": "back",
+  "gameNavHelp": "How to play"
 }

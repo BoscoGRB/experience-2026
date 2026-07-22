@@ -61,7 +61,6 @@
   "game2048WonBody": "Goed gedaan. Speel verder voor meer, of begin een nieuw spel.",
   "game2048KeepPlaying": "Verder spelen",
   "game2048Lost": "Geen zetten meer",
-  "game2048Controls": "Swipe in een richting, of gebruik de pijltjestoetsen.",
   "sudokuHint": "Tik op een vakje en gebruik het cijferpaneel. Conflicten worden gemarkeerd, maar je kunt ze zelf herstellen.",
   "sudokuNewPuzzle": "Nieuwe puzzel",
   "sudokuSolved": "Opgelost! Goed gedaan.",
@@ -133,5 +132,10 @@
   "wordSearchNewPuzzle": "Nieuwe puzzel",
   "wordSearchSolved": "Alle woorden gevonden! Goed gedaan.",
   "wordSearchThemeWords": "Missiewoorden",
-  "wordSearchDutchWords": "Nederlandse woorden"
+  "wordSearchDutchWords": "Nederlandse woorden",
+  "themeToggleToDark": "Schakel naar donkere modus",
+  "themeToggleToLight": "Schakel naar lichte modus",
+  "gameNavHome": "home",
+  "gameNavBack": "terug",
+  "gameNavHelp": "Hoe te spelen"
 }

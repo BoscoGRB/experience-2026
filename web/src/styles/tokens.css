@@ -1,34 +1,77 @@
-/* Design tokens from the Canva reference — deliberately separate from any
-   ISS standard brand palette. Keep every color reference in the app going
-   through one of these so the palette stays swappable in one place. */
+/* ISS brand design system ("Hero Header" direction) — the MT's final,
+   permanent look & feel, applied app-wide. Keep every color reference in
+   the app going through one of these so both palettes stay swappable in
+   one place. Dark mode overrides live in the `[data-theme="dark"]` block
+   below; never invert colors ad hoc in a component. */
 :root {
-  --color-heading: #5d7b63;
-  --color-upnext-bg: #8a9c8a;
-  --color-ink: #2f3437;
-  --color-bg: #f8f7f4;
-  --color-button-text: #f8f7f4;
-  --color-scroll-control: #d9d9d9;
-  --color-chat-bg: #ffffff;
-  --color-chat-chip: #4e6b56;
+  /* Raw ISS brand colors — reference these directly only when building a
+     new semantic token below, not from components. */
+  --brand-dark-navy: #030037;
+  --brand-persian-blue: #153ac7;
+  --brand-azure-blue: #0084ff;
+  --brand-sand: #decfb9;
+  --brand-grey: #858585;
+  --brand-white: #ffffff;
 
-  /* Not given directly in the brief — derived to round out the system. */
+  /* Header — dark navy gradient block shown at the top of every screen,
+     identical in light and dark mode (it already reads as "dark"). */
+  --header-gradient: linear-gradient(180deg, #2f5fd6 0%, #153ac7 55%, #030037 100%);
+  --header-glow: radial-gradient(circle at 28% -10%, rgba(0, 132, 255, 0.45), transparent 60%);
+  --header-text: var(--brand-white);
+  --header-text-muted: rgba(255, 255, 255, 0.75);
+
+  /* Semantic tokens — light mode (default) */
+  --color-heading: var(--brand-dark-navy);
+  --color-ink: #1c1e2b;
+  --color-ink-muted: var(--brand-grey);
+  --color-bg: #f7f8fb;
   --color-card-bg: #ffffff;
-  --color-border: #e5e2db;
-  --color-ink-muted: #6b7275;
-  --color-games-tile: #c9a568; /* muted gold, same warmth family as the Canva ref */
+  --color-chat-bg: #ffffff;
+  --color-border: #e6e6ec;
+  --color-button-text: #ffffff;
+  --color-scroll-control: #eef1f6;
+  --color-chat-chip: var(--brand-azure-blue);
+  --color-games-tile: var(--brand-sand);
+  --color-games-tile-text: var(--brand-dark-navy);
   --color-danger: #b3543f;
 
-  --font-heading: "Poppins", ui-rounded, "Segoe UI Rounded", system-ui, sans-serif;
-  --font-body: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Retained for any not-yet-migrated reference — same role as
+     --color-chat-chip (primary accent). */
+  --color-upnext-bg: var(--brand-persian-blue);
+
+  --font-heading: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Poppins", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 2px 10px rgba(47, 52, 55, 0.08);
+  --shadow-card: 0 8px 24px rgba(3, 0, 55, 0.1);
 
   /* Bottom tab bar height, used to pad scrollable content so the last
      item never sits underneath the fixed bar. */
   --nav-height: 76px;
+  --header-toggle-size: 36px;
+}
+
+/* Dark mode — proper dark surfaces, not an inversion filter. The header
+   above stays exactly the same in both modes by design. */
+:root[data-theme="dark"] {
+  --color-heading: var(--brand-azure-blue);
+  --color-ink: #eceef5;
+  --color-ink-muted: #9a9fb5;
+  --color-bg: #11142a;
+  --color-card-bg: #1b1f3a;
+  --color-chat-bg: #1b1f3a;
+  --color-border: #2b3055;
+  --color-button-text: #ffffff;
+  --color-scroll-control: #171b34;
+  --color-chat-chip: var(--brand-azure-blue);
+  --color-games-tile: var(--brand-sand);
+  --color-games-tile-text: var(--brand-dark-navy);
+  --color-danger: #e0705a;
+  --color-upnext-bg: var(--brand-azure-blue);
+
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
 }

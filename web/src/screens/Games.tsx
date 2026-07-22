@@ -2,14 +2,14 @@ import { Link } from "react-router-dom";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { GAMES } from "../lib/games";
+import ScreenHeader from "../components/ScreenHeader";
 import styles from "./Games.module.css";
 
 export default function Games() {
   const lang = useLang();
 
   return (
-    <main>
-      <h1>{t(lang, "navGames")}</h1>
+    <ScreenHeader title={t(lang, "navGames")}>
       <div className={styles.grid}>
         {GAMES.map((g) => (
           <Link
@@ -25,6 +25,6 @@ export default function Games() {
           </Link>
         ))}
       </div>
-    </main>
+    </ScreenHeader>
   );
 }

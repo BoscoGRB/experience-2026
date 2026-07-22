@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../lib/AuthContext";
 import { useLang } from "../lib/useLang";
+import { useTheme } from "../lib/ThemeContext";
 import { useWakeLock } from "../lib/useWakeLock";
+import ScreenHeader from "../components/ScreenHeader";
+import GameSubNav from "../components/GameSubNav";
 import { t } from "../i18n";
 import styles from "./IssyRunner.module.css";
 
 // Character + scene palette. Deliberately its own thing (not the app's UI
 // tokens) — this is set dressing for a bright ISS office interior, not
-// chrome, but a couple of app colors (heading green, games gold) are reused
-// for the plants/desks so it still feels part of the same world.
-const COLORS = {
+// chrome. Two full variants (bright daytime / calm dusk) rather than a
+// filter over one palette, selected by the header's dark-mode toggle.
+const COLORS_LIGHT = {
   wall: "#fdf5e6",
   wallGlow: "#fffaf0",
   floor: "#f1ead8",
@@ -20,7 +22,6 @@ const COLORS = {
   plantPot: "#c07a52",
   plantLeaf: "#5d7b63",
   deskWood: "#c9a568",
-  deskLeg: "#a9865024",
   ink: "#2f3437",
   inkMuted: "#6b7275",
   obstacleGround: "#b3543f",
@@ -39,6 +40,39 @@ const COLORS = {
   hitFlash: "#b3543f",
   streak: "#e0793a",
 };
+
+// Dusk/evening variant: the same office, lamps on, sky gone navy —
+// calmer for a late-night play session, not just a darkened filter.
+const COLORS_DUSK: typeof COLORS_LIGHT = {
+  wall: "#262a4d",
+  wallGlow: "#33375e",
+  floor: "#302a4a",
+  floorAlt: "#2a2540",
+  windowFrame: "#7d93b8",
+  windowGlow: "#ffd98a",
+  plantPot: "#a9673f",
+  plantLeaf: "#4a6350",
+  deskWood: "#a9885a",
+  ink: "#f0eef7",
+  inkMuted: "#a9adc4",
+  obstacleGround: "#d9694f",
+  obstacleOverhead: "#8b95b0",
+  obstacleOverheadAccent: "#ffd98a",
+  outfitDark: "#26456f",
+  outfitLight: "#8bc0e8",
+  skin: "#e0ab7f",
+  hair: "#1c1815",
+  capBadge: "#ffd98a",
+  coin: "#e8c766",
+  coffeeCup: "#8a6144",
+  coffeeCream: "#f3e6d8",
+  bulbGlass: "#ffd98a",
+  bulbBase: "#a9adc4",
+  hitFlash: "#d9694f",
+  streak: "#f0925a",
+};
+
+type Palette = typeof COLORS_LIGHT;
 
 const GRAVITY = 2200;
 const JUMP_VELOCITY = -700;
@@ -63,11 +97,12 @@ type Collectible = { x: number; y: number; r: number; kind: CollectibleKind; val
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; color: string; size: number };
 
 const COLLECTIBLE_VALUE: Record<CollectibleKind, number> = { coin: 10, coffee: 15, lightbulb: 25 };
-const COLLECTIBLE_COLOR: Record<CollectibleKind, string> = {
-  coin: COLORS.coin,
-  coffee: COLORS.coffeeCup,
-  lightbulb: COLORS.bulbGlass,
-};
+
+function collectibleColor(kind: CollectibleKind, palette: Palette): string {
+  if (kind === "coin") return palette.coin;
+  if (kind === "coffee") return palette.coffeeCup;
+  return palette.bulbGlass;
+}
 
 type GameState = {
   playerY: number;
@@ -132,6 +167,7 @@ function highScoreKey(uid: string | undefined) {
 export default function IssyRunner() {
   const lang = useLang();
   const { user } = useAuth();
+  const { theme } = useTheme();
   useWakeLock();
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -140,6 +176,11 @@ export default function IssyRunner() {
   const rafRef = useRef<number | undefined>(undefined);
   const lastTimeRef = useRef<number | undefined>(undefined);
   const duckHeldRef = useRef(false);
+  const colorsRef = useRef<Palette>(COLORS_LIGHT);
+
+  useEffect(() => {
+    colorsRef.current = theme === "dark" ? COLORS_DUSK : COLORS_LIGHT;
+  }, [theme]);
 
   const [phase, setPhase] = useState<Phase>("ready");
   const [finalScore, setFinalScore] = useState(0);
@@ -310,6 +351,7 @@ export default function IssyRunner() {
     function step(time: number) {
       rafRef.current = requestAnimationFrame(step);
       const g = gameRef.current;
+      const colors = colorsRef.current;
       if (!g || phaseRef.current !== "playing") {
         lastTimeRef.current = time;
         return;
@@ -328,7 +370,7 @@ export default function IssyRunner() {
           p.life -= dt;
         }
         g.particles = g.particles.filter((p) => p.life > 0);
-        draw(ctx!, g);
+        draw(ctx!, g, colors);
         if (g.hitTimer <= 0) endGame();
         return;
       }
@@ -397,8 +439,8 @@ export default function IssyRunner() {
           g.hit = true;
           g.hitTimer = HIT_DURATION;
           g.streak = 0;
-          spawnParticles(g, (playerLeft + playerRight) / 2, (playerTop + playerBottom) / 2, COLORS.obstacleGround);
-          draw(ctx!, g);
+          spawnParticles(g, (playerLeft + playerRight) / 2, (playerTop + playerBottom) / 2, colors.obstacleGround);
+          draw(ctx!, g, colors);
           return;
         }
       }
@@ -409,7 +451,7 @@ export default function IssyRunner() {
         if (Math.sqrt(dx * dx + dy * dy) < c.r + PLAYER_WIDTH / 2) {
           g.streak += 1;
           g.bonusScore += c.value + Math.min(g.streak, 10);
-          spawnParticles(g, c.x, c.y, COLLECTIBLE_COLOR[c.kind]);
+          spawnParticles(g, c.x, c.y, collectibleColor(c.kind, colors));
           c.r = 0; // mark for removal below without shifting indices mid-loop
         }
       }
@@ -417,10 +459,10 @@ export default function IssyRunner() {
 
       // Narrowed non-null right after getContext() above; TS can't carry
       // that across the deferred rAF closure, so assert it here.
-      draw(ctx!, g);
+      draw(ctx!, g, colors);
     }
 
-    function draw(ctx: CanvasRenderingContext2D, g: GameState) {
+    function draw(ctx: CanvasRenderingContext2D, g: GameState, colors: Palette) {
       const dpr = devicePixelRatioSafe();
       const shake = g.hit ? (g.hitTimer / HIT_DURATION) * 5 : 0;
       const shakeX = shake ? (Math.random() - 0.5) * shake : 0;
@@ -431,18 +473,18 @@ export default function IssyRunner() {
       ctx.clearRect(0, 0, g.width, g.height);
       ctx.translate(shakeX, shakeY);
 
-      drawBackground(ctx, g);
-      drawFloor(ctx, g);
+      drawBackground(ctx, g, colors);
+      drawFloor(ctx, g, colors);
 
-      for (const o of g.obstacles) drawObstacle(ctx, g, o);
-      for (const c of g.collectibles) drawCollectible(ctx, c);
+      for (const o of g.obstacles) drawObstacle(ctx, g, o, colors);
+      for (const c of g.collectibles) drawCollectible(ctx, c, colors);
       for (const p of g.particles) drawParticle(ctx, p);
 
-      drawPlayer(ctx, g);
-      drawHud(ctx, g);
+      drawPlayer(ctx, g, colors);
+      drawHud(ctx, g, colors);
 
       if (g.hit) {
-        ctx.fillStyle = COLORS.hitFlash;
+        ctx.fillStyle = colors.hitFlash;
         ctx.globalAlpha = (g.hitTimer / HIT_DURATION) * 0.35;
         ctx.fillRect(-10, -10, g.width + 20, g.height + 20);
         ctx.globalAlpha = 1;
@@ -451,8 +493,8 @@ export default function IssyRunner() {
       ctx.restore();
     }
 
-    function drawBackground(ctx: CanvasRenderingContext2D, g: GameState) {
-      ctx.fillStyle = COLORS.wall;
+    function drawBackground(ctx: CanvasRenderingContext2D, g: GameState, colors: Palette) {
+      ctx.fillStyle = colors.wall;
       ctx.fillRect(0, 0, g.width, g.groundY);
 
       // parallax back layer: windows / plants / desks, scrolling slower
@@ -465,11 +507,11 @@ export default function IssyRunner() {
         const wx = x + 20;
         const wy = skylineY;
         const grad = ctx.createRadialGradient(wx + 30, wy + 30, 4, wx + 30, wy + 30, 46);
-        grad.addColorStop(0, COLORS.windowGlow);
+        grad.addColorStop(0, colors.windowGlow);
         grad.addColorStop(1, "rgba(255,250,240,0)");
         ctx.fillStyle = grad;
         ctx.fillRect(wx - 20, wy - 20, 100, 100);
-        ctx.strokeStyle = COLORS.windowFrame;
+        ctx.strokeStyle = colors.windowFrame;
         ctx.lineWidth = 3;
         roundRect(ctx, wx, wy, 58, 46, 6);
         ctx.stroke();
@@ -483,43 +525,43 @@ export default function IssyRunner() {
         // potted plant
         const px = x + 120;
         const py = g.groundY - 6;
-        ctx.fillStyle = COLORS.plantLeaf;
+        ctx.fillStyle = colors.plantLeaf;
         ctx.beginPath();
         ctx.ellipse(px + 10, py - 46, 14, 18, 0, 0, Math.PI * 2);
         ctx.ellipse(px, py - 34, 11, 15, 0, 0, Math.PI * 2);
         ctx.ellipse(px + 20, py - 34, 11, 15, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = COLORS.plantPot;
+        ctx.fillStyle = colors.plantPot;
         roundRect(ctx, px - 3, py - 20, 26, 20, 3);
         ctx.fill();
 
         // desk with a small monitor silhouette
         const dx = x + 165;
         const dy = g.groundY - 4;
-        ctx.fillStyle = COLORS.deskWood;
+        ctx.fillStyle = colors.deskWood;
         roundRect(ctx, dx, dy - 22, 40, 8, 2);
         ctx.fill();
         ctx.fillRect(dx + 3, dy - 14, 3, 14);
         ctx.fillRect(dx + 34, dy - 14, 3, 14);
-        ctx.fillStyle = COLORS.inkMuted;
+        ctx.fillStyle = colors.inkMuted;
         roundRect(ctx, dx + 12, dy - 34, 16, 12, 2);
         ctx.fill();
       }
     }
 
-    function drawFloor(ctx: CanvasRenderingContext2D, g: GameState) {
+    function drawFloor(ctx: CanvasRenderingContext2D, g: GameState, colors: Palette) {
       const floorH = g.height - g.groundY;
-      ctx.fillStyle = COLORS.floor;
+      ctx.fillStyle = colors.floor;
       ctx.fillRect(0, g.groundY, g.width, floorH);
 
       const tile = 42;
       const offset = g.bgOffset % tile;
-      ctx.fillStyle = COLORS.floorAlt;
+      ctx.fillStyle = colors.floorAlt;
       for (let x = -offset - tile; x < g.width + tile; x += tile * 2) {
         ctx.fillRect(x, g.groundY, tile, floorH);
       }
 
-      ctx.strokeStyle = COLORS.inkMuted;
+      ctx.strokeStyle = colors.inkMuted;
       ctx.globalAlpha = 0.3;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -529,29 +571,29 @@ export default function IssyRunner() {
       ctx.globalAlpha = 1;
     }
 
-    function drawObstacle(ctx: CanvasRenderingContext2D, g: GameState, o: Obstacle) {
+    function drawObstacle(ctx: CanvasRenderingContext2D, g: GameState, o: Obstacle, colors: Palette) {
       if (o.kind === "ground") {
-        ctx.fillStyle = COLORS.obstacleGround;
+        ctx.fillStyle = colors.obstacleGround;
         roundRect(ctx, o.x, g.groundY - o.height, o.width, o.height, 5);
         ctx.fill();
       } else {
         const bottom = g.groundY - OVERHEAD_CLEARANCE;
-        ctx.fillStyle = COLORS.obstacleOverhead;
+        ctx.fillStyle = colors.obstacleOverhead;
         ctx.fillRect(o.x + o.width / 2 - 2, 0, 4, bottom - 14);
         roundRect(ctx, o.x, bottom - 14, o.width, 16, 4);
         ctx.fill();
-        ctx.fillStyle = COLORS.obstacleOverheadAccent;
+        ctx.fillStyle = colors.obstacleOverheadAccent;
         ctx.beginPath();
         ctx.arc(o.x + o.width / 2, bottom + 2, 3, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    function drawCollectible(ctx: CanvasRenderingContext2D, c: Collectible) {
+    function drawCollectible(ctx: CanvasRenderingContext2D, c: Collectible, colors: Palette) {
       const bob = Math.sin(performance.now() / 220 + c.x) * 2;
       const y = c.y + bob;
       if (c.kind === "coin") {
-        ctx.fillStyle = COLORS.coin;
+        ctx.fillStyle = colors.coin;
         ctx.beginPath();
         ctx.arc(c.x, y, c.r, 0, Math.PI * 2);
         ctx.fill();
@@ -561,24 +603,24 @@ export default function IssyRunner() {
         ctx.arc(c.x, y, c.r - 3, 0, Math.PI * 2);
         ctx.stroke();
       } else if (c.kind === "coffee") {
-        ctx.fillStyle = COLORS.coffeeCup;
+        ctx.fillStyle = colors.coffeeCup;
         roundRect(ctx, c.x - 6, y - 6, 12, 11, 2);
         ctx.fill();
-        ctx.fillStyle = COLORS.coffeeCream;
+        ctx.fillStyle = colors.coffeeCream;
         ctx.beginPath();
         ctx.ellipse(c.x, y - 6, 6, 2, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = COLORS.coffeeCup;
+        ctx.strokeStyle = colors.coffeeCup;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(c.x + 8, y - 1, 3, -1, 1.6);
         ctx.stroke();
       } else {
-        ctx.fillStyle = COLORS.bulbGlass;
+        ctx.fillStyle = colors.bulbGlass;
         ctx.beginPath();
         ctx.arc(c.x, y - 2, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = COLORS.bulbBase;
+        ctx.fillStyle = colors.bulbBase;
         ctx.fillRect(c.x - 3, y + 3, 6, 4);
       }
     }
@@ -592,7 +634,7 @@ export default function IssyRunner() {
       ctx.globalAlpha = 1;
     }
 
-    function drawPlayer(ctx: CanvasRenderingContext2D, g: GameState) {
+    function drawPlayer(ctx: CanvasRenderingContext2D, g: GameState, colors: Palette) {
       const ducking = g.ducking && g.onGround;
       const airborne = !g.onGround;
       const height = ducking ? DUCK_HEIGHT : STAND_HEIGHT;
@@ -602,7 +644,7 @@ export default function IssyRunner() {
       const stride = airborne ? 0 : Math.sin(g.elapsed * 16) * 6;
 
       // legs
-      ctx.strokeStyle = COLORS.outfitDark;
+      ctx.strokeStyle = colors.outfitDark;
       ctx.lineWidth = 6;
       ctx.lineCap = "round";
       if (ducking) {
@@ -631,27 +673,27 @@ export default function IssyRunner() {
       // torso
       const torsoH = ducking ? height - 6 : height - 14;
       const torsoTop = ducking ? top + 2 : top + 9;
-      ctx.fillStyle = COLORS.outfitDark;
+      ctx.fillStyle = colors.outfitDark;
       roundRect(ctx, cx - PLAYER_WIDTH / 2, torsoTop, PLAYER_WIDTH, torsoH, 6);
       ctx.fill();
       // light-blue accent stripe
-      ctx.fillStyle = COLORS.outfitLight;
+      ctx.fillStyle = colors.outfitLight;
       ctx.fillRect(cx - PLAYER_WIDTH / 2 + 2, torsoTop + torsoH * 0.35, PLAYER_WIDTH - 4, Math.max(3, torsoH * 0.18));
 
       if (!ducking) {
         // head + hair + cap (skipped in the low duck pose to keep the
         // silhouette compact and readable)
         const headCy = torsoTop - 6;
-        ctx.fillStyle = COLORS.skin;
+        ctx.fillStyle = colors.skin;
         ctx.beginPath();
         ctx.arc(cx, headCy, 7, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = COLORS.hair;
+        ctx.fillStyle = colors.hair;
         ctx.beginPath();
         ctx.arc(cx, headCy - 1, 7.2, Math.PI, Math.PI * 2);
         ctx.fill();
         // cap
-        ctx.fillStyle = COLORS.outfitDark;
+        ctx.fillStyle = colors.outfitDark;
         ctx.beginPath();
         ctx.arc(cx, headCy - 3, 7.5, Math.PI * 1.05, Math.PI * 1.95);
         ctx.fill();
@@ -662,21 +704,21 @@ export default function IssyRunner() {
         ctx.lineTo(cx - 7, headCy + 1);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = COLORS.capBadge;
+        ctx.fillStyle = colors.capBadge;
         ctx.beginPath();
         ctx.arc(cx, headCy - 5, 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    function drawHud(ctx: CanvasRenderingContext2D, g: GameState) {
-      ctx.fillStyle = COLORS.ink;
+    function drawHud(ctx: CanvasRenderingContext2D, g: GameState, colors: Palette) {
+      ctx.fillStyle = colors.ink;
       ctx.font = "700 16px system-ui, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(String(currentScore(g)), g.width - 14, 26);
 
       if (g.streak >= 3) {
-        ctx.fillStyle = COLORS.streak;
+        ctx.fillStyle = colors.streak;
         ctx.font = "700 12px system-ui, sans-serif";
         ctx.fillText(`x${g.streak} streak`, g.width - 14, 44);
       }
@@ -704,13 +746,14 @@ export default function IssyRunner() {
   }
 
   return (
-    <main className={styles.wrap}>
-      <Link to="/games">← {t(lang, "gameBackToGames")}</Link>
-      <h1>Issy the Runner</h1>
-      <p className={styles.intro}>{t(lang, "runnerIntro")}</p>
+    <ScreenHeader title="Issy the Runner">
+    <div className={styles.wrap}>
+      <GameSubNav helpText={t(lang, "runnerIntro")} />
 
       <div className={styles.stage} ref={stageRef} onPointerDown={handleStagePointer}>
-        <canvas ref={canvasRef} className={styles.canvas} />
+        <div className={styles.canvasFrame}>
+          <canvas ref={canvasRef} className={styles.canvas} />
+        </div>
 
         {phase === "ready" && (
           <div className={styles.overlay}>
@@ -761,6 +804,7 @@ export default function IssyRunner() {
           </button>
         </div>
       )}
-    </main>
+    </div>
+    </ScreenHeader>
   );
 }

@@ -4,14 +4,6 @@
   align-items: center;
 }
 
-.intro {
-  color: var(--color-ink-muted);
-  font-size: 0.85rem;
-  margin-bottom: 14px;
-  max-width: 420px;
-  text-align: center;
-}
-
 .headerRow {
   display: flex;
   justify-content: flex-end;
@@ -64,6 +56,10 @@
   font-weight: 700;
 }
 
+:global([data-theme="dark"]) .given {
+  background: #262b4d;
+}
+
 .filled {
   color: var(--color-heading);
 }
@@ -76,12 +72,24 @@
   background: #eef1ea;
 }
 
+:global([data-theme="dark"]) .peer {
+  background: #232852;
+}
+
 .sameValue {
   background: #e2e8db;
 }
 
+:global([data-theme="dark"]) .sameValue {
+  background: #2a3060;
+}
+
 .selected {
   background: #d9e3d7;
+}
+
+:global([data-theme="dark"]) .selected {
+  background: #33396e;
 }
 
 .thickRight {
@@ -103,6 +111,10 @@
   background: rgba(248, 247, 244, 0.94);
   text-align: center;
   padding: 20px;
+}
+
+:global([data-theme="dark"]) .overlay {
+  background: rgba(17, 20, 42, 0.94);
 }
 
 .overlayTitle {

@@ -5,10 +5,6 @@
   padding: 18px;
 }
 
-.heading {
-  margin-bottom: 4px;
-}
-
 .intro {
   color: var(--color-ink-muted);
   font-size: 0.85rem;
@@ -42,6 +38,10 @@
   background: #f1efe9;
   color: var(--color-ink);
   border-bottom-left-radius: 4px;
+}
+
+:global([data-theme="dark"]) .bubbleIssy {
+  background: #262b4d;
 }
 
 .bubbleUser {
