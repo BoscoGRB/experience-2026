@@ -1,0 +1,262 @@
+.page {
+  min-height: 100%;
+  padding: 14px 16px 40px;
+  max-width: 640px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-muted);
+}
+
+.brandDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-heading);
+  flex-shrink: 0;
+}
+
+.topBarRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.themeToggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-card-bg);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.headerBlock {
+  position: relative;
+  background: var(--header-gradient);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 10px 14px 14px;
+  margin-bottom: 18px;
+}
+
+.headerGlow {
+  position: absolute;
+  inset: 0;
+  background: var(--header-glow);
+  pointer-events: none;
+}
+
+.logo {
+  position: relative;
+  z-index: 1;
+  height: 30px;
+  width: auto;
+  display: block;
+  margin-left: auto;
+}
+
+.banner {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1600 / 496;
+  max-height: 100px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.eyebrow {
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-ink-muted);
+  margin: 0 0 10px;
+}
+
+/* Layered shadow for a "lifted off the page" feel: a light inset top edge
+   (paper highlight) + a dark inset bottom edge (paper thickness) + a tight
+   contact shadow + a large soft ambient shadow further out. */
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-card-bg);
+  margin: 0 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 3px 6px rgba(3, 0, 55, 0.2),
+    0 32px 55px -14px rgba(3, 0, 55, 0.4);
+}
+
+:global([data-theme="dark"]) .card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 3px 6px rgba(0, 0, 0, 0.45),
+    0 32px 55px -14px rgba(0, 0, 0, 0.65);
+}
+
+.cardTop {
+  background: var(--header-gradient);
+  padding: 26px 22px 22px;
+  text-align: center;
+}
+
+.name {
+  font-family: var(--font-heading);
+  color: var(--header-text);
+  font-weight: 600;
+  font-size: 1.7rem;
+  margin: 0 0 8px;
+}
+
+.greeting {
+  color: var(--header-text-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.perforation {
+  position: relative;
+  height: 1px;
+}
+
+.notchLeft,
+.notchRight {
+  position: absolute;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+  z-index: 1;
+}
+
+.notchLeft {
+  left: -13px;
+}
+
+.notchRight {
+  right: -13px;
+}
+
+.dashedLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  border-top: 2px dashed rgba(3, 0, 55, 0.22);
+}
+
+/* The whole stub section is a warm cream (Sand), deliberately distinct from
+   the cardTop gradient above — that contrast is what reads as "ticket."
+   Fixed regardless of theme, like cardTop. */
+.cardBottom {
+  padding: 20px 22px 22px;
+  background: var(--brand-sand);
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.dateInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.stubDivider {
+  align-self: stretch;
+  width: 0;
+  border-left: 2px dashed rgba(3, 0, 55, 0.2);
+}
+
+.dateLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: rgba(3, 0, 55, 0.55);
+  margin-bottom: 3px;
+}
+
+.dateValue {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--brand-dark-navy);
+}
+
+.barcode {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-dark-navy);
+}
+
+.barcodeSvg {
+  width: 30px;
+  height: 40px;
+  fill: currentColor;
+}
+
+.enterButton {
+  display: block;
+  width: 100%;
+  background: var(--brand-persian-blue);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 16px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  box-shadow: 0 8px 18px rgba(21, 58, 199, 0.35);
+}
+
+.countdownRow {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  color: var(--brand-dark-navy);
+}
+
+.signOutButton {
+  display: block;
+  margin: 18px auto 0;
+  background: transparent;
+  border: none;
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+  font-size: 0.8rem;
+}

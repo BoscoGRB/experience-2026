@@ -3,9 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/AuthContext";
 import { TodayProvider } from "./lib/TodayContext";
 import { ThemeProvider } from "./lib/ThemeContext";
+import { LanguageProvider } from "./lib/LanguageContext";
 import AppShell from "./components/AppShell";
 import Login from "./screens/Login";
-import Landing from "./screens/Landing";
+import VisitPass from "./screens/VisitPass";
 import Home from "./screens/Home";
 import DayPlanning from "./screens/DayPlanning";
 import AskIssy from "./screens/AskIssy";
@@ -26,7 +27,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 // Bottom-tab screens and their sub-screens all get the persistent app
-// shell; only the login and hero/landing screens don't.
+// shell; only the login and visit-pass screens don't.
 function Tab({ children }: { children: ReactNode }) {
   return (
     <RequireAuth>
@@ -40,31 +41,33 @@ export default function App() {
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
-          <TodayProvider>
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route
-                path="/"
-                element={
-                  <RequireAuth>
-                    <Landing />
-                  </RequireAuth>
-                }
-              />
-              <Route path="/home" element={<Tab><Home /></Tab>} />
-              <Route path="/day-planning" element={<Tab><DayPlanning /></Tab>} />
-              <Route path="/issy" element={<Tab><AskIssy /></Tab>} />
-              <Route path="/games" element={<Tab><Games /></Tab>} />
-              <Route path="/games/runner" element={<Tab><IssyRunner /></Tab>} />
-              <Route path="/games/2048" element={<Tab><Game2048 /></Tab>} />
-              <Route path="/games/sudoku" element={<Tab><Sudoku /></Tab>} />
-              <Route path="/games/word-search" element={<Tab><WordSearch /></Tab>} />
-              <Route path="/games/:gameId" element={<Tab><GamePlaceholder /></Tab>} />
-              <Route path="/session/:sessionId" element={<Tab><SessionDetail /></Tab>} />
-              <Route path="/session/:sessionId/issy" element={<Tab><IssyPlaceholder /></Tab>} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </TodayProvider>
+          <LanguageProvider>
+            <TodayProvider>
+              <Routes>
+                <Route path="/login" element={<Login />} />
+                <Route
+                  path="/"
+                  element={
+                    <RequireAuth>
+                      <VisitPass />
+                    </RequireAuth>
+                  }
+                />
+                <Route path="/home" element={<Tab><Home /></Tab>} />
+                <Route path="/day-planning" element={<Tab><DayPlanning /></Tab>} />
+                <Route path="/issy" element={<Tab><AskIssy /></Tab>} />
+                <Route path="/games" element={<Tab><Games /></Tab>} />
+                <Route path="/games/runner" element={<Tab><IssyRunner /></Tab>} />
+                <Route path="/games/2048" element={<Tab><Game2048 /></Tab>} />
+                <Route path="/games/sudoku" element={<Tab><Sudoku /></Tab>} />
+                <Route path="/games/word-search" element={<Tab><WordSearch /></Tab>} />
+                <Route path="/games/:gameId" element={<Tab><GamePlaceholder /></Tab>} />
+                <Route path="/session/:sessionId" element={<Tab><SessionDetail /></Tab>} />
+                <Route path="/session/:sessionId/issy" element={<Tab><IssyPlaceholder /></Tab>} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </TodayProvider>
+          </LanguageProvider>
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>

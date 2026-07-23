@@ -1,9 +1,10 @@
-import { useAuth } from "./AuthContext";
+import { useLanguage } from "./LanguageContext";
 import type { Language } from "../i18n";
 
-// Language is only known once the member profile has loaded (post-login),
-// so Login.tsx (pre-auth) stays hardcoded English — everything after
-// sign-in uses this.
+// Thin wrapper kept for the many call sites that only need the current
+// language value, not the setter — LanguageContext is the actual source
+// (member's stored preference, overridable for the session via the
+// visit-pass language pill).
 export function useLang(): Language {
-  return useAuth().member?.language ?? "en";
+  return useLanguage().lang;
 }

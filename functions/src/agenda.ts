@@ -1,4 +1,4 @@
-import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { getFirestore, Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { DAY_BOUNDARIES, EVENT_END, EVENT_START, resolveDay } from "./config";
 
@@ -33,9 +33,20 @@ function serializeSession(id: string, data: SessionDoc) {
   };
 }
 
-// Returns exactly what the Today screen (and, by extension, Session
-// detail — sessions are only ever looked up within this response) is
-// allowed to see right now, based on the server's clock:
+// All 3 day docs, in DAY_BOUNDARIES order — fetched unconditionally because
+// the visit-pass screen shows the full "1, 2, 3 September" event span in
+// both the countdown and live phases, not just whichever day is current.
+async function fetchAllDayDocs(db: FirebaseFirestore.Firestore): Promise<DocumentSnapshot[]> {
+  return Promise.all(DAY_BOUNDARIES.map((b) => db.collection("days").doc(b.dayId).get()));
+}
+
+function eventDatesFrom(dayDocs: DocumentSnapshot[]): string[] {
+  return dayDocs.map((d) => (d.data()?.date as string | undefined) ?? "");
+}
+
+// Returns exactly what the visit-pass/Home screens (and, by extension,
+// Session detail — sessions are only ever looked up within this response)
+// are allowed to see right now, based on the server's clock:
 //  - before EVENT_START: a countdown only, no agenda content at all
 //  - during the event: today's full day + sessions, plus tomorrow's teaser
 //  - at/after EVENT_END: rejected (mirrors the login cutoff)
@@ -53,13 +64,15 @@ export const getToday = onCall(async (request) => {
   }
 
   const db = getFirestore();
+  const dayDocs = await fetchAllDayDocs(db);
+  const eventDates = eventDatesFrom(dayDocs);
 
   if (now < EVENT_START.getTime()) {
-    const day1 = await db.collection("days").doc("day-1").get();
     return {
       phase: "countdown" as const,
       eventStart: EVENT_START.toISOString(),
-      teaser: (day1.data()?.teaser as string | undefined) ?? null,
+      teaser: (dayDocs[0]?.data()?.teaser as string | undefined) ?? null,
+      eventDates,
     };
   }
 
@@ -70,26 +83,25 @@ export const getToday = onCall(async (request) => {
     throw new HttpsError("internal", "Could not resolve the current day.");
   }
 
-  const [dayDoc, sessionsSnap] = await Promise.all([
-    db.collection("days").doc(boundary.dayId).get(),
-    db.collection("sessions").where("dayId", "==", boundary.dayId).get(),
-  ]);
+  const dayDoc = dayDocs[boundary.dayNumber - 1];
+  const sessionsSnap = await db.collection("sessions").where("dayId", "==", boundary.dayId).get();
 
   const sessions = sessionsSnap.docs
     .map((d) => serializeSession(d.id, d.data() as SessionDoc))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const nextBoundary = DAY_BOUNDARIES.find((d) => d.dayNumber === boundary.dayNumber + 1);
-  const nextDayDoc = nextBoundary ? await db.collection("days").doc(nextBoundary.dayId).get() : null;
+  const nextDayDoc = nextBoundary ? dayDocs[nextBoundary.dayNumber - 1] : null;
 
   return {
     phase: "live" as const,
     dayNumber: boundary.dayNumber,
     day: {
-      title: (dayDoc.data()?.title as string | undefined) ?? "",
-      date: (dayDoc.data()?.date as string | undefined) ?? "",
+      title: (dayDoc?.data()?.title as string | undefined) ?? "",
+      date: (dayDoc?.data()?.date as string | undefined) ?? "",
     },
     sessions,
     tomorrowTeaser: (nextDayDoc?.data()?.teaser as string | undefined) ?? null,
+    eventDates,
   };
 });

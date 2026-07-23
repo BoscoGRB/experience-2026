@@ -17,11 +17,12 @@ export type Session = {
 };
 
 export type TodayResult =
-  | { phase: "countdown"; eventStart: string; teaser: string | null }
+  | { phase: "countdown"; eventStart: string; teaser: string | null; eventDates: string[] }
   | {
       phase: "live";
       dayNumber: 1 | 2 | 3;
       day: { title: string; date: string };
       sessions: Session[];
       tomorrowTeaser: string | null;
+      eventDates: string[];
     };
