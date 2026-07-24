@@ -1,6 +1,6 @@
 import { getFirestore, Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { DAY_BOUNDARIES, EVENT_END, EVENT_START, resolveDay } from "./config";
+import { DAY_BOUNDARIES, EVENT_END, EVENT_START, now as getNow, resolveDay } from "./config";
 
 interface SessionMaterial {
   type: "link" | "text";
@@ -12,14 +12,17 @@ interface SessionMaterial {
 interface SessionDoc {
   dayId: string;
   title: string;
-  description: string;
-  host: string;
-  location: string;
+  description?: string;
+  host?: string;
+  location?: string;
   startTime: Timestamp;
-  endTime: Timestamp;
+  endTime?: Timestamp;
   materials: SessionMaterial[];
 }
 
+// description/host/location/endTime are all optional — the current draft
+// agenda only has time + title (materials/location/etc. land later as
+// "story content"), so nothing here can assume they're set.
 function serializeSession(id: string, data: SessionDoc) {
   return {
     id,
@@ -28,7 +31,7 @@ function serializeSession(id: string, data: SessionDoc) {
     host: data.host,
     location: data.location,
     startTime: data.startTime.toDate().toISOString(),
-    endTime: data.endTime.toDate().toISOString(),
+    endTime: data.endTime ? data.endTime.toDate().toISOString() : undefined,
     materials: data.materials ?? [],
   };
 }
@@ -44,6 +47,26 @@ function eventDatesFrom(dayDocs: DocumentSnapshot[]): string[] {
   return dayDocs.map((d) => (d.data()?.date as string | undefined) ?? "");
 }
 
+// "In progress", not "next upcoming" — a session counts as current from its
+// own start until the next session's start; the last session of the day
+// runs until dayEndMs (the real end of the day's window), not a guessed
+// duration. Computed server-side (using the same testable now()) rather
+// than client-side so it's consistent with the rest of the app's "server
+// decides time-based state" rule, and so it can be exercised via
+// NOW_OVERRIDE in the emulator without waiting for the real clock.
+function currentSessionId(
+  sessions: Array<{ id: string; startTime: string }>,
+  dayEndMs: number,
+  nowMs: number
+): string | null {
+  for (let i = 0; i < sessions.length; i++) {
+    const start = new Date(sessions[i].startTime).getTime();
+    const end = i + 1 < sessions.length ? new Date(sessions[i + 1].startTime).getTime() : dayEndMs;
+    if (nowMs >= start && nowMs < end) return sessions[i].id;
+  }
+  return null;
+}
+
 // Returns exactly what the visit-pass/Home screens (and, by extension,
 // Session detail — sessions are only ever looked up within this response)
 // are allowed to see right now, based on the server's clock:
@@ -57,7 +80,7 @@ export const getToday = onCall(async (request) => {
     throw new HttpsError("unauthenticated", "Sign in required.");
   }
 
-  const now = Date.now();
+  const now = getNow();
 
   if (now >= EVENT_END.getTime()) {
     throw new HttpsError("failed-precondition", "This experience has ended.");
@@ -93,6 +116,23 @@ export const getToday = onCall(async (request) => {
   const nextBoundary = DAY_BOUNDARIES.find((d) => d.dayNumber === boundary.dayNumber + 1);
   const nextDayDoc = nextBoundary ? dayDocs[nextBoundary.dayNumber - 1] : null;
 
+  // The one deliberate exception to "tomorrow stays locked": a single
+  // time+title heads-up for tomorrow's first item, for practical logistics
+  // (what time to be ready). Fetched separately from `sessions` above and
+  // never merged into it, so getSession() on the client still can't find
+  // it — the rest of tomorrow's agenda stays genuinely inaccessible.
+  let nextDayPreview: { time: string; title: string } | null = null;
+  if (nextBoundary) {
+    const nextSessionsSnap = await db.collection("sessions").where("dayId", "==", nextBoundary.dayId).get();
+    const nextSessions = nextSessionsSnap.docs
+      .map((d) => d.data() as SessionDoc)
+      .sort((a, b) => a.startTime.toMillis() - b.startTime.toMillis());
+    const first = nextSessions[0];
+    if (first) {
+      nextDayPreview = { time: first.startTime.toDate().toISOString(), title: first.title };
+    }
+  }
+
   return {
     phase: "live" as const,
     dayNumber: boundary.dayNumber,
@@ -101,7 +141,13 @@ export const getToday = onCall(async (request) => {
       date: (dayDoc?.data()?.date as string | undefined) ?? "",
     },
     sessions,
+    // The real end of today's window (18:00 on Day 3, midnight otherwise) —
+    // lets the client treat the last item as "in progress" only until this
+    // point, without guessing an arbitrary duration for it.
+    dayEnd: boundary.end.toISOString(),
+    currentSessionId: currentSessionId(sessions, boundary.end.getTime(), now),
     tomorrowTeaser: (nextDayDoc?.data()?.teaser as string | undefined) ?? null,
+    nextDayPreview,
     eventDates,
   };
 });

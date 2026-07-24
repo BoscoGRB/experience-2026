@@ -1,87 +1,63 @@
 .timeline {
-  position: relative;
-  padding-left: 54px;
+  list-style: none;
   margin: 0;
-}
-
-.timeline::before {
-  content: "";
-  position: absolute;
-  left: 19px;
-  top: 8px;
-  bottom: 8px;
-  border-left: 2px dotted var(--color-border);
+  padding: 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .row {
-  position: relative;
-  margin-bottom: 26px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--color-border);
+  border-left: 4px solid transparent;
   text-decoration: none;
   color: inherit;
-  display: block;
 }
 
-.row:last-child {
-  margin-bottom: 0;
-}
-
-.iconBadge {
-  position: absolute;
-  left: -54px;
-  top: -4px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--color-card-bg);
-  border: 2px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-heading);
-  z-index: 1;
-}
-
-.current .iconBadge {
-  background: var(--color-heading);
-  border-color: var(--color-heading);
-  color: var(--color-button-text);
+/* Time-bound "in progress" highlight (currentSessionIndex), not "whichever
+   item happens to be first" — see currentSessionIndex for the actual rule. */
+.current .row {
+  background: rgba(0, 132, 255, 0.1);
+  border-left-color: var(--color-chat-chip);
 }
 
 .time {
+  flex: 0 0 auto;
+  width: 46px;
   font-weight: 700;
-  font-size: 0.78rem;
-  color: var(--color-ink-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--color-ink);
 }
 
-.current .time {
-  color: var(--color-heading);
-}
-
-.badge {
-  background: var(--color-heading);
-  color: var(--color-button-text);
-  font-size: 0.65rem;
+.nowBadge {
+  display: inline-block;
+  margin-top: 4px;
+  background: rgba(0, 132, 255, 0.18);
+  color: var(--color-chat-chip);
+  font-size: 0.62rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
 }
 
-.title {
-  font-weight: 600;
-  margin-top: 2px;
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.current .title {
-  color: var(--color-heading);
+.activity {
+  font-weight: 700;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
 }
 
-.meta {
-  font-size: 0.8rem;
+.host {
+  font-size: 0.85rem;
   color: var(--color-ink-muted);
   margin-top: 2px;
+  overflow-wrap: break-word;
 }

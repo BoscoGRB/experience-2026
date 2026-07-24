@@ -42,9 +42,11 @@ export default function Home() {
     );
   }
 
+  // Sessions are time+title only now (no end time), so the full day's
+  // timeline stays stable rather than shrinking as items pass — "next" is
+  // just the first one that hasn't started yet.
   const now = Date.now();
-  const upcoming = data.sessions.filter((s) => new Date(s.endTime).getTime() > now);
-  const nextSession = upcoming[0];
+  const nextSession = data.sessions.find((s) => new Date(s.startTime).getTime() > now);
 
   return (
     <ScreenHeader
@@ -56,8 +58,8 @@ export default function Home() {
             <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
             <div className={styles.upNextTitle}>{nextSession.title}</div>
             <div className={styles.upNextMeta}>
-              {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ·{" "}
-              {nextSession.location}
+              {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              {nextSession.location ? ` · ${nextSession.location}` : ""}
             </div>
           </Link>
         )
@@ -65,7 +67,7 @@ export default function Home() {
     >
       <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
       <div className={styles.expectRow}>
-        {upcoming.map((s) => {
+        {data.sessions.map((s) => {
           const Icon = ACTIVITY_ICONS[activityType(s)];
           return (
             <Link key={s.id} to={`/session/${s.id}`} className={styles.expectCard}>
@@ -83,10 +85,22 @@ export default function Home() {
         })}
       </div>
 
-      {data.tomorrowTeaser ? (
-        <p className={styles.tomorrow}>
-          {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
-        </p>
+      {data.nextDayPreview ? (
+        <>
+          {data.tomorrowTeaser && (
+            <p className={styles.tomorrow}>
+              {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
+            </p>
+          )}
+          <p className={styles.nextDayHeadsUp}>
+            {t(lang, "nextDayHeadsUp")
+              .replace(
+                "{time}",
+                new Date(data.nextDayPreview.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              )
+              .replace("{title}", data.nextDayPreview.title)}
+          </p>
+        </>
       ) : (
         <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
       )}

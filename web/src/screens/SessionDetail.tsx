@@ -62,16 +62,18 @@ export default function SessionDetail() {
     );
   }
 
-  const meta = `${new Date(session.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} – ${new Date(
-    session.endTime
-  ).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${session.location} · ${session.host}`;
+  const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const timeRange = session.endTime
+    ? `${formatTime(session.startTime)} – ${formatTime(session.endTime)}`
+    : formatTime(session.startTime);
+  const meta = [timeRange, session.location, session.host].filter(Boolean).join(" · ");
 
   return (
     <ScreenHeader title={session.title} subtitle={meta}>
       <Link to="/home" className={styles.back}>
         ← {t(lang, "backToToday")}
       </Link>
-      <p>{session.description}</p>
+      {session.description && <p>{session.description}</p>}
 
       {session.materials.length > 0 && (
         <section aria-label={t(lang, "materials")}>

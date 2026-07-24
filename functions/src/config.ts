@@ -30,6 +30,14 @@ export const EVENT_END =
     ? new Date(process.env.EVENT_END_OVERRIDE)
     : new Date("2026-09-03T18:00:00+02:00");
 
+// Emulator-only, same reasoning as EVENT_START_OVERRIDE: simulates a
+// specific moment in time (e.g. "13:20 on Day 1") without needing the real
+// wall clock to reach it — used for anything that needs to know "now" for
+// a decision that should be testable (e.g. which session is in progress).
+export function now(): number {
+  return isEmulator && process.env.NOW_OVERRIDE ? new Date(process.env.NOW_OVERRIDE).getTime() : Date.now();
+}
+
 export type DayNumber = 1 | 2 | 3;
 
 interface DayBoundary {
@@ -49,7 +57,14 @@ export const DAY_BOUNDARIES: DayBoundary[] = [
   { dayNumber: 3, dayId: "day-3", start: new Date("2026-09-03T00:00:00+02:00"), end: EVENT_END },
 ];
 
+// Emulator-only, same reasoning as EVENT_START_OVERRIDE: forces which day
+// resolves as "today" regardless of the real date, so day-2/day-3 can be
+// previewed locally without waiting for the actual event window.
 export function resolveDay(now: number): DayBoundary | undefined {
+  if (isEmulator && process.env.DAY_NUMBER_OVERRIDE) {
+    const forced = Number(process.env.DAY_NUMBER_OVERRIDE);
+    return DAY_BOUNDARIES.find((d) => d.dayNumber === forced);
+  }
   return DAY_BOUNDARIES.find((d) => now >= d.start.getTime() && now < d.end.getTime());
 }
 

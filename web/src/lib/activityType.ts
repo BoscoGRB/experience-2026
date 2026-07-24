@@ -16,7 +16,7 @@ const RULES: Array<[ActivityType, RegExp]> = [
 ];
 
 export function activityType(session: Pick<Session, "title" | "description">): ActivityType {
-  const text = `${session.title} ${session.description}`;
+  const text = `${session.title} ${session.description ?? ""}`;
   for (const [type, pattern] of RULES) {
     if (pattern.test(text)) return type;
   }

@@ -2,8 +2,7 @@ import { Link } from "react-router-dom";
 import { useToday } from "../lib/TodayContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
-import { activityType } from "../lib/activityType";
-import { ACTIVITY_ICONS } from "../icons";
+import { splitActivityHost } from "../lib/sessionTitle";
 import Countdown from "../components/Countdown";
 import ScreenHeader from "../components/ScreenHeader";
 import styles from "./DayPlanning.module.css";
@@ -38,27 +37,27 @@ export default function DayPlanning() {
     );
   }
 
-  const now = Date.now();
-  const nextSessionId = data.sessions.find((s) => new Date(s.endTime).getTime() > now)?.id;
-
   return (
     <ScreenHeader title={t(lang, "navDayPlanning")} subtitle={data.day.title}>
       <ul className={styles.timeline}>
         {data.sessions.map((s) => {
-          const Icon = ACTIVITY_ICONS[activityType(s)];
-          const isCurrent = s.id === nextSessionId;
+          const isCurrent = s.id === data.currentSessionId;
+          const { activity, host } = splitActivityHost(s.title);
           return (
             <li key={s.id} className={isCurrent ? styles.current : undefined}>
               <Link to={`/session/${s.id}`} className={styles.row}>
-                <span className={styles.iconBadge}>
-                  <Icon size={20} />
-                </span>
                 <div className={styles.time}>
                   {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                  {isCurrent && <span className={styles.badge}>{t(lang, "upNext")}</span>}
+                  {isCurrent && <span className={styles.nowBadge}>{t(lang, "nowBadge")}</span>}
                 </div>
-                <div className={styles.title}>{s.title}</div>
-                <div className={styles.meta}>{s.location}</div>
+                <div className={styles.content}>
+                  <div className={styles.activity}>{activity}</div>
+                  {host && (
+                    <div className={styles.host}>
+                      {t(lang, "hostLabel")}: {host}
+                    </div>
+                  )}
+                </div>
               </Link>
             </li>
           );

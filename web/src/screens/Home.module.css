@@ -73,3 +73,17 @@
   color: var(--color-ink-muted);
   font-size: 0.9rem;
 }
+
+/* Deliberately quieter than .tomorrow (itself already muted) and than the
+   .expectCard tiles above — a heads-up, not a real unlocked agenda item.
+   Dashed border + reduced opacity keep it from reading as an actionable
+   card, since it isn't one (no link — the rest of tomorrow stays locked). */
+.nextDayHeadsUp {
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+  font-style: italic;
+  opacity: 0.85;
+  border-top: 1px dashed var(--color-border);
+  padding-top: 10px;
+  margin-top: 4px;
+}

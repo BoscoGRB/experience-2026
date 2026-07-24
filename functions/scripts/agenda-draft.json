@@ -1,0 +1,45 @@
+{
+  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam.",
+  "days": [
+    { "dayId": "day-1", "dayNumber": 1, "date": "2026-09-01", "title": "Day 1", "teaser": "" },
+    { "dayId": "day-2", "dayNumber": 2, "date": "2026-09-02", "title": "Day 2", "teaser": "" },
+    { "dayId": "day-3", "dayNumber": 3, "date": "2026-09-03", "title": "Day 3", "teaser": "" }
+  ],
+  "sessions": [
+    { "dayId": "day-1", "time": "11:15", "title": "Arrival ISS HQ NL" },
+    { "dayId": "day-1", "time": "11:20", "title": "Welcome — ISS HQ NL Facility Team" },
+    { "dayId": "day-1", "time": "11:30", "title": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)" },
+    { "dayId": "day-1", "time": "11:50", "title": "Update ISS NL incl. lunch — Edu / Claire" },
+    { "dayId": "day-1", "time": "13:00", "title": "Meet the CLT (with break)" },
+    { "dayId": "day-1", "time": "13:15", "title": "Preparation Townhall — Content and technique team" },
+    { "dayId": "day-1", "time": "13:30", "title": "Townhall — meet ISS NL colleagues" },
+    { "dayId": "day-1", "time": "14:15", "title": "Personalized Walk the Floor — P&C, Finance, Operations, Commercial & IT" },
+    { "dayId": "day-1", "time": "16:30", "title": "Meet the management trainees — subject leadership" },
+    { "dayId": "day-1", "time": "17:15", "title": "Back to hotel Karel V, Utrecht" },
+    { "dayId": "day-1", "time": "18:30", "title": "Dinner with successors — Edu, Claire, Gemmie" },
+
+    { "dayId": "day-2", "time": "08:00", "title": "Departure from hotel — Taxi" },
+    { "dayId": "day-2", "time": "08:50", "title": "Arrival Heineken, Zoeterwoude" },
+    { "dayId": "day-2", "time": "09:00", "title": "Meet ISS Facility Heineken team" },
+    { "dayId": "day-2", "time": "09:10", "title": "Coffee and tour Heineken" },
+    { "dayId": "day-2", "time": "10:00", "title": "Meet the customer + presentation — Martin & Linda (TBC — role to confirm)" },
+    { "dayId": "day-2", "time": "11:00", "title": "Break" },
+    { "dayId": "day-2", "time": "11:15", "title": "Deepdive Commercial — Remco Martens (CCO)" },
+    { "dayId": "day-2", "time": "12:30", "title": "Lunch at Heineken" },
+    { "dayId": "day-2", "time": "13:15", "title": "Deepdive Smart FM — Natascha Gravenbeek (IT Director)" },
+    { "dayId": "day-2", "time": "14:30", "title": "Drive to Amsterdam" },
+    { "dayId": "day-2", "time": "15:30", "title": "Bicycle tour + museum visit" },
+    { "dayId": "day-2", "time": "17:00", "title": "Drinks with CLT — café in Amsterdam" },
+    { "dayId": "day-2", "time": "18:00", "title": "Dinner with CLT — boat tour in Amsterdam" },
+
+    { "dayId": "day-3", "time": "07:45", "title": "Breakfast with counterpart EGM — CLT" },
+    { "dayId": "day-3", "time": "08:45", "title": "Departure to ISS HQ NL — CLT" },
+    { "dayId": "day-3", "time": "09:00", "title": "Arrival ISS HQ NL — CLT" },
+    { "dayId": "day-3", "time": "09:15", "title": "Start EGM Meeting — CLT" },
+    { "dayId": "day-3", "time": "10:30", "title": "Break — CLT" },
+    { "dayId": "day-3", "time": "10:45", "title": "EGM Meeting — CLT" },
+    { "dayId": "day-3", "time": "12:00", "title": "Lunch, restaurant ISS HQ NL — CLT" },
+    { "dayId": "day-3", "time": "12:45", "title": "EGM Meeting — CLT" },
+    { "dayId": "day-3", "time": "15:00", "title": "To Airport — CLT" }
+  ]
+}

@@ -25,9 +25,13 @@ const KEYWORDS: Record<Language, { next: RegExp; location: RegExp; host: RegExp 
   },
 };
 
+// Sessions no longer carry an end time (the draft agenda is time+title
+// only), so "upcoming" is simply "hasn't started yet" — the previous
+// endTime-based filter would silently return nothing once every session's
+// endTime field stopped being set.
 function nextUpcomingSession(sessions: Session[], now: number): Session | undefined {
   return sessions
-    .filter((s) => new Date(s.endTime).getTime() > now)
+    .filter((s) => new Date(s.startTime).getTime() > now)
     .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
 }
 
@@ -58,7 +62,13 @@ export function answerLogistics(
       : t(lang, "issyNoMoreSessionsToday");
   }
 
-  if (asksLocation) return `${t(lang, "issyLocationIntro")} ${session.location}.`;
-  if (asksHost) return `${t(lang, "issyHostIntro")} ${session.host}.`;
+  if (asksLocation) {
+    return session.location
+      ? `${t(lang, "issyLocationIntro")} ${session.location}.`
+      : t(lang, "issyDetailNotYetAvailable");
+  }
+  if (asksHost) {
+    return session.host ? `${t(lang, "issyHostIntro")} ${session.host}.` : t(lang, "issyDetailNotYetAvailable");
+  }
   return `${t(lang, "issyNextSessionIntro")} ${session.title} — ${formatTime(session.startTime)}.`;
 }
