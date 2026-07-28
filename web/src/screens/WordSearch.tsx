@@ -212,7 +212,7 @@ export default function WordSearch() {
   const dutchEntries = game.entries.filter((e) => e.category === "dutch" && placedWords.has(e.word));
 
   return (
-    <ScreenHeader title="Woordzoeker">
+    <ScreenHeader title={t(lang, "gameNameWordSearch")}>
     <div className={styles.wrap}>
       <GameSubNav helpText={t(lang, "wordSearchHint")} />
 

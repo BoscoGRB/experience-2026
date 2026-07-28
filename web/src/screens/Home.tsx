@@ -16,7 +16,7 @@ export default function Home() {
 
   if (loading && !data) {
     return (
-      <ScreenHeader title={t(lang, "loadingToday")}>
+      <ScreenHeader title={t(lang, "loadingToday")} showLanguageSwitcher>
         <p>{t(lang, "loadingToday")}</p>
       </ScreenHeader>
     );
@@ -24,7 +24,7 @@ export default function Home() {
   if (error) {
     const message = t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday");
     return (
-      <ScreenHeader title={message}>
+      <ScreenHeader title={message} showLanguageSwitcher>
         <p role="alert">{message}</p>
       </ScreenHeader>
     );
@@ -35,7 +35,7 @@ export default function Home() {
 
   if (data.phase === "countdown") {
     return (
-      <ScreenHeader title={t(lang, "countdownTitle")}>
+      <ScreenHeader title={t(lang, "countdownTitle")} showLanguageSwitcher>
         <Countdown target={data.eventStart} onComplete={refresh} />
         {data.teaser && <p>{data.teaser}</p>}
       </ScreenHeader>
@@ -50,6 +50,7 @@ export default function Home() {
 
   return (
     <ScreenHeader
+      showLanguageSwitcher
       title={`${t(lang, "welcomeHeading")}, ${firstName}!`}
       subtitle={data.day.title}
       floatingCard={

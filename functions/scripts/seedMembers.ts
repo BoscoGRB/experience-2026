@@ -22,7 +22,7 @@ initializeApp({
 type DummyMember = {
   memberId: string;
   name: string;
-  language: "en" | "nl" | "da";
+  language: "en" | "nl" | "da" | "no";
   token: string;
   pincode: string;
 };
@@ -34,7 +34,7 @@ const DUMMY_MEMBERS: DummyMember[] = [
   { memberId: "member-03", name: "DUMMY Member Three", language: "nl", token: "DUMMY-TOKEN-CCC333", pincode: "1003" },
   { memberId: "member-04", name: "DUMMY Member Four", language: "nl", token: "DUMMY-TOKEN-DDD444", pincode: "1004" },
   { memberId: "member-05", name: "DUMMY Member Five", language: "da", token: "DUMMY-TOKEN-EEE555", pincode: "1005" },
-  { memberId: "member-06", name: "DUMMY Member Six", language: "da", token: "DUMMY-TOKEN-FFF666", pincode: "1006" },
+  { memberId: "member-06", name: "DUMMY Member Six", language: "no", token: "DUMMY-TOKEN-FFF666", pincode: "1006" },
 ];
 
 async function seed() {

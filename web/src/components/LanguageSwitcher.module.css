@@ -27,3 +27,21 @@
   background: var(--color-chat-chip);
   color: var(--color-button-text);
 }
+
+/* Header variant — sits on the dark navy gradient next to the theme
+   toggle, so it borrows that control's translucent-white treatment
+   instead of the light-card one above. Identical in light and dark mode,
+   because the header itself is. */
+.pillHeader {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+}
+
+.pillHeader .option {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.pillHeader .optionActive {
+  background: #ffffff;
+  color: var(--brand-dark-navy);
+}

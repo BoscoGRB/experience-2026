@@ -13,7 +13,7 @@ export default function DayPlanning() {
 
   if (loading && !data) {
     return (
-      <ScreenHeader title={t(lang, "loadingToday")}>
+      <ScreenHeader title={t(lang, "loadingToday")} showLanguageSwitcher>
         <p>{t(lang, "loadingToday")}</p>
       </ScreenHeader>
     );
@@ -21,7 +21,7 @@ export default function DayPlanning() {
   if (error) {
     const message = t(lang, error === "expired" ? "experienceEnded" : "couldntLoadToday");
     return (
-      <ScreenHeader title={message}>
+      <ScreenHeader title={message} showLanguageSwitcher>
         <p role="alert">{message}</p>
       </ScreenHeader>
     );
@@ -30,7 +30,7 @@ export default function DayPlanning() {
 
   if (data.phase === "countdown") {
     return (
-      <ScreenHeader title={t(lang, "countdownTitle")}>
+      <ScreenHeader title={t(lang, "countdownTitle")} showLanguageSwitcher>
         <Countdown target={data.eventStart} onComplete={refresh} />
         {data.teaser && <p>{data.teaser}</p>}
       </ScreenHeader>
@@ -38,7 +38,7 @@ export default function DayPlanning() {
   }
 
   return (
-    <ScreenHeader title={t(lang, "navDayPlanning")} subtitle={data.day.title}>
+    <ScreenHeader title={t(lang, "navDayPlanning")} subtitle={data.day.title} showLanguageSwitcher>
       <ul className={styles.timeline}>
         {data.sessions.map((s) => {
           const isCurrent = s.id === data.currentSessionId;

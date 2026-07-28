@@ -23,6 +23,11 @@ const KEYWORDS: Record<Language, { next: RegExp; location: RegExp; host: RegExp 
     location: /\b(hvor|lokation|lokale|sted)\b/i,
     host: /\b(hvem|vært|host|taler|oplægsholder)\b/i,
   },
+  no: {
+    next: /\b(neste|kommende|når)\b/i,
+    location: /\b(hvor|sted|rom|plass|lokale)\b/i,
+    host: /\b(hvem|vert|arrangør|taler|foredragsholder)\b/i,
+  },
 };
 
 // Sessions no longer carry an end time (the draft agenda is time+title

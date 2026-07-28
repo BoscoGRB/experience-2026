@@ -43,6 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!u) {
         setMember(null);
         setStatus("signed-out");
+      } else {
+        // A fresh sign-in right after a sign-out would otherwise leave
+        // `status` stuck at the stale "signed-out" from before, until the
+        // member-doc listener below eventually confirms "signed-in" — a
+        // real network round-trip. In that gap, RequireAuth would read
+        // "signed-out" and bounce straight back to /login (both via
+        // `replace`, so silently) even though sign-in already succeeded.
+        // "loading" here shows a spinner instead of a false bounce-back.
+        setStatus("loading");
       }
     });
   }, []);

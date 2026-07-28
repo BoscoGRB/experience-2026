@@ -1,11 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
-import type { Language } from "../i18n";
+import { isLanguage, type Language } from "../i18n";
 
 const STORAGE_KEY = "issyLanguageOverride";
 
 type LanguageState = {
   lang: Language;
+  // The member's actual stored preference, regardless of any session
+  // override — this is what the switcher's available options are based on
+  // (see LanguageSwitcher), not the currently active `lang`.
+  baseLang: Language;
   setLang: (lang: Language) => void;
 };
 
@@ -14,7 +18,7 @@ const LanguageContext = createContext<LanguageState | null>(null);
 function readOverride(): Language | null {
   if (typeof window === "undefined") return null;
   const stored = sessionStorage.getItem(STORAGE_KEY);
-  return stored === "en" || stored === "nl" || stored === "da" ? stored : null;
+  return isLanguage(stored) ? stored : null;
 }
 
 // Defaults to the member's stored profile language. A manual switch (the
@@ -30,9 +34,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (override) sessionStorage.setItem(STORAGE_KEY, override);
   }, [override]);
 
-  const lang = override ?? member?.language ?? "en";
+  const baseLang = isLanguage(member?.language) ? member.language : "en";
+  const lang = override ?? baseLang;
 
-  return <LanguageContext.Provider value={{ lang, setLang: setOverride }}>{children}</LanguageContext.Provider>;
+  return <LanguageContext.Provider value={{ lang, baseLang, setLang: setOverride }}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

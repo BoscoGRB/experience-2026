@@ -1,6 +1,6 @@
 import type { Language } from "../i18n";
 
-const LOCALE: Record<Language, string> = { en: "en-GB", nl: "nl-NL", da: "da-DK" };
+const LOCALE: Record<Language, string> = { en: "en-GB", nl: "nl-NL", da: "da-DK", no: "nb-NO" };
 
 // "1, 2, 3 September" style — assumes every event date falls in the same
 // month (true for the 3-day Sept 2026 event). Revisit if the event ever

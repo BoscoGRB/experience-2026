@@ -3,6 +3,7 @@ import { useTheme } from "../lib/ThemeContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { SunIcon, MoonIcon } from "../icons";
+import LanguageSwitcher from "./LanguageSwitcher";
 import heartBanner from "../assets/iss-heart-banner.png";
 import issLogo from "../assets/iss-125-logo.png";
 import styles from "./ScreenHeader.module.css";
@@ -16,11 +17,17 @@ export default function ScreenHeader({
   title,
   subtitle,
   floatingCard,
+  // Opt-in per screen rather than always-on: the four bottom-tab screens
+  // (Home, Day planning, Ask Issy, Games) carry the switcher; sub-screens
+  // reached from them (session detail, individual games) deliberately
+  // don't, to keep their headers focused on the task at hand.
+  showLanguageSwitcher = false,
   children,
 }: {
   title: string;
   subtitle?: string;
   floatingCard?: ReactNode;
+  showLanguageSwitcher?: boolean;
   children?: ReactNode;
 }) {
   const { theme, toggleTheme } = useTheme();
@@ -31,14 +38,17 @@ export default function ScreenHeader({
       <div className={styles.header}>
         <div className={styles.headerGlow} />
         <div className={styles.topRow}>
-          <button
-            type="button"
-            className={styles.themeToggle}
-            onClick={toggleTheme}
-            aria-label={t(lang, theme === "dark" ? "themeToggleToLight" : "themeToggleToDark")}
-          >
-            {theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
-          </button>
+          <div className={styles.topRowControls}>
+            <button
+              type="button"
+              className={styles.themeToggle}
+              onClick={toggleTheme}
+              aria-label={t(lang, theme === "dark" ? "themeToggleToLight" : "themeToggleToDark")}
+            >
+              {theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+            </button>
+            {showLanguageSwitcher && <LanguageSwitcher variant="header" />}
+          </div>
           <img src={issLogo} alt="ISS · 125 years" className={styles.logo} />
         </div>
         <img src={heartBanner} alt="ISS from the Heart" className={styles.banner} />

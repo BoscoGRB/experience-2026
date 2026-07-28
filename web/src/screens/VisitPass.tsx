@@ -78,7 +78,7 @@ export default function VisitPass() {
           >
             {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
           </button>
-          <LanguageSwitcher />
+          <LanguageSwitcher showAllLanguages />
         </div>
       </div>
 
