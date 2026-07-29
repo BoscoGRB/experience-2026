@@ -1,57 +1,109 @@
-# Status — Language Switcher Visibility (Task #10)
+# Handover — EGM Experience 2026
 
-**Last updated:** 2026-07-29 (later update, same day as the original report).
-**Status: NO LONGER REPRODUCING. Root cause still UNCONFIRMED — this is not
-being called "fixed."** No code change and no explanation was found that
-would account for the switcher going from invisible to visible. Treat this
-as "currently working, cause unknown," not as resolved. It could recur.
+**Last updated:** 2026-07-29, end of session.
 
----
+## Quick summary for whoever picks this up next
 
-## Latest update (2026-07-29, later same day)
+Everything below is committed and pushed to `origin/main` (latest commit
+`313cafa`). Dev server and Firebase emulators were stopped at the end of
+this session — see "Environment reference" at the bottom to restart them.
 
-While investigating an unrelated-seeming report ("switcher shows NL/EN for
-both 1003 and 1004"), the user retested in **the same real browser/profile**
-where the switcher was previously confirmed missing (see "Original problem"
-below — the corporate/managed Chrome profile). This time, the switcher
-**displayed correctly** for pincodes 1003, 1004, and 1005, in a fresh,
-continuous, real session (pincode entry → Visit Pass → Home, no dummy `?t=`
-links).
+**Shipped this session:**
+1. `react-router-dom` upgraded 6→7 (security fix), full real-flow retest, no
+   breaking changes.
+2. New Instagram-Story-style viewer for Home's "What to expect" cards, with
+   3 Day 1 items seeded with placeholder content.
+3. Cleared up a pincode/language test-data mix-up (not a bug) and added a
+   go-live data-verification reminder.
+4. The "A Minute to Wind Down" meditation screen is **finished** — real
+   categorized YouTube content, thumbnails, ad-warning dialog, all 4
+   languages. Task #7 is done.
 
-This is the first time the switcher has been confirmed visible in the
-environment that originally failed. Nothing we're aware of changed to
-explain it:
-- No code in `LanguageSwitcher.tsx`, `LanguageContext.tsx`, or
-  `ScreenHeader.tsx` was modified between the original failure and this
-  retest.
-- The only code change in this window was the `react-router-dom` 6→7
-  upgrade, which touches routing, not language/header rendering, and every
-  other screen/behavior was re-verified unaffected.
-- No browser/extension/profile change on the user's side was reported.
-
-**Working theory (unconfirmed):** something in the "leading hypothesis"
-below (a corporate endpoint-security/DLP agent or forced extension
-interfering with rendering) — if real — could plausibly be intermittent
-rather than constant, which would be consistent with "was broken, now isn't,
-for no code reason." This is still a guess, not a finding.
-
-**If this recurs:** don't re-investigate from scratch. Go straight to the
-DevTools joint debugging session that was already planned (see "Plan for
-next session" below) — that step still hasn't actually been done, and is
-the fastest way to get real evidence instead of another round of
-contradictory reports.
+**Still open / not started** (see full section near the bottom): Task #6
+(Issy AI content Q&A), Task #8 (My EGM recap screen), Task #10 (language
+switcher visibility — not currently reproducing, cause unconfirmed, could
+recur).
 
 ---
 
-## Separate, resolved issue: pincode/language test-data confusion
+## 1. react-router-dom v6 → v7 upgrade
 
-**Not a bug.** A report that "1004 (assumed Danish) shows NL/EN instead of
-DA/EN" turned out to be a mislabeled test pincode, not a code defect.
-Traced end-to-end: live Firestore data for `member-04` genuinely has
-`language: "nl"`. The switcher was reading and displaying it correctly —
-1004 is a second Dutch dummy member, not the Danish one.
+Commit `6dad2d1`. Prompted by two Snyk findings on `react-router-dom@6.30.4`
+(High: open redirect; Medium: SSR/hydration reflection — confirmed
+inapplicable, this app is client-side-rendered only, no `hydrateRoot`/SSR
+anywhere).
 
-**Correct pincode → language mapping** (`functions/scripts/seedMembers.ts`):
+- Checked every `react-router-dom` import across the app (10 files) —
+  exclusively "declarative mode" API (`BrowserRouter`, `Routes`, `Route`,
+  `Navigate`, `Link`, `NavLink`, `useNavigate`, `useParams`,
+  `useSearchParams`), which v7 kept fully backward compatible. Zero code
+  changes needed beyond the version bump.
+- Clean `tsc -b` and `npm run build` after the upgrade.
+- Also found (not part of the original ask) a High-severity `npm audit`
+  finding on `react-router` itself (RSC Mode CSRF Bypass, GHSA-qwww-vcr4-c8h2).
+  Confirmed via the advisory text it only affects apps using the unstable
+  RSC APIs, which this app doesn't use anywhere — informational only, no
+  action taken. Fixing it for real would require react-router 8.3+, which
+  needs React ≥19.2.7 — out of scope.
+- Real end-to-end retest (not just automated): full sign-out → pincode →
+  Visit Pass → Enter my day → Home cycle, repeated for Dutch (1003) and
+  English (1001) members, plus per-day agenda locking/routing
+  (`/session/:id`, Day Planning, catch-all redirect) — all confirmed working
+  under v7.
+
+---
+
+## 2. Story viewer for "What to expect" cards
+
+Commit `db6d23c`. Tapping a Home "What to expect" card that has story
+content now opens a full-screen, Instagram-Story-style overlay instead of
+going straight to Session Detail.
+
+**Mechanism:**
+- Full-screen dark overlay (`position: fixed`, `z-index: 1000`), segmented
+  progress bar at the top (one segment per slide, animates left-to-right,
+  auto-advances on completion via the CSS `animationend` event).
+- Two slide types: `image` (full-bleed photo) and `text` (centered caption
+  on the app's brand gradient).
+- Tap right half → next slide (or close, if on the last slide); tap left
+  half → previous slide. Subtle chevron hints at both edges.
+- Close via the "✕" button, Escape key, or swipe-down (all verified).
+- Auto-advance duration: 5s for images; for text, scales with caption length
+  (`clamp(4s, 55ms × characters, 10s)`).
+
+**Data model:** each session doc (`functions/src/agenda.ts` /
+`web/src/lib/agenda.ts`) now has an optional `story: StorySlide[]` field —
+`{type:"image", url, alt}` or `{type:"text", body}`. Defaults to `[]` for
+items without story content, which fall back to the old "link to Session
+Detail" behavior. Authored the same way as the rest of the agenda:
+`functions/scripts/agenda-draft.json` → `npm run seed:agenda`.
+
+**Seeded for testing:** 3 Day 1 items ("Arrival ISS HQ NL", "Welcome — ISS HQ
+NL Facility Team", "Short tour ISS HQ NL") each have 2–3 placeholder slides
+(a clearly-labeled placeholder SVG at
+`web/public/placeholders/story-placeholder.svg`, and "Story content coming
+soon" text slides). Real photos/captions for these — and for every other
+agenda item — still need to be authored before go-live; nothing else has
+story content yet.
+
+**Reminder for next time backend code changes:** the Functions emulator
+runs compiled `lib/index.js`, not the TypeScript source directly. Editing
+`functions/src/*.ts` needs `npm run build` in `functions/` before the
+emulator picks it up — this bit us once this session (a crash from a
+missing `story` field until rebuilt).
+
+---
+
+## 3. Pincode/language mapping — was a test-data mix-up, not a bug
+
+Not shipped as a code change — this is a documentation/testing-process fix.
+A report that "pincode 1004 (assumed Danish) shows the NL/EN switcher
+instead of DA/EN" was traced end-to-end (live Firestore data, not just
+source) and confirmed correct: `member-04` really is seeded with
+`language: "nl"`. There are **two** Dutch dummy members (1003 and 1004);
+the real Danish one is **1005**.
+
+**Pincode → language mapping** (`functions/scripts/seedMembers.ts`):
 
 | Pincode | Member doc | Language |
 |---|---|---|
@@ -62,166 +114,156 @@ Traced end-to-end: live Firestore data for `member-04` genuinely has
 | 1005 | member-05 | `da` |
 | 1006 | member-06 | `no` |
 
-Note there are **two** `en` and **two** `nl` dummy members, and only one
-each for `da`/`no` — easy to mis-assume 1004 is the Danish one. Use this
-table, not memory, when picking a pincode to test a specific language.
-
-**⚠ Reminder for go-live data:** this is all placeholder/dummy data. Two
-dummy members currently share `language: "nl"`, which is exactly the kind
-of duplicate that could hide a real mistake later — e.g. if a real member's
-`language` field is accidentally left as `"nl"` (or copy-pasted from another
-member) instead of their actual language. **Before the event, explicitly
-verify each of the 6 real members' `language` field in Firestore matches
-their actual assigned language**, not just that the app renders *something*
-plausible-looking.
+**⚠ Reminder for go-live data:** this is all placeholder/dummy data, and two
+members currently sharing `language: "nl"` is exactly the kind of duplicate
+that could hide a real mistake later (e.g. a real member's `language` field
+left as `"nl"` or copy-pasted from another member). **Before the event,
+explicitly verify each of the 6 real members' `language` field in Firestore
+matches their actual assigned language** — don't just eyeball that the app
+renders *something* plausible.
 
 ---
 
-## Original problem (as first reported, now not reproducing — see above)
+## 4. Task #10 — Language switcher visibility (OPEN, not reproducing)
 
-**Symptom (reported by the user, in their real browser):** After signing in
-through the normal entry point (pincode or personal link) and clicking
-"Enter my day" on the Visit Pass screen, the language switcher pill (which
-should sit next to the dark/light-mode toggle, top-left of the header) did
-not appear on Home. Confirmed missing in:
-- A regular Chrome window (a work/managed profile — visible corporate tabs
-  in the tab bar: "ISS Global IT Service...", "Helpdesk: IT Servic...", "ISS
-  Global - ISS Wor...").
-- A brand-new Incognito window (rules out normal HTTP/JS caching entirely).
-- Tested with the Dutch test member specifically; not confirmed at the time
-  whether other languages behaved the same way.
+**Status: NOT reproducing as of 2026-07-29, but root cause is UNCONFIRMED —
+do not call this "fixed."** No code change and no explanation was found
+that would account for the switcher going from invisible to visible. It
+could recur.
 
-**What automated testing showed throughout (Claude's side, always
-contradicted the above, both before and after the fix stopped
-reproducing):** Every check performed in Claude's own automated browser
-tool has always said this works correctly — Firestore data verified
-directly, served JS/CSS matched source (ruled out stale bundle/HMR),
-screenshots showed the switcher present for all 4 language cases via both
-dummy-token links and the full real click-through flow. **Important
-caveat:** because the automated tool never reproduced the bug even while it
-was actively failing in the user's browser, a "the tool sees it now" result
-was never informative about whether the real-browser bug was fixed — only
-the user's own browser is informative here. That's still true today.
+### What happened
+Originally reported by the user (real browser — a corporate/managed Chrome
+profile, and separately a fresh Incognito window): after signing in and
+reaching Home, the language switcher pill next to the theme toggle simply
+didn't appear. Every automated check on Claude's side (Firestore data,
+served bundle contents, screenshots via dummy-token links and the full real
+click-through flow) always showed it working correctly — a genuine,
+unexplained contradiction between environments. **The DevTools joint
+debugging session that was planned to resolve this has still never actually
+happened.**
+
+Later the same day, while investigating the unrelated pincode/language
+report above, the user retested in **the same real browser/profile** that
+had originally failed, and the switcher displayed correctly for pincodes
+1003, 1004, and 1005, in a fresh continuous session. Nothing known changed
+to explain it — no relevant code was touched between the original failure
+and this retest (the only code change in that window was the react-router
+upgrade, which doesn't touch language/header rendering, and was otherwise
+re-verified not to affect anything else).
 
 ### Leading hypothesis (still unconfirmed)
+A corporate endpoint-security/DLP agent or admin-forced browser extension
+interfering with rendering — these can operate inside Incognito too, since
+they typically sit below the storage/cache layer Incognito clears. If
+that's right, intermittent interference would be consistent with "broken,
+then not, for no code reason." Still just a guess.
 
-The user's test browser is a corporate/managed Chrome profile. Incognito
-does **not** bypass everything — enterprise endpoint security agents, DLP
-tools, or admin-forced extensions can still inject into or modify pages
-inside Incognito, since those typically operate below the
-browser-storage/cache layer that Incognito clears. Never confirmed either
-way. If it's correct, intermittent behavior (sometimes interfering,
-sometimes not) would be consistent with what's been observed.
+### If this recurs: go straight to DevTools debugging, don't re-investigate from scratch
+This has been planned for two sessions now and still hasn't happened. Next
+time the symptom shows up:
+1. Get the dev server + emulators running (see Environment reference below).
+2. Have the user open `localhost:5173/login` in their real browser, DevTools
+   open (Console on "All levels", Network with "Preserve log" checked)
+   **before** logging in.
+3. Reproduce: pincode login → Visit Pass → "Enter my day" → Home.
+4. Capture (screenshot/copy-paste): all Console messages (red/yellow
+   especially, including anything from an extension), the `getToday`
+   Network call's response body, and in Elements whether a language-switcher
+   sibling element exists next to the theme-toggle button at all (missing
+   vs. present-but-hidden — check computed `display`/`opacity`/`width`).
+5. Also check `chrome://extensions` for anything enterprise/security-related,
+   and whether "Allow in Incognito" is on for it.
+6. If possible, try the same steps on a non-corporate browser/device as a
+   comparison point.
 
-### What has NOT been tried yet
-- Looking at the user's actual browser DevTools Console/Network tab while
-  they reproduce it (see "Plan for next session" below) — still the single
-  biggest gap, now more useful than ever since we have a "before/after"
-  data point but no mechanism.
-- Testing on a non-corporate/personal device or browser profile.
-- Testing with all extensions disabled.
-- Confirming whether other languages (da/no) behaved the same way as nl
-  during the original failure (only nl was tested at the time).
+**Relevant files:** `web/src/lib/LanguageContext.tsx` (`baseLang`/`lang`
+derivation), `web/src/components/LanguageSwitcher.tsx` (the pill,
+`showAllLanguages`/`variant` props), `web/src/components/ScreenHeader.tsx`
+(`showLanguageSwitcher` prop, wires it in next to the theme toggle).
 
----
-
-## Separate bug found and fixed (real bug, unrelated to the above)
-
-While testing the real sign-in flow end-to-end, a genuine race-condition bug
-was found and fixed in `web/src/lib/AuthContext.tsx`:
-
-**Bug:** Signing out sets `status` to `"signed-out"`. On the next sign-in,
-`onAuthStateChanged` fires with the new user, but nothing reset `status`
-away from that stale `"signed-out"` value until the Firestore member-profile
-listener confirmed `"signed-in"` — a real async round-trip later. In that
-gap, `RequireAuth` read the stale `"signed-out"` and silently redirected
-back to `/login` (both navigations use `replace`, so it never showed up in
-browser history) — even though sign-in had already fully succeeded
-server-side.
-
-**Fix applied:** `onAuthStateChanged`'s callback now sets `status` to
-`"loading"` (not left stale) whenever a non-null user comes through, so
-`RequireAuth` shows a loading state instead of falsely bouncing back to
-`/login`.
-
-**Why this is being called out separately:** This bug was real and is fixed
-(verified via multiple full sign-out→sign-in cycles across sessions,
-including after the react-router v6→v7 upgrade). But fixing it does not
-explain the switcher-visibility behavior above — **don't conflate the
-two.**
+### Separate, already-fixed bug (don't conflate with the above)
+While testing the real sign-in flow, a genuine race condition was found and
+fixed in `web/src/lib/AuthContext.tsx`: signing out set `status` to
+`"signed-out"`; on the next sign-in, nothing reset it away from that stale
+value until the Firestore member-profile listener caught up, so
+`RequireAuth` would silently bounce back to `/login` (via `replace`, so
+invisible in browser history) even though sign-in had already succeeded.
+Fixed by setting `status` to `"loading"` immediately on a non-null auth
+user. Verified across multiple sign-out/sign-in cycles, including after the
+router upgrade. **This fix is real and unrelated to the switcher-visibility
+issue above — it does not explain it.**
 
 ---
 
-## Exact repro steps (for reference — original failure)
+## 5. "A Minute to Wind Down" — meditation screen (Task #7, DONE)
 
-### What Claude's automated testing did (always reported success)
-1. Navigate to `localhost:5173/login` (no token in URL, or via dummy `?t=`
-   link).
-2. Pincode entry or token → auto-navigate to Visit Pass → click "Enter my
-   day" → auto-navigate to `/home`.
-3. Screenshot/read Home — switcher visible, correct options, correct
-   default active language, in every case tested (multiple languages,
-   multiple sessions, before and after the router upgrade).
+Commits `db6d23c`'s follow-up work is separate; this screen is commits
+`313cafa` (finish + real content) plus the dialog wording tweak right after
+it. Task #7 is complete.
 
-### What the user did (originally reported failure, no longer reproducing)
-1. Signed in via the actual/normal entry point (their own real device/link,
-   not a dummy `?t=` URL), in a corporate Chrome profile or Incognito.
-2. Landed on Visit Pass → clicked "Enter my day" → landed on Home.
-3. Switcher not visible next to the moon icon.
+**Renamed** from "Meditation" to "A Minute to Wind Down" (EN) / "Even Tot
+Rust Komen" (NL) / "Et Øjeblik Til Ro" (DA) / "Et Øyeblikk Til Ro" (NO),
+via the existing `gameNameMeditation` i18n key — updates everywhere it's
+used (Games grid tile, screen header).
 
-**As of 2026-07-29 (later same day):** repeating this exact flow in the same
-browser/profile, the switcher now appears correctly. See "Latest update"
-above.
+**Content** (`web/src/lib/meditationVideos.ts`): 4 categories, same 11 real
+YouTube videos for every member regardless of language (only the category
+labels and dialog copy are translated, not video titles):
+- Morning/Night Yoga (3 videos)
+- Morning Energy Music (2 videos)
+- Calming Music (3 videos)
+- Guided Meditation (3 videos)
+
+Each shown as a card: thumbnail (`img.youtube.com/vi/{id}/hqdefault.jpg`,
+no API key needed) + title, styled consistent with the app's existing card
+system (rounded corners, soft shadow). Categories separated by heading +
+divider.
+
+**Ad warning dialog:** tapping any video opens a confirmation dialog before
+anything plays — a plain sentence ("This opens a video hosted on
+YouTube.") plus a visually distinct amber warning banner (soft yellow bg,
+amber left border, dark-mode variant included) noting ads may play since no
+YouTube Premium account is signed in, and that members can log into their
+own Premium account on YouTube to watch ad-free. Cancel/Continue buttons;
+only Continue embeds the video (`youtube-nocookie.com`, inline on the same
+screen, with a "back to videos" link to return to the list).
+
+All video IDs were extracted directly from the `youtu.be/...` URLs given
+and verified live (correct thumbnails loading, correct video embedded on
+Continue, correct title shown). No placeholder content remains on this
+screen — it's real and ready.
 
 ---
 
-## Plan for next session, if this recurs: DevTools-based joint debugging
+## 6. Open / not started — for whoever picks this up next
 
-Goal: capture the user's actual Console + Network tab output while they
-reproduce the bug themselves, so we're finally looking at the same evidence
-instead of two people reporting contradictory results from different
-environments. **This has still never actually been done** — do it first if
-the symptom comes back, rather than re-running automated checks that have
-never been informative for this issue.
-
-**Instructions to give the user (adapt as needed once you're in that
-session):**
-
-1. Make sure the dev server + emulators are running (see "Environment"
-   below for the exact commands).
-2. Open the test URL in their real browser: `localhost:5173/login`.
-3. Open DevTools (F12 or right-click → Inspect) **before** logging in.
-4. Go to the **Console** tab. Note whether it's showing "All levels" (not
-   just "Errors") so warnings/logs aren't hidden.
-5. Go to the **Network** tab. Check "Preserve log" (important — otherwise
-   the client-side navigation on login will clear the network log).
-6. Reproduce exactly: pincode login → Visit Pass → click "Enter my day" →
-   Home.
-7. On Home, with the switcher not appearing: capture (screenshot or
-   copy/paste text of):
-   - Every Console message, especially anything in red (errors) or yellow
-     (warnings) — including anything from a browser extension.
-   - The Network tab: confirm the `getToday` call succeeded (status 200)
-     and inspect its **Response** body.
-   - In the **Elements** tab, search for the theme-toggle button and check
-     whether a sibling element for the language switcher exists in the DOM
-     at all, is missing entirely, or is present-but-hidden (check computed
-     `display`/`opacity`/`width`).
-8. Also worth checking: `chrome://extensions` — anything
-   enterprise/security-related installed and enabled? "Allow in Incognito"
-   status for each?
-9. If possible, try the exact same steps in a non-corporate browser/device
-   to see if the result differs.
-
-Bring whatever is captured back to a fresh session and share it directly —
-screenshots of the Console/Network/Elements panels are more useful than a
-description.
+- **Task #6 — Issy AI content Q&A.** Not started. The existing Issy chat
+  (`web/src/components/IssyLogisticsChat.tsx`) is deterministic/logistics-only
+  (next session, location, host) — no AI, no Claude API call wired up yet.
+  This is the next big piece of unbuilt product work.
+- **Task #8 — My EGM recap screen.** Not started at all — no screen, no
+  route, no design direction discussed yet.
+- **Task #10 — Language switcher visibility.** See section 4 above. Not
+  reproducing right now, but explicitly *not* resolved — the DevTools
+  debugging session is still the right next step if/when it recurs.
+- **Story viewer content.** The mechanism (section 2) is done and tested,
+  but only 3 Day 1 items have (placeholder) story content. Every other
+  agenda item across all 3 days still needs real story slides authored
+  (or intentionally left without any, which is a supported/graceful state).
+- **Agenda content generally** is still marked `DRAFT/CONCEPT` in
+  `agenda-draft.json` (see its `_status` field) — times/hosts, especially
+  the Day 2 10:00 item, are flagged as likely to change.
+- **Real member data.** All 6 members are still DUMMY placeholder data
+  (pincodes 1001–1006). Before go-live: real names, real pincodes/tokens,
+  and — per section 3 above — double-check each member's `language` field
+  matches their actual language.
 
 ---
 
 ## Environment reference
 
-To start the dev server + emulators:
+Dev server and Firebase emulators were **stopped** at the end of this
+session. To start them again:
 
 ```bash
 # From the repo root, with Java on PATH (needed for the Firestore emulator):
@@ -235,13 +277,15 @@ npx --yes firebase-tools emulators:start --only functions,firestore,auth --proje
 Then, in `functions/`:
 
 ```bash
+npm run build   # required after any functions/src/*.ts change — the
+                 # emulator runs compiled lib/, not the TS source directly
 npm run seed
+npm run seed:agenda
 ```
 
 Then start the Vite dev server (`web-dev` launch config, port 5173).
 
-**Test member credentials (all DUMMY placeholder data) — pincode → language
-mapping:**
+**Test member credentials (all DUMMY placeholder data):**
 
 | Member | Language | Pincode | Token (for `?t=` URL) |
 |---|---|---|---|
@@ -252,29 +296,9 @@ mapping:**
 | member-05 | da | 1005 | DUMMY-TOKEN-EEE555 |
 | member-06 | no | 1006 | DUMMY-TOKEN-FFF666 |
 
-Note: two members share `en`, two share `nl` — when testing a specific
-language, check this table rather than assuming from the pincode number.
-**Before the real event, verify each of the 6 real members' `language`
-field in Firestore actually matches their real assigned language** — the
-duplicate `nl` entries here could otherwise mask the same kind of mistake
-with real data.
-
-**Emulator-only debugging aids already built in** (see
-`functions/src/config.ts`, all guarded by `FUNCTIONS_EMULATOR` so they never
-affect production):
+**Emulator-only debugging aids** (`functions/src/config.ts`, all guarded by
+`FUNCTIONS_EMULATOR` so they never affect production):
 - `EVENT_START_OVERRIDE` / `EVENT_END_OVERRIDE` — override the event window.
 - `DAY_NUMBER_OVERRIDE` — force which day resolves as "today" (1/2/3).
 - `NOW_OVERRIDE` — simulate a specific moment in time for anything using
-  `now()` from `config.ts` (currently only used by `agenda.ts`'s
-  `currentSessionId` computation).
-
-**Relevant files for this issue:**
-- `web/src/lib/LanguageContext.tsx` — `baseLang`/`lang` derivation.
-- `web/src/components/LanguageSwitcher.tsx` — the pill component,
-  `showAllLanguages` / `variant` props.
-- `web/src/components/ScreenHeader.tsx` — `showLanguageSwitcher` prop,
-  wires the switcher into the header next to the theme toggle.
-- `web/src/lib/AuthContext.tsx` — the separate, fixed sign-out/sign-in bug
-  (see above).
-- `functions/scripts/seedMembers.ts` — dummy member data, pincode/language
-  mapping.
+  `now()` from `config.ts` (currently only `agenda.ts`'s `currentSessionId`).
