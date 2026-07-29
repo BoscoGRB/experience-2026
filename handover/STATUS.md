@@ -1,76 +1,134 @@
-# Status — Language Switcher Visibility (UNRESOLVED)
+# Status — Language Switcher Visibility (Task #10)
 
-**Last updated:** 2026-07-29, end of session.
-**Status: NOT RESOLVED.** Do not treat this as fixed. A related-but-separate
-bug was found and fixed today (see below) — that fix does **not** explain or
-resolve the issue described here.
+**Last updated:** 2026-07-29 (later update, same day as the original report).
+**Status: NO LONGER REPRODUCING. Root cause still UNCONFIRMED — this is not
+being called "fixed."** No code change and no explanation was found that
+would account for the switcher going from invisible to visible. Treat this
+as "currently working, cause unknown," not as resolved. It could recur.
 
 ---
 
-## The unresolved problem
+## Latest update (2026-07-29, later same day)
+
+While investigating an unrelated-seeming report ("switcher shows NL/EN for
+both 1003 and 1004"), the user retested in **the same real browser/profile**
+where the switcher was previously confirmed missing (see "Original problem"
+below — the corporate/managed Chrome profile). This time, the switcher
+**displayed correctly** for pincodes 1003, 1004, and 1005, in a fresh,
+continuous, real session (pincode entry → Visit Pass → Home, no dummy `?t=`
+links).
+
+This is the first time the switcher has been confirmed visible in the
+environment that originally failed. Nothing we're aware of changed to
+explain it:
+- No code in `LanguageSwitcher.tsx`, `LanguageContext.tsx`, or
+  `ScreenHeader.tsx` was modified between the original failure and this
+  retest.
+- The only code change in this window was the `react-router-dom` 6→7
+  upgrade, which touches routing, not language/header rendering, and every
+  other screen/behavior was re-verified unaffected.
+- No browser/extension/profile change on the user's side was reported.
+
+**Working theory (unconfirmed):** something in the "leading hypothesis"
+below (a corporate endpoint-security/DLP agent or forced extension
+interfering with rendering) — if real — could plausibly be intermittent
+rather than constant, which would be consistent with "was broken, now isn't,
+for no code reason." This is still a guess, not a finding.
+
+**If this recurs:** don't re-investigate from scratch. Go straight to the
+DevTools joint debugging session that was already planned (see "Plan for
+next session" below) — that step still hasn't actually been done, and is
+the fastest way to get real evidence instead of another round of
+contradictory reports.
+
+---
+
+## Separate, resolved issue: pincode/language test-data confusion
+
+**Not a bug.** A report that "1004 (assumed Danish) shows NL/EN instead of
+DA/EN" turned out to be a mislabeled test pincode, not a code defect.
+Traced end-to-end: live Firestore data for `member-04` genuinely has
+`language: "nl"`. The switcher was reading and displaying it correctly —
+1004 is a second Dutch dummy member, not the Danish one.
+
+**Correct pincode → language mapping** (`functions/scripts/seedMembers.ts`):
+
+| Pincode | Member doc | Language |
+|---|---|---|
+| 1001 | member-01 | `en` |
+| 1002 | member-02 | `en` |
+| 1003 | member-03 | `nl` |
+| 1004 | member-04 | `nl` |
+| 1005 | member-05 | `da` |
+| 1006 | member-06 | `no` |
+
+Note there are **two** `en` and **two** `nl` dummy members, and only one
+each for `da`/`no` — easy to mis-assume 1004 is the Danish one. Use this
+table, not memory, when picking a pincode to test a specific language.
+
+**⚠ Reminder for go-live data:** this is all placeholder/dummy data. Two
+dummy members currently share `language: "nl"`, which is exactly the kind
+of duplicate that could hide a real mistake later — e.g. if a real member's
+`language` field is accidentally left as `"nl"` (or copy-pasted from another
+member) instead of their actual language. **Before the event, explicitly
+verify each of the 6 real members' `language` field in Firestore matches
+their actual assigned language**, not just that the app renders *something*
+plausible-looking.
+
+---
+
+## Original problem (as first reported, now not reproducing — see above)
 
 **Symptom (reported by the user, in their real browser):** After signing in
 through the normal entry point (pincode or personal link) and clicking
 "Enter my day" on the Visit Pass screen, the language switcher pill (which
-should sit next to the dark/light-mode toggle, top-left of the header) does
+should sit next to the dark/light-mode toggle, top-left of the header) did
 not appear on Home. Confirmed missing in:
 - A regular Chrome window (a work/managed profile — visible corporate tabs
   in the tab bar: "ISS Global IT Service...", "Helpdesk: IT Servic...", "ISS
   Global - ISS Wor...").
 - A brand-new Incognito window (rules out normal HTTP/JS caching entirely).
-- Tested with the Dutch test member specifically; not yet confirmed whether
-  other languages behave the same way in the user's environment.
+- Tested with the Dutch test member specifically; not confirmed at the time
+  whether other languages behaved the same way.
 
-**What automated testing shows (Claude's side, contradicts the above):**
-Every check performed in Claude's own automated browser tool says this
-works correctly:
-- Firestore data verified directly via Admin SDK — each member's `language`
-  field is correct (`member-03` = `"nl"`, etc.).
-- The served JS/CSS from the Vite dev server was fetched directly via
-  `curl` and matches the current source exactly (`LanguageContext.tsx`,
-  `i18n/index.ts`, `ScreenHeader.tsx`, the compiled CSS module) — ruled out
-  a stale-bundle/HMR explanation.
-- Actual rendered screenshots (not just DOM/computed-style checks — an
-  earlier round of "it's fine, look at the DOM" was correctly rejected by
-  the user as insufficient) show the switcher correctly present for all 4
-  language cases, both via direct dummy-token links **and** via the full
-  real click-through flow (sign out → pincode entry → auto-navigate to
-  Visit Pass → click "Enter my day" → Home), repeated twice (Dutch,
-  English) in one continuous browser tab.
+**What automated testing showed throughout (Claude's side, always
+contradicted the above, both before and after the fix stopped
+reproducing):** Every check performed in Claude's own automated browser
+tool has always said this works correctly — Firestore data verified
+directly, served JS/CSS matched source (ruled out stale bundle/HMR),
+screenshots showed the switcher present for all 4 language cases via both
+dummy-token links and the full real click-through flow. **Important
+caveat:** because the automated tool never reproduced the bug even while it
+was actively failing in the user's browser, a "the tool sees it now" result
+was never informative about whether the real-browser bug was fixed — only
+the user's own browser is informative here. That's still true today.
 
-**This is a real, unexplained contradiction.** Two independent testers
-(automated tool vs. the user's real browser), same running dev server
-(confirmed only one Vite process, one Functions/Auth emulator process, one
-Firestore emulator process — no duplicate instances), same source code, same
-Firestore data — different visible results. Nobody has yet looked at the
-user's actual browser Console/Network tab while reproducing it. That is the
-single most important next step and hasn't happened yet.
-
-### Leading hypothesis (unconfirmed)
+### Leading hypothesis (still unconfirmed)
 
 The user's test browser is a corporate/managed Chrome profile. Incognito
 does **not** bypass everything — enterprise endpoint security agents, DLP
 tools, or admin-forced extensions can still inject into or modify pages
 inside Incognito, since those typically operate below the
-browser-storage/cache layer that Incognito clears. This has not been
-confirmed — it's a hypothesis to test, not a conclusion.
+browser-storage/cache layer that Incognito clears. Never confirmed either
+way. If it's correct, intermittent behavior (sometimes interfering,
+sometimes not) would be consistent with what's been observed.
 
 ### What has NOT been tried yet
 - Looking at the user's actual browser DevTools Console/Network tab while
-  they reproduce it (see "Plan for next session" below).
+  they reproduce it (see "Plan for next session" below) — still the single
+  biggest gap, now more useful than ever since we have a "before/after"
+  data point but no mechanism.
 - Testing on a non-corporate/personal device or browser profile.
 - Testing with all extensions disabled.
-- Confirming whether the issue is specific to the Dutch test member or
-  affects all four languages in the user's environment.
+- Confirming whether other languages (da/no) behaved the same way as nl
+  during the original failure (only nl was tested at the time).
 
 ---
 
-## Separate bug found and fixed today (real bug, NOT the cause of the above)
+## Separate bug found and fixed (real bug, unrelated to the above)
 
-While testing the real sign-in flow end-to-end (at the user's explicit
-request, since automated testing had been using direct dummy-token links,
-which don't exercise the real flow), a genuine race-condition bug was found
-and fixed in `web/src/lib/AuthContext.tsx`:
+While testing the real sign-in flow end-to-end, a genuine race-condition bug
+was found and fixed in `web/src/lib/AuthContext.tsx`:
 
 **Bug:** Signing out sets `status` to `"signed-out"`. On the next sign-in,
 `onAuthStateChanged` fires with the new user, but nothing reset `status`
@@ -86,103 +144,84 @@ server-side.
 `RequireAuth` shows a loading state instead of falsely bouncing back to
 `/login`.
 
-**Why this is being called out separately:** This bug was real and is now
-fixed (verified via two full sign-out→sign-in cycles in one continuous
-session, Dutch and English). But fixing it is unrelated to, and does not
-explain, the switcher-visibility contradiction above. **Don't conflate the
-two** — that was the user's explicit instruction after this fix was
-initially (incorrectly) reported alongside "this is resolved."
+**Why this is being called out separately:** This bug was real and is fixed
+(verified via multiple full sign-out→sign-in cycles across sessions,
+including after the react-router v6→v7 upgrade). But fixing it does not
+explain the switcher-visibility behavior above — **don't conflate the
+two.**
 
 ---
 
-## Exact repro steps
+## Exact repro steps (for reference — original failure)
 
-### What Claude's automated testing did (reports success)
-1. In the automated Browser tool, navigate to `localhost:5173/login`
-   (no token in URL).
-2. Click the pincode field, type the member's 4-digit pincode (e.g. `1003`
-   for the Dutch test member), click Continue.
-3. Confirmed auto-navigation to Visit Pass (no manual URL nav).
-4. Clicked "Enter my day" on Visit Pass.
-5. Confirmed auto-navigation to `/home`.
-6. Cleared `sessionStorage` (to remove any leftover language-override from
-   earlier test clicks) and reloaded.
-7. Screenshotted Home — switcher visible, correct options, correct default
-   active language.
-8. Repeated for the English test member (pincode `1001`) in the same tab,
-   same session (sign out → pincode → Visit Pass → Enter my day → Home) —
-   switcher correctly absent (English has nothing to switch to).
+### What Claude's automated testing did (always reported success)
+1. Navigate to `localhost:5173/login` (no token in URL, or via dummy `?t=`
+   link).
+2. Pincode entry or token → auto-navigate to Visit Pass → click "Enter my
+   day" → auto-navigate to `/home`.
+3. Screenshot/read Home — switcher visible, correct options, correct
+   default active language, in every case tested (multiple languages,
+   multiple sessions, before and after the router upgrade).
 
-### What the user did (reports failure)
+### What the user did (originally reported failure, no longer reproducing)
 1. Signed in via the actual/normal entry point (their own real device/link,
-   not a dummy `?t=` URL).
-2. Landed on Visit Pass.
-3. Clicked "Enter my day".
-4. Landed on Home — switcher not visible next to the moon icon, in a real
-   Chrome window AND in a fresh Incognito window.
+   not a dummy `?t=` URL), in a corporate Chrome profile or Incognito.
+2. Landed on Visit Pass → clicked "Enter my day" → landed on Home.
+3. Switcher not visible next to the moon icon.
 
-The user's browser/profile details, extensions, network setup, and exact
-DevTools output during this flow have not yet been captured — that's the
-gap.
+**As of 2026-07-29 (later same day):** repeating this exact flow in the same
+browser/profile, the switcher now appears correctly. See "Latest update"
+above.
 
 ---
 
-## Plan for next session: DevTools-based joint debugging
+## Plan for next session, if this recurs: DevTools-based joint debugging
 
 Goal: capture the user's actual Console + Network tab output while they
 reproduce the bug themselves, so we're finally looking at the same evidence
 instead of two people reporting contradictory results from different
-environments.
+environments. **This has still never actually been done** — do it first if
+the symptom comes back, rather than re-running automated checks that have
+never been informative for this issue.
 
 **Instructions to give the user (adapt as needed once you're in that
 session):**
 
-1. Make sure the dev server + emulators are running (see "Environment" below
-   for the exact commands — they were stopped at the end of this session).
+1. Make sure the dev server + emulators are running (see "Environment"
+   below for the exact commands).
 2. Open the test URL in their real browser: `localhost:5173/login`.
 3. Open DevTools (F12 or right-click → Inspect) **before** logging in.
 4. Go to the **Console** tab. Note whether it's showing "All levels" (not
    just "Errors") so warnings/logs aren't hidden.
 5. Go to the **Network** tab. Check "Preserve log" (important — otherwise
-   the client-side navigation on login will clear the network log). Make
-   sure it's not filtered to "Fetch/XHR only" if you also want to see
-   document/script loads — but Fetch/XHR is fine for seeing the `login`/
-   `getToday` calls specifically.
+   the client-side navigation on login will clear the network log).
 6. Reproduce exactly: pincode login → Visit Pass → click "Enter my day" →
    Home.
-7. On Home, with the switcher still not appearing: capture (screenshot or
+7. On Home, with the switcher not appearing: capture (screenshot or
    copy/paste text of):
    - Every Console message, especially anything in red (errors) or yellow
-     (warnings) — including anything from a browser extension (these often
-     show a different origin/source file in the Console, which is itself a
-     useful clue).
+     (warnings) — including anything from a browser extension.
    - The Network tab: confirm the `getToday` call succeeded (status 200)
-     and inspect its **Response** body — specifically check it actually
-     contains the member's data and whatever else it returns.
-   - In the **Elements** tab, search (Ctrl+F within Elements, or use the
-     element picker) for the theme-toggle button (aria-label contains
-     "dark mode" or similar) and check whether a sibling element for the
-     language switcher exists in the DOM at all, or is missing entirely, or
-     present-but-hidden (check its computed `display`/`opacity`/`width` in
-     the Styles/Computed pane).
-8. Also worth checking early: `chrome://extensions` — is anything installed
-   and enabled, especially anything enterprise/security-related? Does
-   "Allow in Incognito" show as enabled for any of them?
+     and inspect its **Response** body.
+   - In the **Elements** tab, search for the theme-toggle button and check
+     whether a sibling element for the language switcher exists in the DOM
+     at all, is missing entirely, or is present-but-hidden (check computed
+     `display`/`opacity`/`width`).
+8. Also worth checking: `chrome://extensions` — anything
+   enterprise/security-related installed and enabled? "Allow in Incognito"
+   status for each?
 9. If possible, try the exact same steps in a non-corporate browser/device
-   to see if the result differs — that single data point would be very
-   diagnostic.
+   to see if the result differs.
 
-Bring whatever is captured back to a fresh session (or this one) and share
-it directly — screenshots of the Console/Network/Elements panels are more
-useful here than a description, since the goal is to see the actual
-evidence neither of us has looked at together yet.
+Bring whatever is captured back to a fresh session and share it directly —
+screenshots of the Console/Network/Elements panels are more useful than a
+description.
 
 ---
 
 ## Environment reference
 
-**Dev server + emulators were stopped at the end of this session.** To
-start them again:
+To start the dev server + emulators:
 
 ```bash
 # From the repo root, with Java on PATH (needed for the Firestore emulator):
@@ -201,7 +240,8 @@ npm run seed
 
 Then start the Vite dev server (`web-dev` launch config, port 5173).
 
-**Test member credentials (all DUMMY placeholder data):**
+**Test member credentials (all DUMMY placeholder data) — pincode → language
+mapping:**
 
 | Member | Language | Pincode | Token (for `?t=` URL) |
 |---|---|---|---|
@@ -211,6 +251,13 @@ Then start the Vite dev server (`web-dev` launch config, port 5173).
 | member-04 | nl | 1004 | DUMMY-TOKEN-DDD444 |
 | member-05 | da | 1005 | DUMMY-TOKEN-EEE555 |
 | member-06 | no | 1006 | DUMMY-TOKEN-FFF666 |
+
+Note: two members share `en`, two share `nl` — when testing a specific
+language, check this table rather than assuming from the pincode number.
+**Before the real event, verify each of the 6 real members' `language`
+field in Firestore actually matches their real assigned language** — the
+duplicate `nl` entries here could otherwise mask the same kind of mistake
+with real data.
 
 **Emulator-only debugging aids already built in** (see
 `functions/src/config.ts`, all guarded by `FUNCTIONS_EMULATOR` so they never
@@ -227,4 +274,7 @@ affect production):
   `showAllLanguages` / `variant` props.
 - `web/src/components/ScreenHeader.tsx` — `showLanguageSwitcher` prop,
   wires the switcher into the header next to the theme toggle.
-- `web/src/lib/AuthContext.tsx` — today's separate, fixed bug (see above).
+- `web/src/lib/AuthContext.tsx` — the separate, fixed sign-out/sign-in bug
+  (see above).
+- `functions/scripts/seedMembers.ts` — dummy member data, pincode/language
+  mapping.
