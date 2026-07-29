@@ -147,5 +147,8 @@
   "themeToggleToLight": "Schakel naar lichte modus",
   "gameNavHome": "home",
   "gameNavBack": "terug",
-  "gameNavHelp": "Hoe te spelen"
+  "gameNavHelp": "Hoe te spelen",
+  "storyClose": "Sluiten",
+  "storyPreviousSlide": "Vorige slide",
+  "storyNextSlide": "Volgende slide"
 }

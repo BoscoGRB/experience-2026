@@ -22,10 +22,15 @@ type DayEntry = {
   teaser: string;
 };
 
+type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
+
 type SessionEntry = {
   dayId: string;
   time: string; // HH:MM, Europe/Amsterdam
   title: string;
+  // Instagram-Story-style "What to expect" slides — optional, most items
+  // don't have any yet (real photos/copy land later, per item).
+  story?: StorySlide[];
 };
 
 const days = agendaDraft.days as DayEntry[];
@@ -85,6 +90,7 @@ async function seed() {
           title: session.title,
           startTime: Timestamp.fromDate(startTimeFor(session)),
           materials: [],
+          story: session.story ?? [],
           updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }

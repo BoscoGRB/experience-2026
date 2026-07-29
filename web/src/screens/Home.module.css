@@ -49,6 +49,11 @@
   text-decoration: none;
   color: var(--color-ink);
   box-shadow: var(--shadow-card);
+  /* .expectCard is also used on <button> elements (story-enabled cards) —
+     reset the UA button defaults so both render identically. */
+  font: inherit;
+  text-align: left;
+  appearance: none;
 }
 
 .expectIcon {

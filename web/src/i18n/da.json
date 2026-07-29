@@ -147,5 +147,8 @@
   "themeToggleToLight": "Skift til lys tilstand",
   "gameNavHome": "hjem",
   "gameNavBack": "tilbage",
-  "gameNavHelp": "Sådan spiller du"
+  "gameNavHelp": "Sådan spiller du",
+  "storyClose": "Luk",
+  "storyPreviousSlide": "Forrige slide",
+  "storyNextSlide": "Næste slide"
 }

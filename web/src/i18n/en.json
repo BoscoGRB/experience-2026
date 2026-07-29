@@ -147,5 +147,8 @@
   "themeToggleToLight": "Switch to light mode",
   "gameNavHome": "home",
   "gameNavBack": "back",
-  "gameNavHelp": "How to play"
+  "gameNavHelp": "How to play",
+  "storyClose": "Close",
+  "storyPreviousSlide": "Previous slide",
+  "storyNextSlide": "Next slide"
 }

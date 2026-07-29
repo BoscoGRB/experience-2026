@@ -9,6 +9,12 @@ interface SessionMaterial {
   body?: string;
 }
 
+// The Instagram-Story-style "What to expect" viewer on Home. Ordered,
+// mixed-type slides per session item — image (full-bleed photo) or text
+// (short caption). Optional/defaults to [] since most items don't have
+// story content yet (real photos/copy land later, per item).
+export type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
+
 interface SessionDoc {
   dayId: string;
   title: string;
@@ -18,6 +24,7 @@ interface SessionDoc {
   startTime: Timestamp;
   endTime?: Timestamp;
   materials: SessionMaterial[];
+  story?: StorySlide[];
 }
 
 // description/host/location/endTime are all optional — the current draft
@@ -33,6 +40,7 @@ function serializeSession(id: string, data: SessionDoc) {
     startTime: data.startTime.toDate().toISOString(),
     endTime: data.endTime ? data.endTime.toDate().toISOString() : undefined,
     materials: data.materials ?? [],
+    story: data.story ?? [],
   };
 }
 

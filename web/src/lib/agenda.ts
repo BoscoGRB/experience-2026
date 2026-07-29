@@ -5,6 +5,10 @@ export type SessionMaterial = {
   body?: string;
 };
 
+// The Instagram-Story-style "What to expect" viewer on Home. Ordered,
+// mixed-type slides — image (full-bleed photo) or text (short caption).
+export type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
+
 export type Session = {
   id: string;
   title: string;
@@ -14,6 +18,7 @@ export type Session = {
   startTime: string; // ISO
   endTime?: string; // ISO
   materials: SessionMaterial[];
+  story: StorySlide[];
 };
 
 export type NextDayPreview = { time: string; title: string };

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useToday } from "../lib/TodayContext";
 import { useAuth } from "../lib/AuthContext";
@@ -5,14 +6,17 @@ import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { activityType } from "../lib/activityType";
 import { ACTIVITY_ICONS, AnimatedIconFrame } from "../icons";
+import type { Session } from "../lib/agenda";
 import Countdown from "../components/Countdown";
 import ScreenHeader from "../components/ScreenHeader";
+import StoryViewer from "../components/StoryViewer";
 import styles from "./Home.module.css";
 
 export default function Home() {
   const { data, loading, error, refresh } = useToday();
   const { member } = useAuth();
   const lang = useLang();
+  const [openStory, setOpenStory] = useState<Session | null>(null);
 
   if (loading && !data) {
     return (
@@ -49,62 +53,79 @@ export default function Home() {
   const nextSession = data.sessions.find((s) => new Date(s.startTime).getTime() > now);
 
   return (
-    <ScreenHeader
-      showLanguageSwitcher
-      title={`${t(lang, "welcomeHeading")}, ${firstName}!`}
-      subtitle={data.day.title}
-      floatingCard={
-        nextSession && (
-          <Link to={`/session/${nextSession.id}`} className={styles.upNext}>
-            <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
-            <div className={styles.upNextTitle}>{nextSession.title}</div>
-            <div className={styles.upNextMeta}>
-              {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-              {nextSession.location ? ` · ${nextSession.location}` : ""}
-            </div>
-          </Link>
-        )
-      }
-    >
-      <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
-      <div className={styles.expectRow}>
-        {data.sessions.map((s) => {
-          const Icon = ACTIVITY_ICONS[activityType(s)];
-          return (
-            <Link key={s.id} to={`/session/${s.id}`} className={styles.expectCard}>
-              <div className={styles.expectIcon}>
-                <AnimatedIconFrame motion="float">
-                  <Icon size={30} />
-                </AnimatedIconFrame>
+    <>
+      <ScreenHeader
+        showLanguageSwitcher
+        title={`${t(lang, "welcomeHeading")}, ${firstName}!`}
+        subtitle={data.day.title}
+        floatingCard={
+          nextSession && (
+            <Link to={`/session/${nextSession.id}`} className={styles.upNext}>
+              <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
+              <div className={styles.upNextTitle}>{nextSession.title}</div>
+              <div className={styles.upNextMeta}>
+                {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                {nextSession.location ? ` · ${nextSession.location}` : ""}
               </div>
-              <div className={styles.expectTime}>
-                {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-              </div>
-              <div className={styles.expectTitle}>{s.title}</div>
             </Link>
-          );
-        })}
-      </div>
+          )
+        }
+      >
+        <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
+        <div className={styles.expectRow}>
+          {data.sessions.map((s) => {
+            const Icon = ACTIVITY_ICONS[activityType(s)];
+            const cardContent = (
+              <>
+                <div className={styles.expectIcon}>
+                  <AnimatedIconFrame motion="float">
+                    <Icon size={30} />
+                  </AnimatedIconFrame>
+                </div>
+                <div className={styles.expectTime}>
+                  {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                </div>
+                <div className={styles.expectTitle}>{s.title}</div>
+              </>
+            );
+            // Cards with story slides open the full-screen viewer; the rest
+            // (no story content authored yet) keep linking to session detail.
+            return s.story.length > 0 ? (
+              <button key={s.id} type="button" className={styles.expectCard} onClick={() => setOpenStory(s)}>
+                {cardContent}
+              </button>
+            ) : (
+              <Link key={s.id} to={`/session/${s.id}`} className={styles.expectCard}>
+                {cardContent}
+              </Link>
+            );
+          })}
+        </div>
 
-      {data.nextDayPreview ? (
-        <>
-          {data.tomorrowTeaser && (
-            <p className={styles.tomorrow}>
-              {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
+        {data.nextDayPreview ? (
+          <>
+            {data.tomorrowTeaser && (
+              <p className={styles.tomorrow}>
+                {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
+              </p>
+            )}
+            <p className={styles.nextDayHeadsUp}>
+              {t(lang, "nextDayHeadsUp")
+                .replace(
+                  "{time}",
+                  new Date(data.nextDayPreview.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                )
+                .replace("{title}", data.nextDayPreview.title)}
             </p>
-          )}
-          <p className={styles.nextDayHeadsUp}>
-            {t(lang, "nextDayHeadsUp")
-              .replace(
-                "{time}",
-                new Date(data.nextDayPreview.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-              )
-              .replace("{title}", data.nextDayPreview.title)}
-          </p>
-        </>
-      ) : (
-        <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
+          </>
+        ) : (
+          <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
+        )}
+      </ScreenHeader>
+
+      {openStory && (
+        <StoryViewer slides={openStory.story} title={openStory.title} onClose={() => setOpenStory(null)} />
       )}
-    </ScreenHeader>
+    </>
   );
 }

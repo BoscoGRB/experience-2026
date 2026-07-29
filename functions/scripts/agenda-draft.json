@@ -6,9 +6,19 @@
     { "dayId": "day-3", "dayNumber": 3, "date": "2026-09-03", "title": "Day 3", "teaser": "" }
   ],
   "sessions": [
-    { "dayId": "day-1", "time": "11:15", "title": "Arrival ISS HQ NL" },
-    { "dayId": "day-1", "time": "11:20", "title": "Welcome — ISS HQ NL Facility Team" },
-    { "dayId": "day-1", "time": "11:30", "title": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)" },
+    { "dayId": "day-1", "time": "11:15", "title": "Arrival ISS HQ NL", "story": [
+      { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" },
+      { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." }
+    ] },
+    { "dayId": "day-1", "time": "11:20", "title": "Welcome — ISS HQ NL Facility Team", "story": [
+      { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." },
+      { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" }
+    ] },
+    { "dayId": "day-1", "time": "11:30", "title": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)", "story": [
+      { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" },
+      { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." },
+      { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" }
+    ] },
     { "dayId": "day-1", "time": "11:50", "title": "Update ISS NL incl. lunch — Edu / Claire" },
     { "dayId": "day-1", "time": "13:00", "title": "Meet the CLT (with break)" },
     { "dayId": "day-1", "time": "13:15", "title": "Preparation Townhall — Content and technique team" },
