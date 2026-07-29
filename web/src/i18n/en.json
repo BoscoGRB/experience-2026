@@ -44,7 +44,7 @@
   "welcomeHeading": "Welcome",
   "whatToExpect": "What to expect",
   "gameNameWordSearch": "Word Search",
-  "gameNameMeditation": "Meditation",
+  "gameNameMeditation": "A Minute to Wind Down",
   "gameComingSoon": "Coming soon",
   "gamePlayNow": "Play",
   "gameBackToGames": "Back to Games",
@@ -150,5 +150,16 @@
   "gameNavHelp": "How to play",
   "storyClose": "Close",
   "storyPreviousSlide": "Previous slide",
-  "storyNextSlide": "Next slide"
+  "storyNextSlide": "Next slide",
+  "meditationIntro": "A few short videos to help you pause and reset between sessions.",
+  "meditationCategoryYoga": "Morning/Night Yoga",
+  "meditationCategoryMorningEnergy": "Morning Energy Music",
+  "meditationCategoryCalmingMusic": "Calming Music",
+  "meditationCategoryGuidedMeditation": "Guided Meditation",
+  "meditationBackToList": "Back to videos",
+  "meditationDialogTitle": "Before you continue",
+  "meditationDialogBody": "This opens a video hosted on YouTube.",
+  "meditationDialogWarning": "Ads may play before or during the video. If you have your own YouTube Premium account, log in on YouTube to watch ad-free.",
+  "meditationDialogCancel": "Cancel",
+  "meditationDialogContinue": "Continue"
 }

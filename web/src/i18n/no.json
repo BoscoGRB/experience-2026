@@ -44,7 +44,7 @@
   "welcomeHeading": "Velkommen",
   "whatToExpect": "Hva du kan forvente",
   "gameNameWordSearch": "Ordsøk",
-  "gameNameMeditation": "Meditasjon",
+  "gameNameMeditation": "Et Øyeblikk Til Ro",
   "gameComingSoon": "Kommer snart",
   "gamePlayNow": "Spill",
   "gameBackToGames": "Tilbake til Spill",
@@ -150,5 +150,16 @@
   "gameNavHelp": "Slik spiller du",
   "storyClose": "Lukk",
   "storyPreviousSlide": "Forrige slide",
-  "storyNextSlide": "Neste slide"
+  "storyNextSlide": "Neste slide",
+  "meditationIntro": "Noen korte videoer som hjelper deg med å ta en pause og finne roen mellom øktene.",
+  "meditationCategoryYoga": "Morgen-/Kveldsyoga",
+  "meditationCategoryMorningEnergy": "Energisk Morgenmusikk",
+  "meditationCategoryCalmingMusic": "Beroligende Musikk",
+  "meditationCategoryGuidedMeditation": "Guidet Meditasjon",
+  "meditationBackToList": "Tilbake til videoer",
+  "meditationDialogTitle": "Før du fortsetter",
+  "meditationDialogBody": "Dette åpner en video på YouTube.",
+  "meditationDialogWarning": "Det kan komme en reklame før eller underveis i videoen. Hvis du har din egen YouTube Premium-konto, logg inn på YouTube for å se uten reklamer.",
+  "meditationDialogCancel": "Avbryt",
+  "meditationDialogContinue": "Fortsett"
 }

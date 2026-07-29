@@ -16,6 +16,7 @@ import IssyRunner from "./screens/IssyRunner";
 import Game2048 from "./screens/Game2048";
 import Sudoku from "./screens/Sudoku";
 import WordSearch from "./screens/WordSearch";
+import Meditation from "./screens/Meditation";
 import SessionDetail from "./screens/SessionDetail";
 import IssyPlaceholder from "./screens/IssyPlaceholder";
 
@@ -61,6 +62,7 @@ export default function App() {
                 <Route path="/games/2048" element={<Tab><Game2048 /></Tab>} />
                 <Route path="/games/sudoku" element={<Tab><Sudoku /></Tab>} />
                 <Route path="/games/word-search" element={<Tab><WordSearch /></Tab>} />
+                <Route path="/games/meditation" element={<Tab><Meditation /></Tab>} />
                 <Route path="/games/:gameId" element={<Tab><GamePlaceholder /></Tab>} />
                 <Route path="/session/:sessionId" element={<Tab><SessionDetail /></Tab>} />
                 <Route path="/session/:sessionId/issy" element={<Tab><IssyPlaceholder /></Tab>} />

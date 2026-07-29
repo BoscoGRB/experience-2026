@@ -44,7 +44,7 @@
   "welcomeHeading": "Welkom",
   "whatToExpect": "Wat kun je verwachten",
   "gameNameWordSearch": "Woordzoeker",
-  "gameNameMeditation": "Meditatie",
+  "gameNameMeditation": "Even Tot Rust Komen",
   "gameComingSoon": "Binnenkort",
   "gamePlayNow": "Spelen",
   "gameBackToGames": "Terug naar Games",
@@ -150,5 +150,16 @@
   "gameNavHelp": "Hoe te spelen",
   "storyClose": "Sluiten",
   "storyPreviousSlide": "Vorige slide",
-  "storyNextSlide": "Volgende slide"
+  "storyNextSlide": "Volgende slide",
+  "meditationIntro": "Een paar korte video's om even te pauzeren en op te laden tussen sessies door.",
+  "meditationCategoryYoga": "Ochtend-/Avondyoga",
+  "meditationCategoryMorningEnergy": "Energieke Ochtendmuziek",
+  "meditationCategoryCalmingMusic": "Rustgevende Muziek",
+  "meditationCategoryGuidedMeditation": "Begeleide Meditatie",
+  "meditationBackToList": "Terug naar video's",
+  "meditationDialogTitle": "Voordat je verdergaat",
+  "meditationDialogBody": "Dit opent een video op YouTube.",
+  "meditationDialogWarning": "Er kan een advertentie afspelen vóór of tijdens de video. Heb je een eigen YouTube Premium-account, log dan in op YouTube om zonder advertenties te kijken.",
+  "meditationDialogCancel": "Annuleren",
+  "meditationDialogContinue": "Doorgaan"
 }

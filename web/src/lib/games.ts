@@ -24,7 +24,14 @@ export const GAMES: GameDef[] = [
     route: "/games/word-search",
   },
   { id: "2048", name: "2048", Icon: Grid2048Icon, ready: true, route: "/games/2048" },
-  { id: "meditation", name: "Meditation", nameKey: "gameNameMeditation", Icon: MeditationIcon, ready: false },
+  {
+    id: "meditation",
+    name: "Meditation",
+    nameKey: "gameNameMeditation",
+    Icon: MeditationIcon,
+    ready: true,
+    route: "/games/meditation",
+  },
   { id: "sudoku", name: "Sudoku", Icon: SudokuIcon, ready: true, route: "/games/sudoku" },
   { id: "runner", name: "Issy the Runner", Icon: RunnerRobotIcon, ready: true, route: "/games/runner" },
 ];
