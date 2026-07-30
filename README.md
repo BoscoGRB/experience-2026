@@ -1,6 +1,7 @@
 # EGM Experience 2026
 
-Personal, secure 3-day digital experience for 6 EGM members. Runs entirely as a
+Personal, secure 3-day digital experience for the 5 real EGM members (plus
+DUMMY test members kept alongside them for now). Runs entirely as a
 website (Firebase Hosting) opened via a personal link/pincode per member — no
 native app.
 
@@ -26,7 +27,7 @@ experience-2026/
 │  │  ├─ config.ts         Shared REGION constant
 │  │  └─ lib/hash.ts       Salted-scrypt hashing for login tokens/pincodes
 │  └─ scripts/
-│     └─ seedMembers.ts    Seeds the 6 member records (DUMMY placeholder data)
+│     └─ seedMembers.ts    Seeds member records (real EGM group + DUMMY test data)
 └─ web/                    Frontend (Vite + React + TS)
    ├─ index.html            noindex meta tag
    ├─ public/robots.txt      Disallow: /
@@ -74,7 +75,8 @@ read/write their own data (see `firestore.rules` for the exact conditions).
    ```
    firebase functions:secrets:set ANTHROPIC_API_KEY
    ```
-5. **Seed the 6 members** (placeholder data — replace before the event):
+5. **Seed the members** (real EGM group + DUMMY test data — remove the
+   dummies before the event):
    ```
    cd functions && npm run seed
    ```

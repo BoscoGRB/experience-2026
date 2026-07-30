@@ -16,7 +16,7 @@ service cloud.firestore {
       return isSignedIn() && request.resource.data.memberId == request.auth.uid;
     }
     // Every member doc carries `sessionExpiresAt` (the same event-end
-    // cutoff for all 6 today, functions/src/config.ts EVENT_END). Reading
+    // cutoff for everyone seeded, functions/src/config.ts EVENT_END). Reading
     // it here — rather than hardcoding a date literal in this file — means
     // the cutoff can change without redeploying rules, and Cloud Functions
     // and Firestore rules enforce the exact same value.

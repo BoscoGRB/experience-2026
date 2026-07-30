@@ -15,6 +15,12 @@ interface SessionMaterial {
 // story content yet (real photos/copy land later, per item).
 export type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
 
+interface PersonalizedStop {
+  stop: string;
+  startTime: Timestamp;
+  endTime: Timestamp;
+}
+
 interface SessionDoc {
   dayId: string;
   title: string;
@@ -25,12 +31,19 @@ interface SessionDoc {
   endTime?: Timestamp;
   materials: SessionMaterial[];
   story?: StorySlide[];
+  // Used only by the Day 1 "Personalized Walk the Floor" item, where every
+  // member walks the same stops in their own order — keyed by memberId so
+  // the whole map can live on one shared session doc without ever being
+  // sent to a client as-is. serializeSession() below extracts only the
+  // requesting member's own entry.
+  personalizedStops?: Record<string, PersonalizedStop[]>;
 }
 
 // description/host/location/endTime are all optional — the current draft
 // agenda only has time + title (materials/location/etc. land later as
 // "story content"), so nothing here can assume they're set.
-function serializeSession(id: string, data: SessionDoc) {
+function serializeSession(id: string, data: SessionDoc, memberId: string) {
+  const personalStops = data.personalizedStops?.[memberId];
   return {
     id,
     title: data.title,
@@ -41,6 +54,11 @@ function serializeSession(id: string, data: SessionDoc) {
     endTime: data.endTime ? data.endTime.toDate().toISOString() : undefined,
     materials: data.materials ?? [],
     story: data.story ?? [],
+    personalSchedule: personalStops?.map((s) => ({
+      stop: s.stop,
+      startTime: s.startTime.toDate().toISOString(),
+      endTime: s.endTime.toDate().toISOString(),
+    })),
   };
 }
 
@@ -118,7 +136,7 @@ export const getToday = onCall(async (request) => {
   const sessionsSnap = await db.collection("sessions").where("dayId", "==", boundary.dayId).get();
 
   const sessions = sessionsSnap.docs
-    .map((d) => serializeSession(d.id, d.data() as SessionDoc))
+    .map((d) => serializeSession(d.id, d.data() as SessionDoc, request.auth!.uid))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const nextBoundary = DAY_BOUNDARIES.find((d) => d.dayNumber === boundary.dayNumber + 1);

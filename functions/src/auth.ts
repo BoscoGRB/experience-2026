@@ -17,8 +17,10 @@ const LOGIN_RATE_LIMIT = { max: 15, windowMs: 15 * 60 * 1000 };
 
 // Exchanges a member's personal link token or 4-digit pincode for a
 // Firebase custom token. No open sign-up: this only ever matches against
-// the 6 seeded member records. Unauthenticated by design — this *is* how
-// a caller becomes authenticated.
+// whatever member records are currently seeded (see
+// functions/scripts/seedMembers.ts) — there's no hardcoded member count to
+// keep in sync here. Unauthenticated by design — this *is* how a caller
+// becomes authenticated.
 export const login = onCall<LoginRequest>(async (request) => {
   const token = request.data?.token?.trim();
   const pincode = request.data?.pincode?.trim();

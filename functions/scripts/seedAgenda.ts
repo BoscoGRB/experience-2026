@@ -24,6 +24,10 @@ type DayEntry = {
 
 type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
 
+// One member's stop, in HH:MM Europe/Amsterdam, same format as a session's
+// own top-level `time` field.
+type PersonalizedStopEntry = { start: string; end: string; stop: string };
+
 type SessionEntry = {
   dayId: string;
   time: string; // HH:MM, Europe/Amsterdam
@@ -31,15 +35,41 @@ type SessionEntry = {
   // Instagram-Story-style "What to expect" slides — optional, most items
   // don't have any yet (real photos/copy land later, per item).
   story?: StorySlide[];
+  // Personalized sub-schedule, keyed by memberId — only the Day 1 "Walk the
+  // Floor" item has this today. Each member walks the same stops, in their
+  // own order.
+  personalizedStops?: Record<string, PersonalizedStopEntry[]>;
 };
 
 const days = agendaDraft.days as DayEntry[];
 const sessions = agendaDraft.sessions as SessionEntry[];
 
-function startTimeFor(session: SessionEntry): Date {
+function dayOf(session: SessionEntry): DayEntry {
   const day = days.find((d) => d.dayId === session.dayId);
   if (!day) throw new Error(`No day entry for dayId "${session.dayId}" (session "${session.title}")`);
-  return new Date(`${day.date}T${session.time}:00+02:00`);
+  return day;
+}
+
+function timeOn(day: DayEntry, hhmm: string): Date {
+  return new Date(`${day.date}T${hhmm}:00+02:00`);
+}
+
+function startTimeFor(session: SessionEntry): Date {
+  return timeOn(dayOf(session), session.time);
+}
+
+function personalizedStopsFor(session: SessionEntry) {
+  if (!session.personalizedStops) return {};
+  const day = dayOf(session);
+  const result: Record<string, { stop: string; startTime: Timestamp; endTime: Timestamp }[]> = {};
+  for (const [memberId, stops] of Object.entries(session.personalizedStops)) {
+    result[memberId] = stops.map((s) => ({
+      stop: s.stop,
+      startTime: Timestamp.fromDate(timeOn(day, s.start)),
+      endTime: Timestamp.fromDate(timeOn(day, s.end)),
+    }));
+  }
+  return result;
 }
 
 // Wipes the whole sessions collection first so re-seeding after an edit
@@ -91,6 +121,7 @@ async function seed() {
           startTime: Timestamp.fromDate(startTimeFor(session)),
           materials: [],
           story: session.story ?? [],
+          personalizedStops: personalizedStopsFor(session),
           updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }

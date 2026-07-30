@@ -1,6 +1,10 @@
 /**
- * Seeds the 6 EGM member records with DUMMY placeholder data.
- * Replace every value below with real member data before the event.
+ * Seeds member records: the real EGM group, plus DUMMY test members kept
+ * around for continued testing (remove DUMMY_MEMBERS before go-live).
+ *
+ * Nothing in the app assumes a fixed member count — the login Cloud
+ * Function (functions/src/auth.ts) validates against whatever's actually
+ * in the `members` collection, so adding/removing entries here just works.
  *
  * Usage (from functions/):
  *   GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json npm run seed
@@ -19,7 +23,7 @@ initializeApp({
   projectId: "sept-1e2g3m",
 });
 
-type DummyMember = {
+type SeedMember = {
   memberId: string;
   name: string;
   language: "en" | "nl" | "da" | "no";
@@ -27,8 +31,9 @@ type DummyMember = {
   pincode: string;
 };
 
-// Clearly-marked dummy data — replace with the real 6 members before go-live.
-const DUMMY_MEMBERS: DummyMember[] = [
+// Clearly-marked dummy data — remove once the real members above have been
+// tested against and go-live is near.
+const DUMMY_MEMBERS: SeedMember[] = [
   { memberId: "member-01", name: "DUMMY Member One", language: "en", token: "DUMMY-TOKEN-AAA111", pincode: "1001" },
   { memberId: "member-02", name: "DUMMY Member Two", language: "en", token: "DUMMY-TOKEN-BBB222", pincode: "1002" },
   { memberId: "member-03", name: "DUMMY Member Three", language: "nl", token: "DUMMY-TOKEN-CCC333", pincode: "1003" },
@@ -37,11 +42,32 @@ const DUMMY_MEMBERS: DummyMember[] = [
   { memberId: "member-06", name: "DUMMY Member Six", language: "no", token: "DUMMY-TOKEN-FFF666", pincode: "1006" },
 ];
 
+// The real 5 EGM members. Tokens are 18 random bytes, base64url-encoded
+// (crypto.randomBytes(18).toString("base64url")) — generated once, kept
+// fixed here so previously shared personal links keep working across
+// reseeds. Pincodes are random 4-digit codes, checked for no collisions
+// against each other or the dummy set above.
+const REAL_MEMBERS: SeedMember[] = [
+  { memberId: "member-kasper", name: "Kasper", language: "da", token: "aMe9Nev36oYdm7gFXIpKUV6L", pincode: "2385" },
+  { memberId: "member-mads", name: "Mads", language: "da", token: "Nw4dT8-OIKGicv4lNThPx_jb", pincode: "5997" },
+  { memberId: "member-troels", name: "Troels", language: "da", token: "4gx3l2yX92MzCk_Iz82hLBjI", pincode: "5307" },
+  {
+    memberId: "member-carl-frederik",
+    name: "Carl-Frederik",
+    language: "no",
+    token: "a2igr57h9XJ853o9rXgIA4VM",
+    pincode: "9904",
+  },
+  { memberId: "member-liz", name: "Liz", language: "en", token: "n7cdoOwJb8GN6SPNav3NVX-Y", pincode: "3732" },
+];
+
+const ALL_MEMBERS: SeedMember[] = [...DUMMY_MEMBERS, ...REAL_MEMBERS];
+
 async function seed() {
   const auth = getAuth();
   const db = getFirestore();
 
-  for (const member of DUMMY_MEMBERS) {
+  for (const member of ALL_MEMBERS) {
     await auth
       .createUser({ uid: member.memberId })
       .catch((err) => {
@@ -60,18 +86,18 @@ async function seed() {
         tokenHash,
         pincodeHash,
         // Hard session cutoff (functions/src/config.ts). Stored per-member
-        // (identical for all 6 today) so Firestore rules can enforce it
-        // without a literal date baked into firestore.rules.
+        // so Firestore rules can enforce it without a literal date baked
+        // into firestore.rules.
         sessionExpiresAt: Timestamp.fromDate(EVENT_END),
         createdAt: FieldValue.serverTimestamp(),
       },
       { merge: true }
     );
 
-    console.log(`Seeded ${member.memberId} — token: ${member.token} (DUMMY, share out-of-band)`);
+    console.log(`Seeded ${member.memberId} — token: ${member.token}`);
   }
 
-  console.log("Done. These are placeholder credentials — replace before the event.");
+  console.log("Done.");
 }
 
 seed()

@@ -6,6 +6,37 @@
   text-decoration: none;
 }
 
+.personalSchedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.personalSchedule li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.personalScheduleTime {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.personalScheduleStop {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
 .materials {
   background: var(--color-card-bg);
   border: 1px solid var(--color-border);

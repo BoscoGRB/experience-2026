@@ -75,6 +75,22 @@ export default function SessionDetail() {
       </Link>
       {session.description && <p>{session.description}</p>}
 
+      {session.personalSchedule && session.personalSchedule.length > 0 && (
+        <section aria-label={t(lang, "personalScheduleHeading")}>
+          <h2>{t(lang, "personalScheduleHeading")}</h2>
+          <ol className={styles.personalSchedule}>
+            {session.personalSchedule.map((stop, i) => (
+              <li key={i}>
+                <span className={styles.personalScheduleTime}>
+                  {formatTime(stop.startTime)} – {formatTime(stop.endTime)}
+                </span>
+                <span className={styles.personalScheduleStop}>{stop.stop}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {session.materials.length > 0 && (
         <section aria-label={t(lang, "materials")}>
           <h2>{t(lang, "materials")}</h2>

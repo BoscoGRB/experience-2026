@@ -9,6 +9,11 @@ export type SessionMaterial = {
 // mixed-type slides — image (full-bleed photo) or text (short caption).
 export type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
 
+// Only present on a session that has a personalized sub-schedule (Day 1's
+// "Walk the Floor") — already scoped server-side to the signed-in member's
+// own order, never another member's.
+export type PersonalStop = { stop: string; startTime: string; endTime: string };
+
 export type Session = {
   id: string;
   title: string;
@@ -19,6 +24,7 @@ export type Session = {
   endTime?: string; // ISO
   materials: SessionMaterial[];
   story: StorySlide[];
+  personalSchedule?: PersonalStop[];
 };
 
 export type NextDayPreview = { time: string; title: string };
