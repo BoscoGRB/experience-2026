@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import styles from "./Countdown.module.css";
 
 function format(msRemaining: number) {
   const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000));
@@ -12,7 +13,21 @@ function format(msRemaining: number) {
 // Purely cosmetic ticking display — the server already decided we're
 // pre-event (TodayContext's `phase: "countdown"`); this just renders the
 // time remaining until `target`.
-export default function Countdown({ target, onComplete }: { target: string; onComplete?: () => void }) {
+//
+// "inline" (default) is the small single-line version used on Home/Day
+// Planning's countdown state. "hero" is the large, centered digital-clock
+// style used on Visit Pass, where the countdown is the whole point of the
+// screen. Units stay as untranslated single-letter suffixes in both
+// variants, consistent with how "inline" already worked.
+export default function Countdown({
+  target,
+  onComplete,
+  variant = "inline",
+}: {
+  target: string;
+  onComplete?: () => void;
+  variant?: "inline" | "hero";
+}) {
   const targetMs = new Date(target).getTime();
   const [now, setNow] = useState(Date.now());
 
@@ -26,6 +41,33 @@ export default function Countdown({ target, onComplete }: { target: string; onCo
   }, [now, targetMs, onComplete]);
 
   const { days, hours, minutes, seconds } = format(targetMs - now);
+
+  if (variant === "hero") {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return (
+      <div className={styles.hero} role="timer" aria-live="off">
+        <div className={styles.unit}>
+          <span className={styles.number}>{days}</span>
+          <span className={styles.unitLabel}>d</span>
+        </div>
+        <span className={styles.separator}>:</span>
+        <div className={styles.unit}>
+          <span className={styles.number}>{pad(hours)}</span>
+          <span className={styles.unitLabel}>h</span>
+        </div>
+        <span className={styles.separator}>:</span>
+        <div className={styles.unit}>
+          <span className={styles.number}>{pad(minutes)}</span>
+          <span className={styles.unitLabel}>m</span>
+        </div>
+        <span className={styles.separator}>:</span>
+        <div className={styles.unit}>
+          <span className={styles.number}>{pad(seconds)}</span>
+          <span className={styles.unitLabel}>s</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div role="timer" aria-live="off">

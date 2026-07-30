@@ -103,25 +103,29 @@ export default function VisitPass() {
         </div>
 
         <div className={styles.cardBottom}>
-          <div className={styles.dateRow}>
-            <div className={styles.dateInfo}>
-              <div className={styles.dateLabel}>{t(lang, "visitPassDateLabel")}</div>
-              <div className={styles.dateValue}>{dateRange}</div>
-            </div>
-            <span className={styles.stubDivider} aria-hidden="true" />
-            <div className={styles.barcode}>
-              <BarcodeGlyph />
-            </div>
-          </div>
-
           {data.phase === "countdown" ? (
-            <div className={styles.countdownRow}>
-              <Countdown target={data.eventStart} onComplete={refresh} />
+            <div className={styles.countdownHero}>
+              <div className={styles.countdownHeroLabel}>{t(lang, "countdownStartsIn")}</div>
+              <Countdown target={data.eventStart} onComplete={refresh} variant="hero" />
+              <div className={styles.countdownHeroDates}>{dateRange}</div>
             </div>
           ) : (
-            <button className={styles.enterButton} onClick={() => navigate("/home")}>
-              {t(lang, "visitPassEnter")}
-            </button>
+            <>
+              <div className={styles.dateRow}>
+                <div className={styles.dateInfo}>
+                  <div className={styles.dateLabel}>{t(lang, "visitPassDateLabel")}</div>
+                  <div className={styles.dateValue}>{dateRange}</div>
+                </div>
+                <span className={styles.stubDivider} aria-hidden="true" />
+                <div className={styles.barcode}>
+                  <BarcodeGlyph />
+                </div>
+              </div>
+
+              <button className={styles.enterButton} onClick={() => navigate("/home")}>
+                {t(lang, "visitPassEnter")}
+              </button>
+            </>
           )}
         </div>
       </div>

@@ -244,11 +244,36 @@
   box-shadow: 0 8px 18px rgba(21, 58, 199, 0.35);
 }
 
-.countdownRow {
+/* Countdown replaces the ticket-stub date/barcode/button entirely — during
+   the pre-event phase there's nothing to "check in" for yet, so the whole
+   stub becomes one big, unmistakable countdown instead. Generous min-height
+   + flex centering is what actually centers the numbers vertically within
+   this section, not just horizontally. */
+.countdownHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 200px;
   text-align: center;
+  padding: 8px 0 4px;
+}
+
+.countdownHeroLabel {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(3, 0, 55, 0.6);
+}
+
+.countdownHeroDates {
   font-family: var(--font-heading);
-  font-size: 1.3rem;
+  font-weight: 600;
+  font-size: 0.85rem;
   color: var(--brand-dark-navy);
+  opacity: 0.75;
 }
 
 .signOutButton {
