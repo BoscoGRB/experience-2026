@@ -6,6 +6,7 @@ import { useAuth } from "../lib/AuthContext";
 import { useToday } from "../lib/TodayContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
+import { localize } from "../lib/agenda";
 import IssyLogisticsChat from "../components/IssyLogisticsChat";
 import ScreenHeader from "../components/ScreenHeader";
 import styles from "./SessionDetail.module.css";
@@ -69,7 +70,7 @@ export default function SessionDetail() {
   const meta = [timeRange, session.location, session.host].filter(Boolean).join(" · ");
 
   return (
-    <ScreenHeader title={session.title} subtitle={meta}>
+    <ScreenHeader title={localize(session.title, lang)} subtitle={meta}>
       <Link to="/home" className={styles.back}>
         ← {t(lang, "backToToday")}
       </Link>

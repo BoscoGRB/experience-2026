@@ -1,29 +1,69 @@
 {
-  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam.",
+  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam. Titles are per-language (en/nl/da/no); keep proper nouns, person names, hotel/city names, and team/department codes (ISS HQ NL, CLT, EGM, P&C, IT, Commercial, Finance/I&M) untranslated across all four.",
   "days": [
-    { "dayId": "day-1", "dayNumber": 1, "date": "2026-09-01", "title": "Day 1", "teaser": "" },
-    { "dayId": "day-2", "dayNumber": 2, "date": "2026-09-02", "title": "Day 2", "teaser": "" },
-    { "dayId": "day-3", "dayNumber": 3, "date": "2026-09-03", "title": "Day 3", "teaser": "" }
+    { "dayId": "day-1", "dayNumber": 1, "date": "2026-09-01", "title": { "en": "Day 1", "nl": "Dag 1", "da": "Dag 1", "no": "Dag 1" }, "teaser": "" },
+    { "dayId": "day-2", "dayNumber": 2, "date": "2026-09-02", "title": { "en": "Day 2", "nl": "Dag 2", "da": "Dag 2", "no": "Dag 2" }, "teaser": "" },
+    { "dayId": "day-3", "dayNumber": 3, "date": "2026-09-03", "title": { "en": "Day 3", "nl": "Dag 3", "da": "Dag 3", "no": "Dag 3" }, "teaser": "" }
   ],
   "sessions": [
-    { "dayId": "day-1", "time": "11:15", "title": "Arrival ISS HQ NL", "story": [
+    { "dayId": "day-1", "time": "11:15", "title": {
+        "en": "Arrival ISS HQ NL",
+        "nl": "Aankomst ISS HQ NL",
+        "da": "Ankomst ISS HQ NL",
+        "no": "Ankomst ISS HQ NL"
+      }, "story": [
       { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" },
       { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." }
     ] },
-    { "dayId": "day-1", "time": "11:20", "title": "Welcome — ISS HQ NL Facility Team", "story": [
+    { "dayId": "day-1", "time": "11:20", "title": {
+        "en": "Welcome — ISS HQ NL Facility Team",
+        "nl": "Welkom — ISS HQ NL Facility Team",
+        "da": "Velkomst — ISS HQ NL Facility Team",
+        "no": "Velkomst — ISS HQ NL Facility Team"
+      }, "story": [
       { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." },
       { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" }
     ] },
-    { "dayId": "day-1", "time": "11:30", "title": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)", "story": [
+    { "dayId": "day-1", "time": "11:30", "title": {
+        "en": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)",
+        "nl": "Korte rondleiding ISS HQ NL — Koert Marrée (Sitemanager)",
+        "da": "Kort rundvisning ISS HQ NL — Koert Marrée (Sitemanager)",
+        "no": "Kort omvisning ISS HQ NL — Koert Marrée (Sitemanager)"
+      }, "story": [
       { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" },
       { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." },
       { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" }
     ] },
-    { "dayId": "day-1", "time": "11:50", "title": "Update ISS NL incl. lunch — Edu / Claire" },
-    { "dayId": "day-1", "time": "13:00", "title": "Meet the CLT (with break)" },
-    { "dayId": "day-1", "time": "13:15", "title": "Preparation Townhall — Content and technique team" },
-    { "dayId": "day-1", "time": "13:30", "title": "Townhall — meet ISS NL colleagues" },
-    { "dayId": "day-1", "time": "14:15", "title": "Personalized Walk the Floor — P&C, Finance, Operations, Commercial & IT",
+    { "dayId": "day-1", "time": "11:50", "title": {
+        "en": "Update ISS NL incl. lunch — Edu / Claire",
+        "nl": "Update ISS NL inclusief lunch — Edu / Claire",
+        "da": "Opdatering ISS NL inkl. frokost — Edu / Claire",
+        "no": "Oppdatering ISS NL inkl. lunsj — Edu / Claire"
+      } },
+    { "dayId": "day-1", "time": "13:00", "title": {
+        "en": "Meet the CLT (with break)",
+        "nl": "Ontmoet het CLT (met pauze)",
+        "da": "Mød CLT (med pause)",
+        "no": "Møt CLT (med pause)"
+      } },
+    { "dayId": "day-1", "time": "13:15", "title": {
+        "en": "Preparation Townhall — Content and technique team",
+        "nl": "Voorbereiding Townhall — Content- en techniekteam",
+        "da": "Forberedelse Townhall — Indholds- og teknikteam",
+        "no": "Forberedelse Townhall — Innholds- og teknikkteam"
+      } },
+    { "dayId": "day-1", "time": "13:30", "title": {
+        "en": "Townhall — meet ISS NL colleagues",
+        "nl": "Townhall — ontmoet ISS NL-collega's",
+        "da": "Townhall — mød ISS NL-kolleger",
+        "no": "Townhall — møt ISS NL-kolleger"
+      } },
+    { "dayId": "day-1", "time": "14:15", "title": {
+        "en": "Personalized Walk the Floor — P&C, Finance, Operations, Commercial & IT",
+        "nl": "Persoonlijke Walk the Floor — P&C, Finance, Operations, Commercial & IT",
+        "da": "Personlig Walk the Floor — P&C, Finance, Operations, Commercial & IT",
+        "no": "Personlig Walk the Floor — P&C, Finance, Operations, Commercial & IT"
+      },
       "personalizedStops": {
         "member-kasper": [
           { "start": "14:15", "end": "14:30", "stop": "P&C / Legal" },
@@ -67,32 +107,157 @@
         ]
       }
     },
-    { "dayId": "day-1", "time": "16:30", "title": "Meet the management trainees — subject leadership" },
-    { "dayId": "day-1", "time": "17:15", "title": "Back to hotel Karel V, Utrecht" },
-    { "dayId": "day-1", "time": "18:30", "title": "Dinner with successors — Edu, Claire, Gemmie" },
+    { "dayId": "day-1", "time": "16:30", "title": {
+        "en": "Meet the management trainees — subject leadership",
+        "nl": "Ontmoet de management trainees — thema leiderschap",
+        "da": "Mød management trainees — tema ledelse",
+        "no": "Møt management trainees — tema ledelse"
+      } },
+    { "dayId": "day-1", "time": "17:15", "title": {
+        "en": "Back to hotel Karel V, Utrecht",
+        "nl": "Terug naar hotel Karel V, Utrecht",
+        "da": "Tilbage til hotel Karel V, Utrecht",
+        "no": "Tilbake til hotell Karel V, Utrecht"
+      } },
+    { "dayId": "day-1", "time": "18:30", "title": {
+        "en": "Dinner with successors — Edu, Claire, Gemmie",
+        "nl": "Diner met opvolgers — Edu, Claire, Gemmie",
+        "da": "Middag med efterfølgere — Edu, Claire, Gemmie",
+        "no": "Middag med etterfølgere — Edu, Claire, Gemmie"
+      } },
 
-    { "dayId": "day-2", "time": "08:00", "title": "Departure from hotel — Taxi" },
-    { "dayId": "day-2", "time": "08:50", "title": "Arrival Heineken, Zoeterwoude" },
-    { "dayId": "day-2", "time": "09:00", "title": "Meet ISS Facility Heineken team" },
-    { "dayId": "day-2", "time": "09:10", "title": "Coffee and tour Heineken" },
-    { "dayId": "day-2", "time": "10:00", "title": "Meet the customer + presentation — Martin & Linda (TBC — role to confirm)" },
-    { "dayId": "day-2", "time": "11:00", "title": "Break" },
-    { "dayId": "day-2", "time": "11:15", "title": "Deepdive Commercial — Remco Martens (CCO)" },
-    { "dayId": "day-2", "time": "12:30", "title": "Lunch at Heineken" },
-    { "dayId": "day-2", "time": "13:15", "title": "Deepdive Smart FM — Natascha Gravenbeek (IT Director)" },
-    { "dayId": "day-2", "time": "14:30", "title": "Drive to Amsterdam" },
-    { "dayId": "day-2", "time": "15:30", "title": "Bicycle tour + museum visit" },
-    { "dayId": "day-2", "time": "17:00", "title": "Drinks with CLT — café in Amsterdam" },
-    { "dayId": "day-2", "time": "18:00", "title": "Dinner with CLT — boat tour in Amsterdam" },
+    { "dayId": "day-2", "time": "08:00", "title": {
+        "en": "Departure from hotel — Taxi",
+        "nl": "Vertrek vanuit hotel — Taxi",
+        "da": "Afgang fra hotel — Taxi",
+        "no": "Avreise fra hotell — Taxi"
+      } },
+    { "dayId": "day-2", "time": "08:50", "title": {
+        "en": "Arrival Heineken, Zoeterwoude",
+        "nl": "Aankomst Heineken, Zoeterwoude",
+        "da": "Ankomst Heineken, Zoeterwoude",
+        "no": "Ankomst Heineken, Zoeterwoude"
+      } },
+    { "dayId": "day-2", "time": "09:00", "title": {
+        "en": "Meet ISS Facility Heineken team",
+        "nl": "Ontmoet het ISS Facility Heineken-team",
+        "da": "Mød ISS Facility Heineken-team",
+        "no": "Møt ISS Facility Heineken-team"
+      } },
+    { "dayId": "day-2", "time": "09:10", "title": {
+        "en": "Coffee and tour Heineken",
+        "nl": "Koffie en rondleiding Heineken",
+        "da": "Kaffe og rundvisning Heineken",
+        "no": "Kaffe og omvisning Heineken"
+      } },
+    { "dayId": "day-2", "time": "10:00", "title": {
+        "en": "Meet the customer + presentation — Martin & Linda (TBC — role to confirm)",
+        "nl": "Ontmoet de klant + presentatie — Martin & Linda (TBC — rol te bevestigen)",
+        "da": "Mød kunden + præsentation — Martin & Linda (TBC — rolle skal bekræftes)",
+        "no": "Møt kunden + presentasjon — Martin & Linda (TBC — rolle bekreftes senere)"
+      } },
+    { "dayId": "day-2", "time": "11:00", "title": {
+        "en": "Break",
+        "nl": "Pauze",
+        "da": "Pause",
+        "no": "Pause"
+      } },
+    { "dayId": "day-2", "time": "11:15", "title": {
+        "en": "Deepdive Commercial — Remco Martens (CCO)",
+        "nl": "Deepdive Commercial — Remco Martens (CCO)",
+        "da": "Deepdive Commercial — Remco Martens (CCO)",
+        "no": "Deepdive Commercial — Remco Martens (CCO)"
+      } },
+    { "dayId": "day-2", "time": "12:30", "title": {
+        "en": "Lunch at Heineken",
+        "nl": "Lunch bij Heineken",
+        "da": "Frokost hos Heineken",
+        "no": "Lunsj hos Heineken"
+      } },
+    { "dayId": "day-2", "time": "13:15", "title": {
+        "en": "Deepdive Smart FM — Natascha Gravenbeek (IT Director)",
+        "nl": "Deepdive Smart FM — Natascha Gravenbeek (IT-directeur)",
+        "da": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)",
+        "no": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)"
+      } },
+    { "dayId": "day-2", "time": "14:30", "title": {
+        "en": "Drive to Amsterdam",
+        "nl": "Rit naar Amsterdam",
+        "da": "Kørsel til Amsterdam",
+        "no": "Kjøretur til Amsterdam"
+      } },
+    { "dayId": "day-2", "time": "15:30", "title": {
+        "en": "Bicycle tour + museum visit",
+        "nl": "Fietstocht + museumbezoek",
+        "da": "Cykeltur + museumsbesøg",
+        "no": "Sykkeltur + museumsbesøk"
+      } },
+    { "dayId": "day-2", "time": "17:00", "title": {
+        "en": "Drinks with CLT — café in Amsterdam",
+        "nl": "Borrel met CLT — café in Amsterdam",
+        "da": "Drinks med CLT — café i Amsterdam",
+        "no": "Drinks med CLT — café i Amsterdam"
+      } },
+    { "dayId": "day-2", "time": "18:00", "title": {
+        "en": "Dinner with CLT — boat tour in Amsterdam",
+        "nl": "Diner met CLT — boottocht in Amsterdam",
+        "da": "Middag med CLT — bådtur i Amsterdam",
+        "no": "Middag med CLT — båttur i Amsterdam"
+      } },
 
-    { "dayId": "day-3", "time": "07:45", "title": "Breakfast with counterpart EGM — CLT" },
-    { "dayId": "day-3", "time": "08:45", "title": "Departure to ISS HQ NL — CLT" },
-    { "dayId": "day-3", "time": "09:00", "title": "Arrival ISS HQ NL — CLT" },
-    { "dayId": "day-3", "time": "09:15", "title": "Start EGM Meeting — CLT" },
-    { "dayId": "day-3", "time": "10:30", "title": "Break — CLT" },
-    { "dayId": "day-3", "time": "10:45", "title": "EGM Meeting — CLT" },
-    { "dayId": "day-3", "time": "12:00", "title": "Lunch, restaurant ISS HQ NL — CLT" },
-    { "dayId": "day-3", "time": "12:45", "title": "EGM Meeting — CLT" },
-    { "dayId": "day-3", "time": "15:00", "title": "To Airport — CLT" }
+    { "dayId": "day-3", "time": "07:45", "title": {
+        "en": "Breakfast with counterpart EGM — CLT",
+        "nl": "Ontbijt met tegenhanger EGM — CLT",
+        "da": "Morgenmad med modpart EGM — CLT",
+        "no": "Frokost med motpart EGM — CLT"
+      } },
+    { "dayId": "day-3", "time": "08:45", "title": {
+        "en": "Departure to ISS HQ NL — CLT",
+        "nl": "Vertrek naar ISS HQ NL — CLT",
+        "da": "Afgang til ISS HQ NL — CLT",
+        "no": "Avreise til ISS HQ NL — CLT"
+      } },
+    { "dayId": "day-3", "time": "09:00", "title": {
+        "en": "Arrival ISS HQ NL — CLT",
+        "nl": "Aankomst ISS HQ NL — CLT",
+        "da": "Ankomst ISS HQ NL — CLT",
+        "no": "Ankomst ISS HQ NL — CLT"
+      } },
+    { "dayId": "day-3", "time": "09:15", "title": {
+        "en": "Start EGM Meeting — CLT",
+        "nl": "Start EGM-vergadering — CLT",
+        "da": "Start EGM-møde — CLT",
+        "no": "Start EGM-møte — CLT"
+      } },
+    { "dayId": "day-3", "time": "10:30", "title": {
+        "en": "Break — CLT",
+        "nl": "Pauze — CLT",
+        "da": "Pause — CLT",
+        "no": "Pause — CLT"
+      } },
+    { "dayId": "day-3", "time": "10:45", "title": {
+        "en": "EGM Meeting — CLT",
+        "nl": "EGM-vergadering — CLT",
+        "da": "EGM-møde — CLT",
+        "no": "EGM-møte — CLT"
+      } },
+    { "dayId": "day-3", "time": "12:00", "title": {
+        "en": "Lunch, restaurant ISS HQ NL — CLT",
+        "nl": "Lunch, restaurant ISS HQ NL — CLT",
+        "da": "Frokost, restaurant ISS HQ NL — CLT",
+        "no": "Lunsj, restaurant ISS HQ NL — CLT"
+      } },
+    { "dayId": "day-3", "time": "12:45", "title": {
+        "en": "EGM Meeting — CLT",
+        "nl": "EGM-vergadering — CLT",
+        "da": "EGM-møde — CLT",
+        "no": "EGM-møte — CLT"
+      } },
+    { "dayId": "day-3", "time": "15:00", "title": {
+        "en": "To Airport — CLT",
+        "nl": "Naar de luchthaven — CLT",
+        "da": "Til lufthavnen — CLT",
+        "no": "Til flyplassen — CLT"
+      } }
   ]
 }

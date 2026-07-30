@@ -14,11 +14,16 @@ initializeApp({
   projectId: "sept-1e2g3m",
 });
 
+// Authored once per language, same as the rest of the app's copy — kept
+// in English only where the source is a proper noun/person/team code
+// (see agenda-draft.json's per-entry comments where that applies).
+type LocalizedText = Record<"en" | "nl" | "da" | "no", string>;
+
 type DayEntry = {
   dayId: string;
   dayNumber: 1 | 2 | 3;
   date: string;
-  title: string;
+  title: LocalizedText;
   teaser: string;
 };
 
@@ -31,7 +36,7 @@ type PersonalizedStopEntry = { start: string; end: string; stop: string };
 type SessionEntry = {
   dayId: string;
   time: string; // HH:MM, Europe/Amsterdam
-  title: string;
+  title: LocalizedText;
   // Instagram-Story-style "What to expect" slides — optional, most items
   // don't have any yet (real photos/copy land later, per item).
   story?: StorySlide[];
@@ -46,7 +51,7 @@ const sessions = agendaDraft.sessions as SessionEntry[];
 
 function dayOf(session: SessionEntry): DayEntry {
   const day = days.find((d) => d.dayId === session.dayId);
-  if (!day) throw new Error(`No day entry for dayId "${session.dayId}" (session "${session.title}")`);
+  if (!day) throw new Error(`No day entry for dayId "${session.dayId}" (session "${session.title.en}")`);
   return day;
 }
 
@@ -126,7 +131,7 @@ async function seed() {
         },
         { merge: true }
       );
-    console.log(`Seeded ${sessionId} — ${session.time} ${session.title}`);
+    console.log(`Seeded ${sessionId} — ${session.time} ${session.title.en}`);
   }
 
   console.log("Done. This is DRAFT/CONCEPT agenda content — see agenda-draft.json to update.");

@@ -3,6 +3,7 @@ import { useToday } from "../lib/TodayContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { splitActivityHost } from "../lib/sessionTitle";
+import { localize } from "../lib/agenda";
 import Countdown from "../components/Countdown";
 import ScreenHeader from "../components/ScreenHeader";
 import styles from "./DayPlanning.module.css";
@@ -38,11 +39,11 @@ export default function DayPlanning() {
   }
 
   return (
-    <ScreenHeader title={t(lang, "navDayPlanning")} subtitle={data.day.title} showLanguageSwitcher>
+    <ScreenHeader title={t(lang, "navDayPlanning")} subtitle={localize(data.day.title, lang)} showLanguageSwitcher>
       <ul className={styles.timeline}>
         {data.sessions.map((s) => {
           const isCurrent = s.id === data.currentSessionId;
-          const { activity, host } = splitActivityHost(s.title);
+          const { activity, host } = splitActivityHost(localize(s.title, lang));
           return (
             <li key={s.id} className={isCurrent ? styles.current : undefined}>
               <Link to={`/session/${s.id}`} className={styles.row}>

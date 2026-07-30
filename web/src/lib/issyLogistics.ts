@@ -1,5 +1,5 @@
 import { t, type Language } from "../i18n";
-import type { Session } from "./agenda";
+import { localize, type Session } from "./agenda";
 
 // Deterministic keyword matching only — no AI call. Issy's logistics Q&A
 // answers exactly 3 things (next session, location, host), always about
@@ -75,5 +75,5 @@ export function answerLogistics(
   if (asksHost) {
     return session.host ? `${t(lang, "issyHostIntro")} ${session.host}.` : t(lang, "issyDetailNotYetAvailable");
   }
-  return `${t(lang, "issyNextSessionIntro")} ${session.title} — ${formatTime(session.startTime)}.`;
+  return `${t(lang, "issyNextSessionIntro")} ${localize(session.title, lang)} — ${formatTime(session.startTime)}.`;
 }

@@ -1,3 +1,5 @@
+import type { Language } from "../i18n";
+
 export type SessionMaterial = {
   type: "link" | "text";
   label: string;
@@ -14,9 +16,20 @@ export type StorySlide = { type: "image"; url: string; alt?: string } | { type: 
 // own order, never another member's.
 export type PersonalStop = { stop: string; startTime: string; endTime: string };
 
+// Session titles are authored per-language (same source data as the rest
+// of the agenda), so the server sends every variant and the client picks
+// one — same pattern as the static i18n dictionaries, and respects the
+// header's language switcher rather than freezing on the member's stored
+// language.
+export type LocalizedText = Record<Language, string>;
+
+export function localize(text: LocalizedText, lang: Language): string {
+  return text[lang] ?? text.en;
+}
+
 export type Session = {
   id: string;
-  title: string;
+  title: LocalizedText;
   description?: string;
   host?: string;
   location?: string;
@@ -27,14 +40,14 @@ export type Session = {
   personalSchedule?: PersonalStop[];
 };
 
-export type NextDayPreview = { time: string; title: string };
+export type NextDayPreview = { time: string; title: LocalizedText };
 
 export type TodayResult =
   | { phase: "countdown"; eventStart: string; teaser: string | null; eventDates: string[] }
   | {
       phase: "live";
       dayNumber: 1 | 2 | 3;
-      day: { title: string; date: string };
+      day: { title: LocalizedText; date: string };
       sessions: Session[];
       dayEnd: string; // ISO — real end of today's window (18:00 Day 3, midnight otherwise)
       currentSessionId: string | null; // the session in progress right now, if any

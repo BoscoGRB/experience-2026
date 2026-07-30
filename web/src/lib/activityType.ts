@@ -15,8 +15,11 @@ const RULES: Array<[ActivityType, RegExp]> = [
   ["presentation", /\b(keynote|presentation|talk|workshop|seminar|pitch|demo)\b/i],
 ];
 
+// Always keyed off the English title/description, regardless of which
+// language is currently displayed — icon choice shouldn't flip depending
+// on the active language switcher state.
 export function activityType(session: Pick<Session, "title" | "description">): ActivityType {
-  const text = `${session.title} ${session.description ?? ""}`;
+  const text = `${session.title.en} ${session.description ?? ""}`;
   for (const [type, pattern] of RULES) {
     if (pattern.test(text)) return type;
   }

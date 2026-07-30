@@ -6,7 +6,7 @@ import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { activityType } from "../lib/activityType";
 import { ACTIVITY_ICONS, AnimatedIconFrame } from "../icons";
-import type { Session } from "../lib/agenda";
+import { localize, type Session } from "../lib/agenda";
 import Countdown from "../components/Countdown";
 import ScreenHeader from "../components/ScreenHeader";
 import StoryViewer from "../components/StoryViewer";
@@ -57,12 +57,12 @@ export default function Home() {
       <ScreenHeader
         showLanguageSwitcher
         title={`${t(lang, "welcomeHeading")}, ${firstName}!`}
-        subtitle={data.day.title}
+        subtitle={localize(data.day.title, lang)}
         floatingCard={
           nextSession && (
             <Link to={`/session/${nextSession.id}`} className={styles.upNext}>
               <div className={styles.upNextLabel}>{t(lang, "upNext")}</div>
-              <div className={styles.upNextTitle}>{nextSession.title}</div>
+              <div className={styles.upNextTitle}>{localize(nextSession.title, lang)}</div>
               <div className={styles.upNextMeta}>
                 {new Date(nextSession.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 {nextSession.location ? ` · ${nextSession.location}` : ""}
@@ -85,7 +85,7 @@ export default function Home() {
                 <div className={styles.expectTime}>
                   {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </div>
-                <div className={styles.expectTitle}>{s.title}</div>
+                <div className={styles.expectTitle}>{localize(s.title, lang)}</div>
               </>
             );
             // Cards with story slides open the full-screen viewer; the rest
@@ -115,7 +115,7 @@ export default function Home() {
                   "{time}",
                   new Date(data.nextDayPreview.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
                 )
-                .replace("{title}", data.nextDayPreview.title)}
+                .replace("{title}", localize(data.nextDayPreview.title, lang))}
             </p>
           </>
         ) : (
@@ -124,7 +124,11 @@ export default function Home() {
       </ScreenHeader>
 
       {openStory && (
-        <StoryViewer slides={openStory.story} title={openStory.title} onClose={() => setOpenStory(null)} />
+        <StoryViewer
+          slides={openStory.story}
+          title={localize(openStory.title, lang)}
+          onClose={() => setOpenStory(null)}
+        />
       )}
     </>
   );

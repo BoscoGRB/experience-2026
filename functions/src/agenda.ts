@@ -21,9 +21,16 @@ interface PersonalizedStop {
   endTime: Timestamp;
 }
 
+// Session titles are authored once per language (agenda-draft.json ->
+// seedAgenda.ts), same as every other piece of app copy — sent to the
+// client as-is so it can pick the currently active language (which can
+// differ from the member's stored one via the header's language switcher),
+// exactly like the static i18n dictionaries.
+export type LocalizedText = Record<"en" | "nl" | "da" | "no", string>;
+
 interface SessionDoc {
   dayId: string;
-  title: string;
+  title: LocalizedText;
   description?: string;
   host?: string;
   location?: string;
@@ -147,7 +154,7 @@ export const getToday = onCall(async (request) => {
   // (what time to be ready). Fetched separately from `sessions` above and
   // never merged into it, so getSession() on the client still can't find
   // it — the rest of tomorrow's agenda stays genuinely inaccessible.
-  let nextDayPreview: { time: string; title: string } | null = null;
+  let nextDayPreview: { time: string; title: LocalizedText } | null = null;
   if (nextBoundary) {
     const nextSessionsSnap = await db.collection("sessions").where("dayId", "==", nextBoundary.dayId).get();
     const nextSessions = nextSessionsSnap.docs
@@ -163,7 +170,7 @@ export const getToday = onCall(async (request) => {
     phase: "live" as const,
     dayNumber: boundary.dayNumber,
     day: {
-      title: (dayDoc?.data()?.title as string | undefined) ?? "",
+      title: (dayDoc?.data()?.title as LocalizedText | undefined) ?? { en: "", nl: "", da: "", no: "" },
       date: (dayDoc?.data()?.date as string | undefined) ?? "",
     },
     sessions,
