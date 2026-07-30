@@ -53,10 +53,10 @@
         "no": "Forberedelse Townhall — Innholds- og teknikkteam"
       } },
     { "dayId": "day-1", "time": "13:30", "title": {
-        "en": "Townhall — meet ISS NL colleagues",
-        "nl": "Townhall — ontmoet ISS NL-collega's",
-        "da": "Townhall — mød ISS NL-kolleger",
-        "no": "Townhall — møt ISS NL-kolleger"
+        "en": "Townhall: meet ISS NL colleagues",
+        "nl": "Townhall: ontmoet ISS NL-collega's",
+        "da": "Townhall: mød ISS NL-kolleger",
+        "no": "Townhall: møt ISS NL-kolleger"
       } },
     { "dayId": "day-1", "time": "14:15", "title": {
         "en": "Personalized Walk the Floor — P&C, Finance, Operations, Commercial & IT",
