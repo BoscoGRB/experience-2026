@@ -1,0 +1,11 @@
+{
+  "name": "EGM Experience",
+  "short_name": "EGM Experience",
+  "description": "Personal 3-day digital experience for ISS EGM members",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030037",
+  "theme_color": "#0084ff",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

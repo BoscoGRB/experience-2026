@@ -2,8 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- iOS standalone web apps (Add to Home Screen) need the fuller set
+         below to compute the initial scale correctly on launch -- a plain
+         Safari tab tolerates the bare width=device-width,initial-scale=1
+         fine, but standalone mode is the one that's been rendering zoomed. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0084ff" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <!-- iOS Safari's "Add to Home Screen" predates broad web-manifest
+         support and still doesn't reliably honor manifest.json's
+         display:standalone -- it uses this separate, Apple-specific meta
+         scheme instead. Without these, the home-screen icon can still
+         launch as a standalone-ish webview but with unreliable viewport/
+         zoom behavior, which is what caused the "opens zoomed in" bug on
+         iPhone. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="EGM Experience" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>EGM Experience</title>
   </head>
   <body>
