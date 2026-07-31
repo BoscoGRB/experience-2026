@@ -12,6 +12,7 @@
     "seed:members": "ts-node --transpile-only scripts/seedMembers.ts",
     "seed:agenda": "ts-node --transpile-only scripts/seedAgenda.ts",
     "seed": "npm run seed:members && npm run seed:agenda",
+    "seed:staging-members": "ts-node --transpile-only scripts/seedStagingMembers.ts",
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {

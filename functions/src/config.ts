@@ -9,15 +9,23 @@ export const TIMEZONE = "Europe/Amsterdam";
 // agenda/session content is shown (countdown instead) — enforced by the
 // agenda Cloud Function built in the screens milestone, not here.
 //
-// Emulator-only override: the real dates are in the future, which would
-// otherwise make it impossible to exercise the "live" agenda locally.
-// FUNCTIONS_EMULATOR is set automatically by `firebase emulators:start`
-// and is never present in production, so EVENT_START_OVERRIDE /
-// EVENT_END_OVERRIDE (ISO strings) have zero effect on deployed functions.
+// Overrides are allowed in exactly two cases: the local emulator, and a
+// deployed Cloud Functions instance that has explicitly opted in via
+// STAGING_OVERRIDE=true. FUNCTIONS_EMULATOR is set automatically by
+// `firebase emulators:start`. STAGING_OVERRIDE is NOT an emulator flag —
+// it's only ever set via functions/.env.egm-experience-staging (a
+// project-ID-scoped env file Firebase Functions v2 loads automatically at
+// deploy time only when deploying to that exact project). It is never
+// present when deploying to the real production project, so
+// EVENT_START_OVERRIDE / EVENT_END_OVERRIDE / DAY_NUMBER_OVERRIDE /
+// NOW_OVERRIDE have zero effect there — production always uses the real
+// dates below, no matter what.
 const isEmulator = process.env.FUNCTIONS_EMULATOR === "true";
+const isStagingOverride = process.env.STAGING_OVERRIDE === "true";
+const overridesAllowed = isEmulator || isStagingOverride;
 
 export const EVENT_START =
-  isEmulator && process.env.EVENT_START_OVERRIDE
+  overridesAllowed && process.env.EVENT_START_OVERRIDE
     ? new Date(process.env.EVENT_START_OVERRIDE)
     : new Date("2026-09-01T00:00:00+02:00");
 
@@ -26,16 +34,16 @@ export const EVENT_START =
 // Cloud Functions and Firestore rules can enforce it without duplicating
 // the literal date in firestore.rules.
 export const EVENT_END =
-  isEmulator && process.env.EVENT_END_OVERRIDE
+  overridesAllowed && process.env.EVENT_END_OVERRIDE
     ? new Date(process.env.EVENT_END_OVERRIDE)
     : new Date("2026-09-03T18:00:00+02:00");
 
-// Emulator-only, same reasoning as EVENT_START_OVERRIDE: simulates a
-// specific moment in time (e.g. "13:20 on Day 1") without needing the real
-// wall clock to reach it — used for anything that needs to know "now" for
-// a decision that should be testable (e.g. which session is in progress).
+// Same reasoning as EVENT_START_OVERRIDE: simulates a specific moment in
+// time (e.g. "13:20 on Day 1") without needing the real wall clock to
+// reach it — used for anything that needs to know "now" for a decision
+// that should be testable (e.g. which session is in progress).
 export function now(): number {
-  return isEmulator && process.env.NOW_OVERRIDE ? new Date(process.env.NOW_OVERRIDE).getTime() : Date.now();
+  return overridesAllowed && process.env.NOW_OVERRIDE ? new Date(process.env.NOW_OVERRIDE).getTime() : Date.now();
 }
 
 export type DayNumber = 1 | 2 | 3;
@@ -57,11 +65,11 @@ export const DAY_BOUNDARIES: DayBoundary[] = [
   { dayNumber: 3, dayId: "day-3", start: new Date("2026-09-03T00:00:00+02:00"), end: EVENT_END },
 ];
 
-// Emulator-only, same reasoning as EVENT_START_OVERRIDE: forces which day
-// resolves as "today" regardless of the real date, so day-2/day-3 can be
-// previewed locally without waiting for the actual event window.
+// Same reasoning as EVENT_START_OVERRIDE: forces which day resolves as
+// "today" regardless of the real date, so day-2/day-3 can be previewed
+// without waiting for the actual event window.
 export function resolveDay(now: number): DayBoundary | undefined {
-  if (isEmulator && process.env.DAY_NUMBER_OVERRIDE) {
+  if (overridesAllowed && process.env.DAY_NUMBER_OVERRIDE) {
     const forced = Number(process.env.DAY_NUMBER_OVERRIDE);
     return DAY_BOUNDARIES.find((d) => d.dayNumber === forced);
   }

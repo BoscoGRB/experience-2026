@@ -8,9 +8,14 @@
  *
  * Usage (from functions/):
  *   GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account.json npm run seed
- * or, if you're logged in via `gcloud auth application-default login` /
- * `firebase login`, just:
+ * or, if you're logged in via `gcloud auth application-default login`, just:
  *   npm run seed
+ *
+ * Targets sept-1e2g3m by default. Override with FIREBASE_PROJECT_ID (e.g.
+ * to seed a different environment against its own service account key) --
+ * this only changes which project the Admin SDK talks to, so pass a
+ * matching GOOGLE_APPLICATION_CREDENTIALS for that same project or calls
+ * will fail on permissions, not silently land on the wrong project.
  */
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -20,7 +25,7 @@ import { hashSecret } from "../src/lib/hash";
 
 initializeApp({
   credential: applicationDefault(),
-  projectId: "sept-1e2g3m",
+  projectId: process.env.FIREBASE_PROJECT_ID || "sept-1e2g3m",
 });
 
 type SeedMember = {

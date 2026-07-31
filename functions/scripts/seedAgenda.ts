@@ -4,6 +4,8 @@
  * code changes needed) and re-run this script.
  *
  * Usage (from functions/): npm run seed:agenda
+ * Targets sept-1e2g3m by default -- override with FIREBASE_PROJECT_ID (see
+ * seedMembers.ts's header comment for the same env var on that script).
  */
 import { applicationDefault, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
@@ -11,7 +13,7 @@ import agendaDraft from "./agenda-draft.json";
 
 initializeApp({
   credential: applicationDefault(),
-  projectId: "sept-1e2g3m",
+  projectId: process.env.FIREBASE_PROJECT_ID || "sept-1e2g3m",
 });
 
 // Authored once per language, same as the rest of the app's copy — kept

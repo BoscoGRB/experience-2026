@@ -18,12 +18,15 @@ ui-debug.log
 .env.local
 web/.env
 web/.env.local
+web/.env.staging
 functions/.env
 functions/.env.local
+functions/.env.egm-experience-staging
 
 # Service account keys — never commit
 *serviceAccountKey*.json
 *firebase-adminsdk*.json
+*service-account*.json
 
 # Editor / OS
 .vscode/*

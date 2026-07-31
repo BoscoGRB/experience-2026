@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "sept-1e2g3m"
+    "default": "sept-1e2g3m",
+    "staging": "egm-experience-staging"
   }
 }
