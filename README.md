@@ -18,12 +18,12 @@ native app.
 ```
 experience-2026/
 ├─ firebase.json          Hosting + Functions + Firestore + emulator config
-├─ .firebaserc            Points at the "sept-1e2g3m" project
+├─ .firebaserc            "default" = sept-1e2g3m (dev), "staging" = egm-experience-staging
 ├─ firestore.rules         Per-member data isolation; agenda reads denied to clients
 ├─ firestore.indexes.json
 ├─ functions/              Cloud Functions (2nd gen)
 │  ├─ src/
-│  │  ├─ index.ts          Exported functions (currently: `ping` health check)
+│  │  ├─ index.ts          Exported functions: `ping`, `login`, `getToday`
 │  │  ├─ config.ts         Shared REGION constant
 │  │  └─ lib/hash.ts       Salted-scrypt hashing for login tokens/pincodes
 │  └─ scripts/
@@ -34,7 +34,7 @@ experience-2026/
    └─ src/
       ├─ main.tsx / App.tsx
       ├─ firebase.ts        Client SDK init (reads VITE_FIREBASE_* env vars)
-      └─ i18n/               EN/NL/DA dictionaries + `t()` helper
+      └─ i18n/               EN/NL/DA/NO dictionaries + `t()` helper
 ```
 
 Screens (`web/src/screens/`), the auth/session flow, Issy, games, and the "My
@@ -87,3 +87,12 @@ read/write their own data (see `firestore.rules` for the exact conditions).
 cd functions && npm run build
 firebase emulators:start --only functions,firestore,auth,hosting
 ```
+
+## Staging environment
+
+A separate, fully isolated Firebase project (`egm-experience-staging`)
+exists for real-device testing, with dummy-only member data — never the 5
+real members. Live at https://egm-experience-staging.web.app. Full setup
+notes, gotchas (Firestore/Auth need enabling once via console on a new
+project, custom-token creation needs an IAM role grant), re-seed/redeploy
+commands, and test links are in `handover/STATUS.md`.

@@ -1,293 +1,438 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-07-29, end of session.
+**Last updated:** 2026-07-31, end of session.
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`313cafa`). Dev server and Firebase emulators were stopped at the end of
-this session — see "Environment reference" at the bottom to restart them.
+`ebf3955`). Local dev server and Firebase emulators were stopped at the end
+of this session. **A brand-new staging environment now exists and is live**
+— see section 6, it's the single most important thing to read if you didn't
+already know about it.
 
-**Shipped this session:**
-1. `react-router-dom` upgraded 6→7 (security fix), full real-flow retest, no
-   breaking changes.
-2. New Instagram-Story-style viewer for Home's "What to expect" cards, with
-   3 Day 1 items seeded with placeholder content.
-3. Cleared up a pincode/language test-data mix-up (not a bug) and added a
-   go-live data-verification reminder.
-4. The "A Minute to Wind Down" meditation screen is **finished** — real
-   categorized YouTube content, thumbnails, ad-warning dialog, all 4
-   languages. Task #7 is done.
+**Shipped this session** (a big one — 7 commits):
+1. Seeded the **real 5-member EGM group** (Kasper/CEO, Mads/CFO, Troels/COO,
+   Carl-Frederik/CCO, Liz/CPTO) alongside the existing dummy test members,
+   plus each member's personalized Day 1 "Walk the Floor" stop order.
+2. **Localized all Day Planning activity titles** into nl/da/no (was
+   English-only) — reviewed and approved before seeding.
+3. Fixed a real host-splitting display bug on the "Townhall" agenda entry.
+4. **Redesigned the Visit Pass countdown** as a big, centered digital
+   display, replacing the small inline text version.
+5. Upgraded `firebase-admin` 12.7.0 → 13.10.0 (Snyk fix).
+6. **Set up and deployed a full staging environment** —
+   `egm-experience-staging`, a separate Firebase project, fully isolated
+   from the dev project (`sept-1e2g3m`). Live at
+   **https://egm-experience-staging.web.app**.
+7. Found and fixed a real bug that only showed up on deployed
+   infrastructure (never in the emulator): the installed/standalone app
+   rendered zoomed in on iOS. Confirmed fixed on a real iPhone.
 
-**Still open / not started** (see full section near the bottom): Task #6
-(Issy AI content Q&A), Task #8 (My EGM recap screen), Task #10 (language
-switcher visibility — not currently reproducing, cause unconfirmed, could
-recur).
-
----
-
-## 1. react-router-dom v6 → v7 upgrade
-
-Commit `6dad2d1`. Prompted by two Snyk findings on `react-router-dom@6.30.4`
-(High: open redirect; Medium: SSR/hydration reflection — confirmed
-inapplicable, this app is client-side-rendered only, no `hydrateRoot`/SSR
-anywhere).
-
-- Checked every `react-router-dom` import across the app (10 files) —
-  exclusively "declarative mode" API (`BrowserRouter`, `Routes`, `Route`,
-  `Navigate`, `Link`, `NavLink`, `useNavigate`, `useParams`,
-  `useSearchParams`), which v7 kept fully backward compatible. Zero code
-  changes needed beyond the version bump.
-- Clean `tsc -b` and `npm run build` after the upgrade.
-- Also found (not part of the original ask) a High-severity `npm audit`
-  finding on `react-router` itself (RSC Mode CSRF Bypass, GHSA-qwww-vcr4-c8h2).
-  Confirmed via the advisory text it only affects apps using the unstable
-  RSC APIs, which this app doesn't use anywhere — informational only, no
-  action taken. Fixing it for real would require react-router 8.3+, which
-  needs React ≥19.2.7 — out of scope.
-- Real end-to-end retest (not just automated): full sign-out → pincode →
-  Visit Pass → Enter my day → Home cycle, repeated for Dutch (1003) and
-  English (1001) members, plus per-day agenda locking/routing
-  (`/session/:id`, Day Planning, catch-all redirect) — all confirmed working
-  under v7.
+**Still open** (see section 9): Task #6 (Issy AI content Q&A), Task #8 (My
+EGM recap screen), Task #10 (language switcher visibility — not
+reproducing, cause still unconfirmed), most agenda items still need real
+story-slide content, agenda is still `DRAFT/CONCEPT`.
 
 ---
 
-## 2. Story viewer for "What to expect" cards
+## 1. Real EGM member data + personalized Walk the Floor schedules
 
-Commit `db6d23c`. Tapping a Home "What to expect" card that has story
-content now opens a full-screen, Instagram-Story-style overlay instead of
-going straight to Session Detail.
+Commit `21ddda2`.
 
-**Mechanism:**
-- Full-screen dark overlay (`position: fixed`, `z-index: 1000`), segmented
-  progress bar at the top (one segment per slide, animates left-to-right,
-  auto-advances on completion via the CSS `animationend` event).
-- Two slide types: `image` (full-bleed photo) and `text` (centered caption
-  on the app's brand gradient).
-- Tap right half → next slide (or close, if on the last slide); tap left
-  half → previous slide. Subtle chevron hints at both edges.
-- Close via the "✕" button, Escape key, or swipe-down (all verified).
-- Auto-advance duration: 5s for images; for text, scales with caption length
-  (`clamp(4s, 55ms × characters, 10s)`).
+**The 5 real members** are now seeded in `functions/scripts/seedMembers.ts`
+(`REAL_MEMBERS` array), alongside the existing `DUMMY_MEMBERS` (kept for
+continued testing — remove before go-live). Member IDs are slugs
+(`member-kasper`, `member-mads`, `member-troels`, `member-carl-frederik`,
+`member-liz`), not sequential numbers, so they're visually distinct from
+the dummies in Firestore.
 
-**Data model:** each session doc (`functions/src/agenda.ts` /
-`web/src/lib/agenda.ts`) now has an optional `story: StorySlide[]` field —
-`{type:"image", url, alt}` or `{type:"text", body}`. Defaults to `[]` for
-items without story content, which fall back to the old "link to Session
-Detail" behavior. Authored the same way as the rest of the agenda:
-`functions/scripts/agenda-draft.json` → `npm run seed:agenda`.
+| Name | Role | Language | Pincode | Token |
+|---|---|---|---|---|
+| Kasper | CEO | da | `2385` | `aMe9Nev36oYdm7gFXIpKUV6L` |
+| Mads | CFO | da | `5997` | `Nw4dT8-OIKGicv4lNThPx_jb` |
+| Troels | COO | da | `5307` | `4gx3l2yX92MzCk_Iz82hLBjI` |
+| Carl-Frederik | CCO | no | `9904` | `a2igr57h9XJ853o9rXgIA4VM` |
+| Liz | CPTO | en | `3732` | `n7cdoOwJb8GN6SPNav3NVX-Y` |
 
-**Seeded for testing:** 3 Day 1 items ("Arrival ISS HQ NL", "Welcome — ISS HQ
-NL Facility Team", "Short tour ISS HQ NL") each have 2–3 placeholder slides
-(a clearly-labeled placeholder SVG at
-`web/public/placeholders/story-placeholder.svg`, and "Story content coming
-soon" text slides). Real photos/captions for these — and for every other
-agenda item — still need to be authored before go-live; nothing else has
-story content yet.
+**These are real credentials for real people** — this table should not end
+up anywhere public. (They're already seeded into the **dev** project only,
+`sept-1e2g3m` — explicitly **not** on staging, see section 6.)
 
-**Reminder for next time backend code changes:** the Functions emulator
-runs compiled `lib/index.js`, not the TypeScript source directly. Editing
-`functions/src/*.ts` needs `npm run build` in `functions/` before the
-emulator picks it up — this bit us once this session (a crash from a
-missing `story` field until rebuilt).
+**Personalized Walk the Floor:** Day 1's 14:15 "Personalized Walk the
+Floor" session gained a `personalizedStops` map keyed by memberId
+(`functions/scripts/agenda-draft.json` → `functions/src/agenda.ts`).
+`getToday()` extracts only the signed-in member's own order server-side —
+nobody can see anyone else's schedule, verified by checking Kasper's and
+Liz's session responses directly. Dummy members (no entry in the map)
+gracefully see nothing extra, no crash.
+
+**Security rule genericized:** the login Cloud Function was already reading
+"however many members exist" dynamically (`collection("members").get()`,
+no hardcoded count) — but comments across `auth.ts`, `firestore.rules`,
+`README.md`, `CLAUDE.md`, `AGENTS.md` used to say "the 6 members" as if it
+were a fixed number. Updated to describe the real 5 + dummies instead, so
+nothing needs to change again as the dummy set shrinks toward go-live.
 
 ---
 
-## 3. Pincode/language mapping — was a test-data mix-up, not a bug
+## 2. Day Planning activity titles localized (nl/da/no)
 
-Not shipped as a code change — this is a documentation/testing-process fix.
-A report that "pincode 1004 (assumed Danish) shows the NL/EN switcher
-instead of DA/EN" was traced end-to-end (live Firestore data, not just
-source) and confirmed correct: `member-04` really is seeded with
-`language: "nl"`. There are **two** Dutch dummy members (1003 and 1004);
-the real Danish one is **1005**.
+Commit `c5c2fbb`. Session titles (and the "Day 1/2/3" header labels) were
+English-only. Now authored per-language in `agenda-draft.json`, same
+pattern as the rest of the app's copy.
 
-**Pincode → language mapping** (`functions/scripts/seedMembers.ts`):
+**How it flows:** `SessionDoc.title` (and `NextDayPreview.title`,
+`day.title`) are now `Record<"en"|"nl"|"da"|"no", string>` end to end,
+server and client. The server sends **all four variants** — the client
+picks one via `localize(text, lang)` (`web/src/lib/agenda.ts`), matching
+the currently active display language (which can differ from the member's
+stored language via the header's language switcher — this is why the
+choice isn't made server-side).
 
-| Pincode | Member doc | Language |
+**Translation rules followed:** proper nouns, person names, hotel/city
+names, and team/department codes (ISS HQ NL, CLT, EGM, P&C, IT, Commercial,
+Finance/I&M) stay untranslated across all four languages; ordinary words
+translated naturally. The full translated agenda was written to
+`handover/agenda-translation-review.md` for review before seeding — worth
+keeping as a reference for the judgment calls made (e.g. "Townhall" and
+"Deepdive" kept as loanwords, "EGM Meeting"'s "Meeting" translated but
+"EGM" kept).
+
+**Side fix:** `activityType()` (icon-selection heuristic) now always reads
+the English variant regardless of active display language, so icon choice
+doesn't flip depending on the switcher.
+
+---
+
+## 3. Host-splitting display bug fixed (Townhall entry)
+
+Commit `056c7eb`. `DayPlanning.tsx`'s `splitActivityHost()` treats anything
+after " — " in a title as a host name. "Townhall — meet ISS NL colleagues"
+isn't really activity+host, just one phrase, so it was showing a bogus
+"Host: meet ISS NL colleagues" line. Fixed by rephrasing that one entry to
+use a colon instead of a dash (across all 4 languages) — no code change,
+just content, since the splitting heuristic is correct for the many
+entries that really are "activity — host name".
+
+**Known remaining instances of the same pattern**, not yet fixed (flagged
+to the user, only this one entry was actually requested): "Personalized
+Walk the Floor" shows "Host: P&C, Finance, Operations, Commercial & IT",
+"Meet the management trainees" shows "Host: subject leadership", and
+likely every Day 3 item ending in "— CLT" shows "Host: CLT" (CLT marks a
+track, not a host). Same fix pattern (rephrase to avoid the dash) would
+apply if/when asked.
+
+---
+
+## 4. Visit Pass countdown redesigned
+
+Commit `a427ebe`. The countdown-phase Visit Pass used to show small inline
+text ("32d 09h 30m 58s") near the top of the card. Now it's the dominant
+visual element: large centered digits (days/hours/minutes/seconds,
+colon-separated, `2.75rem`/44px, tabular-nums), a "We start in..." label
+above (translated per language), centered both horizontally and vertically
+within its own section of the ticket stub, replacing the date/barcode row
+entirely for that phase.
+
+`Countdown.tsx` gained a `variant: "inline" | "hero"` prop — the small
+inline version on Home/Day Planning's countdown-phase screens is untouched
+(default `"inline"`); only Visit Pass uses `variant="hero"`.
+
+---
+
+## 5. firebase-admin 12.7.0 → 13.10.0
+
+Commit `47f37f3`. Snyk flagged a transitive `uuid` CVE (CVE-2026-41907 /
+CWE-1285) via firebase-admin's own direct `uuid@10.0.0` dependency. Fixed
+by the upgrade. Deliberately pinned to the `^13.x` line, not latest
+(`14.x`) — v14 requires Node ≥22, which would break our Node 20 Cloud
+Functions runtime; v13.x only needs Node ≥18.
+
+No breaking changes affect us (checked v13's release notes: FCM API
+removal, Remote Config hashing, Node engine bump, internal credentials
+plumbing — none of it touches Auth/Firestore/custom tokens, which is all
+we use). Clean `tsc`/`build`.
+
+**A residual `npm audit` finding remains** (nested `@google-cloud/firestore`
+/`storage` → `google-gax`/`gaxios`/`teeny-request`, all still pulling old
+`uuid@9.0.1`, unrelated to the firebase-admin version and not fixable
+without an unsupported major bump). Traced every actual call site in the
+compiled source — all three call **only** `uuid.v4()`, which the advisory
+itself excludes (only `v3()`/`v5()`/`v6()` lack bounds checking). Confirmed
+non-exploitable, same reasoning pattern as the earlier react-router RSC
+finding.
+
+---
+
+## 6. Staging environment — set up, deployed, verified (READ THIS SECTION)
+
+**Live at: https://egm-experience-staging.web.app**
+
+A brand-new Firebase project, `egm-experience-staging`, fully separate from
+the dev project `sept-1e2g3m`. Built because real-device testing was coming
+up and a shared local emulator isn't reachable from a phone.
+
+### What exists there
+- **Blaze plan** enabled (user did this manually — required for Cloud
+  Functions).
+- **Firestore** (europe-west4, Native mode) and **Firebase Auth** both
+  manually enabled once via the console — neither is enabled by default on
+  a brand-new project, and neither can be enabled via the CLI/Admin SDK
+  (confirmed both fail with `403`/`auth/configuration-not-found` until
+  clicked once in the console). If this project ever needs recreating, or
+  a THIRD environment gets created later, budget for these two manual
+  clicks.
+- **Hosting + Cloud Functions (`ping`/`login`/`getToday`) + Firestore
+  rules** all deployed.
+- **4 dummy members only** — one per language, seeded via a new,
+  deliberately narrow script (see below). **None of the 5 real members'
+  credentials exist on this project.**
+- **Agenda** seeded (same `agenda-draft.json` as dev).
+
+### Test links (dummy data, safe to share for phone testing)
+
+| Language | Pincode | Full link |
 |---|---|---|
-| 1001 | member-01 | `en` |
-| 1002 | member-02 | `en` |
-| 1003 | member-03 | `nl` |
-| 1004 | member-04 | `nl` |
-| 1005 | member-05 | `da` |
-| 1006 | member-06 | `no` |
+| English | `1101` | https://egm-experience-staging.web.app/login?t=3_EGQ9blPa4e-sMzuPIRiaEs |
+| Dutch | `1102` | https://egm-experience-staging.web.app/login?t=Po1I63HGUU87wQnxcmePNFQF |
+| Danish | `1103` | https://egm-experience-staging.web.app/login?t=hNzqpUar90EvHHc1aeqQcu_V |
+| Norwegian | `1104` | https://egm-experience-staging.web.app/login?t=eVFHEIyLrZU27dsYN8eTTZHz |
 
-**⚠ Reminder for go-live data:** this is all placeholder/dummy data, and two
-members currently sharing `language: "nl"` is exactly the kind of duplicate
-that could hide a real mistake later (e.g. a real member's `language` field
-left as `"nl"` or copy-pasted from another member). **Before the event,
-explicitly verify each of the 6 real members' `language` field in Firestore
-matches their actual assigned language** — don't just eyeball that the app
-renders *something* plausible.
+### Code changes that enabled this (commit `beac6d1`)
 
----
+- **`.firebaserc`** gained a `"staging": "egm-experience-staging"` alias
+  alongside `"default": "sept-1e2g3m"`.
+- **`seedMembers.ts` / `seedAgenda.ts`** used to hardcode
+  `projectId: "sept-1e2g3m"` in `initializeApp()` — this would have
+  silently targeted the wrong project even with different credentials
+  loaded. Now reads `process.env.FIREBASE_PROJECT_ID`, defaulting to
+  `sept-1e2g3m`.
+- **New: `functions/scripts/seedStagingMembers.ts`** — staging-only,
+  seeds *only* 4 dummy members (one per language) and refuses to run
+  (throws) unless `FIREBASE_PROJECT_ID=egm-experience-staging` is set. It
+  has no access to the real member data at all, by design, so it can't
+  accidentally seed real credentials onto a public URL. `npm run
+  seed:staging-members` in `functions/`.
+- **`functions/src/config.ts`** — deployed Cloud Functions never used to
+  honor the `EVENT_START_OVERRIDE`/etc. debugging env vars (only the
+  emulator did, via `FUNCTIONS_EMULATOR`). Without a change, staging would
+  only ever show the pre-event countdown until the real Sept 1 date. Added
+  a second, narrow opt-in: `STAGING_OVERRIDE=true`. This is **only** ever
+  set via `functions/.env.egm-experience-staging` (gitignored, not
+  committed), which Firebase Functions v2 loads automatically **only**
+  when the deploy target is exactly that project ID — production can never
+  accidentally pick this up.
 
-## 4. Task #10 — Language switcher visibility (OPEN, not reproducing)
+### Credentials / local-only files (NOT in git, all correctly gitignored — confirmed)
 
-**Status: NOT reproducing as of 2026-07-29, but root cause is UNCONFIRMED —
-do not call this "fixed."** No code change and no explanation was found
-that would account for the switcher going from invisible to visible. It
-could recur.
+- `functions/staging-service-account.json` — Admin SDK service account key
+  for `egm-experience-staging`. Needed because `firebase login` alone does
+  **not** produce Application Default Credentials usable by Admin SDK
+  scripts outside the CLI itself (confirmed by testing — no ADC file
+  exists anywhere on this machine even after a successful `firebase
+  login`). Get a fresh one from: Project Settings → Service Accounts →
+  Generate new private key, if this one is ever lost.
+- `functions/.env.egm-experience-staging` — contains `STAGING_OVERRIDE=true`
+  plus `EVENT_START_OVERRIDE`/`EVENT_END_OVERRIDE`/`DAY_NUMBER_OVERRIDE`
+  (currently forcing Day 1 live, valid through 2026-08-13). Update the
+  dates if staging needs to simulate a different day, or extend the
+  `EVENT_END_OVERRIDE` if testing continues past 2026-08-13 — after that
+  it reverts to showing "experience has ended".
+- `web/.env.staging` — the staging Firebase Web SDK config (not secret,
+  just parameterized per environment, consistent with `.env.local`).
 
-### What happened
-Originally reported by the user (real browser — a corporate/managed Chrome
-profile, and separately a fresh Incognito window): after signing in and
-reaching Home, the language switcher pill next to the theme toggle simply
-didn't appear. Every automated check on Claude's side (Firestore data,
-served bundle contents, screenshots via dummy-token links and the full real
-click-through flow) always showed it working correctly — a genuine,
-unexplained contradiction between environments. **The DevTools joint
-debugging session that was planned to resolve this has still never actually
-happened.**
+### A real bug this whole exercise caught
 
-Later the same day, while investigating the unrelated pincode/language
-report above, the user retested in **the same real browser/profile** that
-had originally failed, and the switcher displayed correctly for pincodes
-1003, 1004, and 1005, in a fresh continuous session. Nothing known changed
-to explain it — no relevant code was touched between the original failure
-and this retest (the only code change in that window was the react-router
-upgrade, which doesn't touch language/header rendering, and was otherwise
-re-verified not to affect anything else).
+`login`'s `getAuth().createCustomToken(uid)` **silently failed** on the
+freshly deployed staging functions (`500 INTERNAL`, which the client
+displayed as a generic "invalid pincode" — very misleading). Root cause:
+minting a custom token requires the Cloud Functions runtime's service
+account to hold the **Service Account Token Creator** IAM role on itself
+(to sign via Google's `signBlob` API), and the default compute service
+account a brand-new project uses doesn't have that granted by default.
+This is invisible in the **local emulator forever**, because the Auth
+emulator fakes custom-token creation and never touches real IAM — this was
+the first time this exact code path had ever run for real. Fixed by
+granting the role via IAM console
+(`660547218887-compute@developer.gserviceaccount.com` → add "Service
+Account Token Creator"). **This will bite again on any future new Firebase
+project** (including eventual production) unless that role is granted
+there too — worth adding to a pre-launch checklist.
 
-### Leading hypothesis (still unconfirmed)
-A corporate endpoint-security/DLP agent or admin-forced browser extension
-interfering with rendering — these can operate inside Incognito too, since
-they typically sit below the storage/cache layer Incognito clears. If
-that's right, intermittent interference would be consistent with "broken,
-then not, for no code reason." Still just a guess.
+### Verification performed (on the real deployed URL, not the emulator)
 
-### If this recurs: go straight to DevTools debugging, don't re-investigate from scratch
-This has been planned for two sessions now and still hasn't happened. Next
-time the symptom shows up:
-1. Get the dev server + emulators running (see Environment reference below).
-2. Have the user open `localhost:5173/login` in their real browser, DevTools
-   open (Console on "All levels", Network with "Preserve log" checked)
-   **before** logging in.
-3. Reproduce: pincode login → Visit Pass → "Enter my day" → Home.
-4. Capture (screenshot/copy-paste): all Console messages (red/yellow
-   especially, including anything from an extension), the `getToday`
-   Network call's response body, and in Elements whether a language-switcher
-   sibling element exists next to the theme-toggle button at all (missing
-   vs. present-but-hidden — check computed `display`/`opacity`/`width`).
-5. Also check `chrome://extensions` for anything enterprise/security-related,
-   and whether "Allow in Incognito" is on for it.
-6. If possible, try the same steps on a non-corporate browser/device as a
-   comparison point.
+- noindex header (`X-Robots-Tag: noindex, nofollow`) confirmed present.
+- HTTPS/HSTS confirmed automatic.
+- Rate limiter (15/15min) exercised directly against the deployed `login`
+  function via raw `fetch` — 15 requests succeeded/failed normally, 16th
+  and 17th got `429 RESOURCE_EXHAUSTED`. Test data cleared afterward
+  (`firebase firestore:delete authRateLimits --recursive --force`).
+- Full real flow — sign-in → Visit Pass → Home → Day Planning → Ask Issy
+  (asked a real question, got the correct localized answer) → Games
+  (opened Sudoku, real puzzle rendered) — walked end to end for the Danish
+  dummy member, zero console errors. Visit Pass content spot-checked
+  correct for all 4 languages.
 
-**Relevant files:** `web/src/lib/LanguageContext.tsx` (`baseLang`/`lang`
-derivation), `web/src/components/LanguageSwitcher.tsx` (the pill,
-`showAllLanguages`/`variant` props), `web/src/components/ScreenHeader.tsx`
-(`showLanguageSwitcher` prop, wires it in next to the theme toggle).
+### Re-seeding staging later
 
-### Separate, already-fixed bug (don't conflate with the above)
-While testing the real sign-in flow, a genuine race condition was found and
-fixed in `web/src/lib/AuthContext.tsx`: signing out set `status` to
-`"signed-out"`; on the next sign-in, nothing reset it away from that stale
-value until the Firestore member-profile listener caught up, so
-`RequireAuth` would silently bounce back to `/login` (via `replace`, so
-invisible in browser history) even though sign-in had already succeeded.
-Fixed by setting `status` to `"loading"` immediately on a non-null auth
-user. Verified across multiple sign-out/sign-in cycles, including after the
-router upgrade. **This fix is real and unrelated to the switcher-visibility
-issue above — it does not explain it.**
+```bash
+cd functions
+GOOGLE_APPLICATION_CREDENTIALS="./staging-service-account.json" \
+FIREBASE_PROJECT_ID="egm-experience-staging" \
+STAGING_OVERRIDE=true \
+EVENT_END_OVERRIDE="2026-08-13T18:00:00+02:00" \
+npx ts-node --transpile-only scripts/seedStagingMembers.ts
 
----
+GOOGLE_APPLICATION_CREDENTIALS="./staging-service-account.json" \
+FIREBASE_PROJECT_ID="egm-experience-staging" \
+npx ts-node --transpile-only scripts/seedAgenda.ts
+```
 
-## 5. "A Minute to Wind Down" — meditation screen (Task #7, DONE)
+### Redeploying staging after a code change
 
-Commits `db6d23c`'s follow-up work is separate; this screen is commits
-`313cafa` (finish + real content) plus the dialog wording tweak right after
-it. Task #7 is complete.
-
-**Renamed** from "Meditation" to "A Minute to Wind Down" (EN) / "Even Tot
-Rust Komen" (NL) / "Et Øjeblik Til Ro" (DA) / "Et Øyeblikk Til Ro" (NO),
-via the existing `gameNameMeditation` i18n key — updates everywhere it's
-used (Games grid tile, screen header).
-
-**Content** (`web/src/lib/meditationVideos.ts`): 4 categories, same 11 real
-YouTube videos for every member regardless of language (only the category
-labels and dialog copy are translated, not video titles):
-- Morning/Night Yoga (3 videos)
-- Morning Energy Music (2 videos)
-- Calming Music (3 videos)
-- Guided Meditation (3 videos)
-
-Each shown as a card: thumbnail (`img.youtube.com/vi/{id}/hqdefault.jpg`,
-no API key needed) + title, styled consistent with the app's existing card
-system (rounded corners, soft shadow). Categories separated by heading +
-divider.
-
-**Ad warning dialog:** tapping any video opens a confirmation dialog before
-anything plays — a plain sentence ("This opens a video hosted on
-YouTube.") plus a visually distinct amber warning banner (soft yellow bg,
-amber left border, dark-mode variant included) noting ads may play since no
-YouTube Premium account is signed in, and that members can log into their
-own Premium account on YouTube to watch ad-free. Cancel/Continue buttons;
-only Continue embeds the video (`youtube-nocookie.com`, inline on the same
-screen, with a "back to videos" link to return to the list).
-
-All video IDs were extracted directly from the `youtu.be/...` URLs given
-and verified live (correct thumbnails loading, correct video embedded on
-Continue, correct title shown). No placeholder content remains on this
-screen — it's real and ready.
+```bash
+cd web && npx vite build --mode staging
+cd .. && npx firebase-tools deploy --only hosting --project egm-experience-staging
+# or --only functions / --only firestore:rules as needed
+```
 
 ---
 
-## 6. Open / not started — for whoever picks this up next
+## 7. PWA / iOS standalone-mode zoom bug — fixed, confirmed on a real device
 
-- **Task #6 — Issy AI content Q&A.** Not started. The existing Issy chat
-  (`web/src/components/IssyLogisticsChat.tsx`) is deterministic/logistics-only
-  (next session, location, host) — no AI, no Claude API call wired up yet.
-  This is the next big piece of unbuilt product work.
-- **Task #8 — My EGM recap screen.** Not started at all — no screen, no
-  route, no design direction discussed yet.
-- **Task #10 — Language switcher visibility.** See section 4 above. Not
-  reproducing right now, but explicitly *not* resolved — the DevTools
-  debugging session is still the right next step if/when it recurs.
-- **Story viewer content.** The mechanism (section 2) is done and tested,
-  but only 3 Day 1 items have (placeholder) story content. Every other
-  agenda item across all 3 days still needs real story slides authored
-  (or intentionally left without any, which is a supported/graceful state).
-- **Agenda content generally** is still marked `DRAFT/CONCEPT` in
-  `agenda-draft.json` (see its `_status` field) — times/hosts, especially
-  the Day 2 10:00 item, are flagged as likely to change.
-- **Real member data.** All 6 members are still DUMMY placeholder data
-  (pincodes 1001–1006). Before go-live: real names, real pincodes/tokens,
-  and — per section 3 above — double-check each member's `language` field
-  matches their actual language.
+Commit `ebf3955`. User reported: installing the app to a Windows desktop
+(browser's "Install" option) and opening it standalone rendered fully
+zoomed in — not how it looked in a normal tab. Investigated and fixed in
+three layers, deployed to staging and iterated against real-device
+screenshots until confirmed fixed:
+
+1. **There was no `manifest.json` at all.** Added one
+   (`web/public/manifest.json`, `display: "standalone"`, brand colors,
+   deliberately no `orientation` lock) plus a simple placeholder square
+   icon (`web/public/icon.svg` — ISS navy + a ring mark; a real designed
+   icon would be a nice follow-up, not urgent). Without a manifest,
+   Chrome's desktop install falls back to a generic "create shortcut"
+   path rather than a real PWA install.
+2. **iOS Safari's "Add to Home Screen" doesn't reliably honor the
+   standard manifest** — it predates web-manifest support and uses its
+   own separate `apple-mobile-web-app-*` meta tags plus
+   `apple-touch-icon`. Added those, plus a real 180×180
+   `apple-touch-icon.png` (generated with a small dependency-free Node
+   script, `web/scripts/generateIcon.mjs`, using only built-in `zlib` —
+   `apple-touch-icon` specifically has unreliable SVG support even on
+   modern iOS, unlike regular favicons).
+3. **The actual fix.** Diagnostic screenshots + follow-up questions
+   narrowed it down precisely: a normal Safari tab rendered fine, only
+   the standalone/home-screen launch was zoomed, and it wasn't a stale
+   cache (confirmed via a clean reinstall — remove then re-add). That
+   points specifically at how iOS computes initial scale for standalone
+   launches. Expanded the viewport meta from the bare
+   `width=device-width, initial-scale=1` to
+   `width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover`
+   — the fuller set iOS standalone mode needs, which a plain tab
+   tolerates without.
+
+**Confirmed fixed by the user on a real iPhone** after this final change,
+following a clean reinstall.
+
+**Known tradeoff, not yet revisited:** `user-scalable=no` disables manual
+pinch-zoom everywhere in the app, not just standalone mode. Reasonable for
+a small internal tool, but worth keeping in mind if accessibility ever
+becomes a concern — flagged to the user, no objection raised yet.
+
+**Not yet tested:** the original Windows desktop install scenario that
+started this — all confirmation so far is from the iPhone screenshot. Worth
+a quick recheck on Windows next time it's convenient, though the manifest
+fix (item 1) directly addresses the mechanism that was different there
+(Chrome's generic-shortcut fallback vs. real PWA install).
+
+---
+
+## 8. Task #10 — Language switcher visibility (untouched this session, still open)
+
+Unchanged since 2026-07-29 — not touched this session. Still "not
+reproducing, cause unconfirmed, could recur." Full history and the
+DevTools debugging plan (never yet executed) are preserved below since
+they're still accurate; not re-summarized here to avoid drift between two
+copies. See the previous version of this file in git history
+(`git show 5d3638f:handover/STATUS.md`) for the complete original
+writeup if needed, or just know: **if it recurs, go straight to the
+DevTools joint debugging session, don't re-investigate from scratch** —
+capture the user's real Console/Network/Elements output while they
+reproduce it, since automated testing has never once reproduced this bug
+in two full investigation sessions.
+
+**Relevant files:** `web/src/lib/LanguageContext.tsx`,
+`web/src/components/LanguageSwitcher.tsx`,
+`web/src/components/ScreenHeader.tsx`.
+
+---
+
+## 9. Open / not started — for whoever picks this up next
+
+- **Task #6 — Issy AI content Q&A.** Not started. Current Issy chat
+  (`web/src/components/IssyLogisticsChat.tsx`) is deterministic/
+  logistics-only — no AI, no Claude API wired up.
+- **Task #8 — My EGM recap screen.** Not started at all.
+- **Task #10 — Language switcher.** See section 8.
+- **Story viewer content.** Mechanism is done (see prior session's work),
+  only 3 Day 1 items have placeholder slides. Every other agenda item
+  still needs real story content authored (or none, which is supported).
+- **Host-splitting display bug** — only the one flagged "Townhall" entry
+  was fixed; the same pattern is known to affect a handful of other
+  entries (see section 3) but wasn't asked for yet.
+- **Agenda content** still `DRAFT/CONCEPT` (`agenda-draft.json`'s
+  `_status` field) — times/hosts, especially Day 2 10:00, flagged likely
+  to change.
+- **Real member data verification.** The 5 real members' `language`
+  fields should be double-checked against their actual assigned language
+  before go-live (this was the original reason for that reminder — now
+  more relevant since the real members are actually seeded).
+- **Apple touch icon / manifest icon** are placeholder-quality (a navy
+  square with a plain ring) — fine functionally, a real designed icon
+  would be a nice polish item, not urgent.
+- **Windows desktop PWA install** — the original bug report was about
+  Windows; only iPhone was actually confirmed fixed this session (see
+  section 7). Worth a quick recheck.
+- **DUMMY test members on dev project** (`sept-1e2g3m`) — still present
+  alongside the 5 real members, per plan (remove before go-live).
 
 ---
 
 ## Environment reference
 
-Dev server and Firebase emulators were **stopped** at the end of this
-session. To start them again:
+### Local dev (emulator) — stopped at end of session
 
 ```bash
 # From the repo root, with Java on PATH (needed for the Firestore emulator):
 JAVA_DIR=$(ls -d "/c/Program Files/Microsoft/jdk-"* | head -1)
 export PATH="$JAVA_DIR/bin:$PATH"
-export EVENT_START_OVERRIDE="<today's date>T00:00:00+02:00"   # e.g. 2026-07-30T00:00:00+02:00
+export EVENT_START_OVERRIDE="<today's date>T00:00:00+02:00"
 export EVENT_END_OVERRIDE="<a week later>T18:00:00+02:00"
+export DAY_NUMBER_OVERRIDE=1
 npx --yes firebase-tools emulators:start --only functions,firestore,auth --project sept-1e2g3m
 ```
 
-Then, in `functions/`:
+Then, in `functions/` (the emulator does **not** persist data across
+restarts — always re-seed after starting fresh):
 
 ```bash
-npm run build   # required after any functions/src/*.ts change — the
-                 # emulator runs compiled lib/, not the TS source directly
-npm run seed
+npm run build   # required after any functions/src/*.ts change
+npm run seed          # members: 6 dummies + 5 real
 npm run seed:agenda
 ```
 
 Then start the Vite dev server (`web-dev` launch config, port 5173).
 
-**Test member credentials (all DUMMY placeholder data):**
+### Staging (deployed) — see section 6 for full detail
 
-| Member | Language | Pincode | Token (for `?t=` URL) |
+Live at https://egm-experience-staging.web.app. Re-seed/redeploy commands
+are in section 6. Requires `functions/staging-service-account.json`
+(gitignored, exists locally — regenerate via the Firebase console if lost).
+
+### Dummy test members — dev project (`sept-1e2g3m`)
+
+| Member | Language | Pincode | Token |
 |---|---|---|---|
 | member-01 | en | 1001 | DUMMY-TOKEN-AAA111 |
 | member-02 | en | 1002 | DUMMY-TOKEN-BBB222 |
@@ -296,9 +441,14 @@ Then start the Vite dev server (`web-dev` launch config, port 5173).
 | member-05 | da | 1005 | DUMMY-TOKEN-EEE555 |
 | member-06 | no | 1006 | DUMMY-TOKEN-FFF666 |
 
-**Emulator-only debugging aids** (`functions/src/config.ts`, all guarded by
-`FUNCTIONS_EMULATOR` so they never affect production):
-- `EVENT_START_OVERRIDE` / `EVENT_END_OVERRIDE` — override the event window.
-- `DAY_NUMBER_OVERRIDE` — force which day resolves as "today" (1/2/3).
-- `NOW_OVERRIDE` — simulate a specific moment in time for anything using
-  `now()` from `config.ts` (currently only `agenda.ts`'s `currentSessionId`).
+Real members are in section 1's table (dev project only, not staging).
+Staging's 4 dummy members are in section 6's table.
+
+**Emulator-only debugging aids** (`functions/src/config.ts`, guarded by
+`FUNCTIONS_EMULATOR` **or** `STAGING_OVERRIDE` — see section 6, never
+active in production):
+- `EVENT_START_OVERRIDE` / `EVENT_END_OVERRIDE` — override the event
+  window.
+- `DAY_NUMBER_OVERRIDE` — force which day resolves as "today".
+- `NOW_OVERRIDE` — simulate a specific moment in time (only
+  `agenda.ts`'s `currentSessionId` uses this today).
