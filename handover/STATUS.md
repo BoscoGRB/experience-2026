@@ -1,15 +1,21 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-03, end of session.
+**Last updated:** 2026-08-03, end of session (second session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`264d5e2`). Local dev server and Firebase emulators were stopped at the end
-of this session.
+`ff8fbd6`). Local dev server and Firebase emulators were stopped at the end
+of this session. Staging (`egm-experience-staging`) was redeployed with
+this session's fix — **live now, ready for the user's real-phone test.**
 
-**Shipped this session:** Home screen spacing/layout fixes from real iPhone
-device testing — see section 8 (new). Small, focused session.
+**Shipped this session:** Two related Issy the Runner (`/games/runner`) bug
+fixes — duck button not holding + some collectibles unreachable — see
+section 11 (new). **Not yet confirmed on a real device** — see that section
+for exactly what to test.
+
+**Shipped the previous session (same day, 2026-08-03):** Home screen
+spacing/layout fixes from real iPhone device testing — see section 8.
 
 **Shipped the previous session** (2026-07-31, a big one — 7 commits, still
 all accurate/current, see sections 1–7): real 5-member EGM group +
@@ -452,6 +458,119 @@ in two full investigation sessions.
   See section 8 — the screenshot tool didn't work all session, so this was
   verified via computed geometry only, never actually seen visually by
   either the user or a fresh Claude session.
+- **Issy the Runner fixes (section 11, new) need real-device confirmation.**
+  Deployed to staging but not yet tested on an actual phone by the user —
+  see section 11 for the exact test checklist. The Browser pane tool issue
+  that blocked visual verification last session (section 8) got worse this
+  session (also broke click targeting) — flag this to the user/tooling if
+  it's still happening next time.
+
+---
+
+## 11. Issy the Runner — duck-hold + collectible reachability fixes (this session)
+
+Commit `ff8fbd6`, deployed to staging. User-reported bugs, both in
+`web/src/screens/IssyRunner.tsx`:
+
+**Bug A — jump/duck not responsive, duck especially "doesn't hold".** Root
+cause: the duck button treated `onPointerLeave` as a release trigger
+alongside `onPointerUp`/`onPointerCancel`. On a touchscreen, a thumb drifts
+off a small button's edge almost every hold — `pointerleave` fires the
+instant that happens, releasing duck while the finger is still down. No
+`setPointerCapture` was used, so the button had no way to keep receiving
+the pointer once it wandered outside its bounds. Jump also used `onClick`
+(fires only after the browser synthesizes a click from touch-end, a real
+but small added delay), not `onPointerDown`.
+
+**Fix:** dropped `onPointerLeave` entirely (duck now only releases on
+`onPointerUp`/`onPointerCancel`, matching a real press-and-hold). Added
+`e.currentTarget.setPointerCapture(e.pointerId)` on duck's pointerdown so
+drift no longer matters — the button keeps getting pointerup/cancel
+regardless of where the finger ends up. Order matters here: `setDuck(true)`
+is called *before* the capture attempt, and the capture call is wrapped in
+try/catch — confirmed while testing that a synthetic/inactive pointerId
+makes `setPointerCapture` throw, and (before this fix) that exception would
+have silently skipped `setDuck(true)` entirely since it came after. On a
+real device the pointer is always active so capture should succeed, but the
+fallback ordering means duck still engages even if it doesn't. Jump switched
+from `onClick` to `onPointerDown` for the same immediacy.
+
+**Bug B — some collectibles positioned on obstacles that must be jumped,
+making them unreachable.** In `spawnWave()`, ~50% of ground-obstacle waves
+place a collectible directly above the obstacle at
+`groundY - obstacle.height - 36`. Worked through the jump physics
+(`GRAVITY`/`JUMP_VELOCITY` give a max jump height of ~111px) by hand: this
+was geometrically always *technically* reachable (never inside the
+obstacle's own hitbox — confirmed with margin) but for a tall obstacle
+required getting to roughly half the player's maximum jump height at the
+right instant, i.e. a deliberately higher, more precisely-timed jump than
+the one needed to simply survive the obstacle. Combined with Bug A's input
+lag, this is what made it feel "impossible" in real play. Reduced the
+offset to `- 24`, which aligns the collectible with the height a jump
+*already needs to reach* to clear the obstacle — grabbing it should now be
+close to automatic for any jump that successfully clears the obstacle,
+rather than a taller extra one. Verified algebraically that the pickup
+radius (r=9 + half player width=13 = 22px) still never overlaps the
+obstacle's own solid hitbox at this new offset, so grabbing it can never
+coincide with a collision. Also checked (and ruled out): cross-wave overlap
+between one wave's collectible and the next wave's obstacle — the spacing
+math (`MIN_SPAWN_GAP` vs. scroll speed) guarantees one wave's obstacle/
+collectible always fully passes the player before the next wave spawns
+off-screen, so that's not a contributing factor. Left the "duck gap"
+collectible (under overhead obstacles, `groundY - 12`) and the free-floating
+style untouched — both checked out fine geometrically.
+
+**Verification performed — and a real limitation hit doing it:** `tsc
+--noEmit` and `vite build` both clean. Ran the local Firestore/Auth/
+Functions emulator, logged in as a dummy member (`1001`), and reached
+`/games/runner` in the Browser pane to test live. **The Browser pane failed
+to composite this entire session** (`document.hidden === true` even after
+explicitly fronting the tab; `computer{action:"screenshot"}` errored with
+"Browser pane is not displayed"; ref-based `computer` clicks landed on
+wrong elements entirely — e.g. a click aimed at the Duck button, confirmed
+by `elementFromPoint` to be the correct coordinate, was actually delivered
+to the canvas element instead, confirmed via capturing DOM events globally).
+This is the same underlying tool issue flagged in section 8 last session,
+but worse this time (it broke click targeting, not just screenshots) — **no
+Claude session has yet gotten a real screenshot or working click-based
+interaction with this app.** Worked around it by dispatching real
+`PointerEvent`s directly at the button DOM nodes via `javascript_exec`
+(bypasses coordinate/compositing issues entirely): confirmed the
+pointerdown → pointerup sequence reaches the button, fires cleanly, and
+throws no errors (specifically confirmed the try/catch around
+`setPointerCapture` absorbs the expected failure for a
+non-real/non-"active" pointerId without breaking `setDuck`). This proves
+the code path executes without crashing, but **did not and could not
+prove the actual game-feel fix** (duck genuinely surviving a drift, jump
+latency, collectible catches) — that requires real touch input, which
+this session's tooling could not deliver. Confirmed the production build
+deployed to staging contains the fix (`grep`'d the built bundle for
+`setPointerCapture`, matched the freshly-built hash).
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app, dummy pincodes in section 6):**
+1. Open Issy the Runner, start a run, hold Duck for varying durations
+   (including a "sloppy" hold where your thumb isn't perfectly still) —
+   confirm the character stays ducked the whole time you're pressing, and
+   only stands back up when you actually lift your finger.
+2. Confirm Jump feels immediate on tap, not delayed.
+3. Play a few runs and see whether coins/coffee/lightbulbs sitting above
+   ground obstacles are now reliably grabbable when you jump the obstacle
+   normally (not requiring a noticeably higher/more careful jump than
+   clearing it).
+4. General regression check: obstacles still correctly end the run on
+   collision, ducking under overhead obstacles still works, no visual
+   glitches in the character sprite while ducking/jumping.
+
+**Follow-up for next session if the Browser pane issue persists:** worth
+raising directly with the user/tooling — `document.hidden` staying `true`
+even after `tabs_select`, plus ref-based clicks resolving to the wrong
+element, is a step worse than last session's "screenshots don't work" and
+blocks basically all interactive verification, not just visual. Don't
+waste a full session rediscovering this — try a fresh tab
+(`tabs_create`/`navigate`) early and check `document.hidden` immediately;
+if still `true`, fall back to the `javascript_exec`-dispatched-event
+technique used here rather than `computer` coordinate clicks.
 
 ---
 
