@@ -214,6 +214,17 @@ export function CloseIcon(props: IconProps) {
   );
 }
 
+// Deliberately filled (not the stroke-only line style every other icon
+// here uses) — at the tiny badge size this renders at, a thin outline
+// triangle disappears; a solid shape reads clearly.
+export function PlayBadgeIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
+
 // --- Header controls -----------------------------------------------------
 
 export function SunIcon(props: IconProps) {

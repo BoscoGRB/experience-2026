@@ -26,17 +26,27 @@
   color: var(--color-ink-muted);
 }
 
+/* Extra top margin gives this real breathing room below the floating "Up
+   next" card above it, rather than sitting cramped right underneath. */
 .sectionTitle {
   color: var(--color-ink);
+  margin-top: 12px;
 }
 
 .expectRow {
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding: 4px 2px 12px;
-  margin: 0 -2px 24px;
+  padding: 6px 2px 14px;
+  margin: 0 -2px 8px;
   scroll-snap-type: x proximity;
+  /* Swipe/scroll still works — this only hides the scrollbar UI itself. */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge/IE */
+}
+
+.expectRow::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/newer Edge */
 }
 
 .expectCard {
@@ -54,6 +64,29 @@
   font: inherit;
   text-align: left;
   appearance: none;
+  position: relative;
+}
+
+/* Story-enabled cards only — a colored ring + corner badge signal there's
+   tappable story content behind this specific card, the way Instagram/
+   WhatsApp visually distinguish story content from a regular link. */
+.expectCardStory {
+  border: 2px solid var(--color-chat-chip);
+}
+
+.expectStoryBadge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-chat-chip);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 132, 255, 0.45);
 }
 
 .expectIcon {
@@ -72,6 +105,22 @@
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.3;
+}
+
+/* A distinct, deliberately quiet section — separated from the story row
+   above by real spacing rather than sitting cramped right underneath it,
+   and set apart visually as its own card rather than loose paragraphs in
+   the page flow. */
+.tomorrowSection {
+  margin-top: 28px;
+  padding: 16px 18px;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.tomorrowSection p:last-child {
+  margin-bottom: 0;
 }
 
 .tomorrow {

@@ -5,7 +5,7 @@ import { useAuth } from "../lib/AuthContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { activityType } from "../lib/activityType";
-import { ACTIVITY_ICONS, AnimatedIconFrame } from "../icons";
+import { ACTIVITY_ICONS, AnimatedIconFrame, PlayBadgeIcon } from "../icons";
 import { localize, type Session } from "../lib/agenda";
 import Countdown from "../components/Countdown";
 import ScreenHeader from "../components/ScreenHeader";
@@ -90,8 +90,19 @@ export default function Home() {
             );
             // Cards with story slides open the full-screen viewer; the rest
             // (no story content authored yet) keep linking to session detail.
+            // The ring + badge only appear on story-enabled cards — they're
+            // a signal that there's tappable story content behind this one
+            // specifically, not a generic decoration on every card.
             return s.story.length > 0 ? (
-              <button key={s.id} type="button" className={styles.expectCard} onClick={() => setOpenStory(s)}>
+              <button
+                key={s.id}
+                type="button"
+                className={`${styles.expectCard} ${styles.expectCardStory}`}
+                onClick={() => setOpenStory(s)}
+              >
+                <span className={styles.expectStoryBadge} aria-hidden="true">
+                  <PlayBadgeIcon size={11} />
+                </span>
                 {cardContent}
               </button>
             ) : (
@@ -102,25 +113,27 @@ export default function Home() {
           })}
         </div>
 
-        {data.nextDayPreview ? (
-          <>
-            {data.tomorrowTeaser && (
-              <p className={styles.tomorrow}>
-                {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
+        <div className={styles.tomorrowSection}>
+          {data.nextDayPreview ? (
+            <>
+              {data.tomorrowTeaser && (
+                <p className={styles.tomorrow}>
+                  {t(lang, "tomorrowLabel")}: {data.tomorrowTeaser}
+                </p>
+              )}
+              <p className={styles.nextDayHeadsUp}>
+                {t(lang, "nextDayHeadsUp")
+                  .replace(
+                    "{time}",
+                    new Date(data.nextDayPreview.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                  )
+                  .replace("{title}", localize(data.nextDayPreview.title, lang))}
               </p>
-            )}
-            <p className={styles.nextDayHeadsUp}>
-              {t(lang, "nextDayHeadsUp")
-                .replace(
-                  "{time}",
-                  new Date(data.nextDayPreview.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                )
-                .replace("{title}", localize(data.nextDayPreview.title, lang))}
-            </p>
-          </>
-        ) : (
-          <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
-        )}
+            </>
+          ) : (
+            <p className={styles.tomorrow}>{t(lang, "finalDayMessage")}</p>
+          )}
+        </div>
       </ScreenHeader>
 
       {openStory && (

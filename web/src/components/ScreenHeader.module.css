@@ -6,7 +6,7 @@
   position: relative;
   background: var(--header-gradient);
   overflow: hidden;
-  padding: 14px 16px 30px;
+  padding: 14px 16px 34px;
   border-radius: 0 0 28px 28px;
 }
 
@@ -93,11 +93,15 @@
 /* Sits as a sibling AFTER .header (not nested inside it) and is pulled up
    with a negative margin so it overlaps the header's bottom edge —
    nesting it inside .header would clip it via that element's
-   overflow:hidden (needed there for the glow effect). */
+   overflow:hidden (needed there for the glow effect). The overlap is
+   deliberately smaller than .header's own bottom padding (34px) so there's
+   always clear header space left below the title/subtitle text before the
+   card starts covering anything — on real devices the subtitle was getting
+   clipped when this used to overlap past the padding. */
 .floatingCardWrap {
   position: relative;
   z-index: 3;
-  margin: -34px auto 0;
+  margin: -24px auto 0;
   padding: 0 16px;
   max-width: 640px;
   box-sizing: border-box;
