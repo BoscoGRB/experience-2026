@@ -1,26 +1,32 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-03, end of session (third session this day).
+**Last updated:** 2026-08-03, end of session (fourth session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`2bd2498`). Local dev server and Firebase emulators were stopped at the end
+`8def2ea`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) was redeployed with
 this session's fix — **live now, ready for the user's real-phone test.**
 
-**Shipped this session:** Fixed a real-device bug in Issy the Runner where
-the game canvas froze as a solid orange/rust block after getting hit — see
-section 12 (new), root cause fully confirmed (not just theorized). **Not
-yet confirmed fixed on a real device** — see that section for what to test.
+**Shipped this session:** Follow-up fix to section 12's Issy the Runner
+game-over bug — the *color* fix from last session was correct but
+incomplete, since the canvas was also visually **stacking on top of** the
+ready/game-over overlay (a separate root cause). See section 13 (new).
+**Not yet confirmed fixed on a real device.**
 
-**Shipped the previous session (same day, 2026-08-03):** Two related Issy
-the Runner bug fixes — duck button not holding + some collectibles
-unreachable — see section 11. Deployed to staging but not yet confirmed on
-a real device either (came right before this session's bug report, so
-still worth confirming both together).
+**Shipped the previous session (same day, 2026-08-03):** Fixed the *color*
+part of the same Issy the Runner game-over bug (a frozen frame rendering as
+solid orange/rust) — see section 12. That fix was real and necessary but,
+per this session's real-device follow-up report, not sufficient on its own
+— see section 13.
 
-**Shipped an earlier session (same day, 2026-08-03):** Home screen
+**Shipped an earlier session (same day, 2026-08-03):** Two related Issy the
+Runner bug fixes — duck button not holding + some collectibles unreachable
+— see section 11. Still not confirmed on a real device; worth testing
+together with sections 12 and 13 in one pass.
+
+**Shipped an even earlier session (same day, 2026-08-03):** Home screen
 spacing/layout fixes from real iPhone device testing — see section 8.
 
 **Shipped the previous session** (2026-07-31, a big one — 7 commits, still
@@ -464,14 +470,16 @@ in two full investigation sessions.
   See section 8 — the screenshot tool didn't work all session, so this was
   verified via computed geometry only, never actually seen visually by
   either the user or a fresh Claude session.
-- **Issy the Runner fixes (sections 11 and 12) need real-device
-  confirmation.** Both deployed to staging but neither tested on an actual
-  phone by the user yet — see section 12's checklist (covers both sessions'
-  fixes in one pass). The Browser pane tool issue that blocked visual
-  verification in section 8 has now persisted three sessions running
-  (`document.hidden` stuck `true`, blocking rAF and, at one point, even
-  click targeting) — flag this to the user/tooling if it's still happening
-  next time rather than re-discovering it from scratch.
+- **Issy the Runner fixes (sections 11, 12, and 13) need real-device
+  confirmation.** All three deployed to staging but none tested on an
+  actual phone by the user yet — see section 13's checklist (covers all
+  three sessions' fixes in one pass). The Browser pane tool issue that
+  blocked visual verification in section 8 (`document.hidden` stuck `true`,
+  blocking rAF and, at one point, even click targeting) didn't recur this
+  session, but a *different*, more fundamental limit showed up instead:
+  GPU-compositing-layer stacking bugs (section 13) are real-device-only by
+  nature and cannot be reproduced in any desktop-based browser pane
+  regardless of its health — don't spend time trying next time either.
 
 ---
 
@@ -662,6 +670,82 @@ is still happening next session, it's worth raising with the user/tooling
 directly rather than re-discovering it — a `document.hidden` check
 immediately after opening a tab is a fast way to confirm before investing
 in it.
+
+---
+
+## 13. Issy the Runner — canvas stacking above the game-over/ready overlay (this session)
+
+Commit `8def2ea`, deployed to staging. Direct follow-up to section 12 — the
+user tested that fix on a real device and reported it was incomplete: the
+canvas no longer showed solid rust, but it was **still frozen on top of the
+game-over screen** after dying, showing a normal last gameplay frame (score
+HUD, player, background all correctly rendered) instead of transitioning
+to "Game over / score / Play Again". Only the game-over overlay's own
+"Play Again" button was visible, peeking out below the frozen canvas, cut
+off — everything else about the overlay (title, score text) was hidden
+behind it. A live screenshot the user sent mid-session confirmed this
+exactly: a perfectly normal frozen gameplay frame (score "66" visible) with
+just a blue pill button sliver at the bottom.
+
+**Root cause, this time a genuine second bug, not a residual of section
+12's:** `.canvasFrame` and `.overlay` in `IssyRunner.module.css` share one
+CSS Grid cell (`grid-area: 1/1`) with **no explicit `z-index`** — relying
+entirely on DOM/JSX order (the overlay JSX comes after the canvas) for the
+overlay to visually stack on top, which is what the file's own top comment
+claimed happens. On a normal (desktop) browser, that's true. But an
+actively `requestAnimationFrame`-animated `<canvas>` is a strong candidate
+for its own GPU compositing layer on mobile WebKit — and once a canvas is
+promoted to its own layer, browsers can composite it above a later,
+non-promoted sibling regardless of DOM order. This is a well-documented,
+real-device-only class of Safari bug that a desktop browser's Browser pane
+simply doesn't reproduce (confirmed: testing this exact scenario in the
+Browser pane, both before and after the fix, always resolved DOM order
+correctly — the pane cannot be used to catch or verify this specific class
+of bug, only the state/content logic around it).
+
+**Fix:** explicit `z-index: 1` on `.canvasFrame` and `z-index: 2` on
+`.overlay`, so the paint order is pinned regardless of any GPU layer
+promotion, instead of depending on implicit DOM-order stacking. Both
+values are only ever compared against each other (siblings within
+`.stage`'s own stacking context), so this can't leak out and affect
+z-index elsewhere in the app (header, bottom nav, etc.).
+
+**Verification performed:** Since this bug class can't be reproduced in
+the Browser pane (see above), verification focused on what *can* be
+confirmed there — that the state transition and DOM content are correct,
+so the z-index fix is pinning the paint order of the *right, fully-formed*
+overlay rather than papering over some other problem. Added a temporary
+debug hook (`window.__issyDebugEnd = endGame`, dev-only, removed before
+commit — `git diff` on the `.tsx` file came back empty) to force the
+game-over transition directly rather than needing a full real playthrough.
+Confirmed via `document.elementFromPoint()` at the coordinate where the
+overlay's title/score text sits (previously the exact spot the bug hid
+content behind the canvas) that it now resolves to the `.overlay` div with
+its full expected text (`"Game over! Score: 0 Best: 0 Play again"`), both
+for the ready screen (before starting) and the game-over screen (after
+`endGame()`), confirming no regression either. `tsc --noEmit` and
+`vite build` both clean.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):** die on purpose again (same as
+section 12's checklist) — confirm the full game-over screen now actually
+appears (title, score, high score, and the "Play Again" button all
+visible, not just a button sliver under a frozen frame), and confirm
+tapping "Play Again" correctly starts a fresh run. Since sections 11, 12,
+and 13 are all live now and none confirmed on a real device yet, this is a
+good point to test everything from section 11's checklist too in the same
+session.
+
+**Tooling note:** unlike sections 8/11/12's `document.hidden`/rAF-pausing
+issue, the Browser pane worked normally this session for DOM/state
+inspection (no `document.hidden` problem hit this time) — but this
+specific bug class (GPU compositing layer stacking on real mobile WebKit)
+is inherently outside what *any* desktop-based browser automation can
+verify, regardless of pane health. Don't spend time trying to reproduce
+compositing-layer bugs in the Browser pane going forward — verify the
+surrounding state/logic there, and treat explicit `z-index` (or other
+paint-order-pinning fixes) as the correct remedy on theory + real-device
+confirmation, not pane reproduction.
 
 ---
 
