@@ -488,8 +488,16 @@ export default function IssyRunner() {
       drawHud(ctx, g, colors);
 
       if (g.hit) {
+        // hitTimer is decremented by dt every frame and only checked against
+        // <=0 *after* this draw call, so on the frame it crosses zero it's
+        // reliably slightly negative — an out-of-[0,1]-range globalAlpha
+        // assignment is silently ignored by the Canvas 2D spec, leaving
+        // globalAlpha at whatever it was previously (1, fully opaque). That
+        // turned this fading flash into a solid opaque fill on its very last
+        // frame — and since nothing redraws the canvas once phase leaves
+        // "playing", that opaque frame stayed frozen on screen indefinitely.
         ctx.fillStyle = colors.hitFlash;
-        ctx.globalAlpha = (g.hitTimer / HIT_DURATION) * 0.35;
+        ctx.globalAlpha = Math.max(0, g.hitTimer / HIT_DURATION) * 0.35;
         ctx.fillRect(-10, -10, g.width + 20, g.height + 20);
         ctx.globalAlpha = 1;
       }
