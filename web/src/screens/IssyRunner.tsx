@@ -315,9 +315,13 @@ export default function IssyRunner() {
         let cy: number;
         const style = Math.random();
         if (!isOverhead && style < 0.5) {
-          // sits at jump-apex height right over the ground obstacle —
-          // rewards combining the jump you already have to make
-          cy = g.groundY - obstacle.height - 36;
+          // Sits just above the obstacle's own solid top — reachable by
+          // any jump that already clears the obstacle (which the player
+          // must make anyway to survive), not a taller/more-precisely-timed
+          // one. 24px keeps the pickup radius (r=9 + half player width=13
+          // = 22) fully clear of the obstacle's hitbox top at all times,
+          // so grabbing it can never coincide with a collision.
+          cy = g.groundY - obstacle.height - 24;
         } else if (isOverhead && style < 0.55) {
           // low, in the duck gap — rewards ducking early to grab it
           cy = g.groundY - 12;
@@ -789,15 +793,33 @@ export default function IssyRunner() {
 
       {phase === "playing" && (
         <div className={styles.controls}>
-          <button type="button" className={styles.jumpButton} onClick={jump}>
+          <button
+            type="button"
+            className={styles.jumpButton}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              jump();
+            }}
+          >
             {t(lang, "runnerJump")}
           </button>
           <button
             type="button"
             className={styles.duckButton}
-            onPointerDown={() => setDuck(true)}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              setDuck(true);
+              // Capture so a finger drifting off the button mid-hold still
+              // delivers pointerup/pointercancel here instead of silently
+              // going nowhere. Best-effort: if the browser refuses (e.g.
+              // an untrusted/synthetic pointer), ducking still engaged above.
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* no-op */
+              }
+            }}
             onPointerUp={() => setDuck(false)}
-            onPointerLeave={() => setDuck(false)}
             onPointerCancel={() => setDuck(false)}
           >
             {t(lang, "runnerDuck")}
