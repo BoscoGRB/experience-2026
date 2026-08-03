@@ -26,6 +26,14 @@
 
 .canvasFrame {
   grid-area: 1 / 1;
+  /* An actively rAF-animated <canvas> is a strong candidate for its own
+     GPU compositing layer on mobile WebKit, which can then paint above a
+     later, non-promoted sibling regardless of DOM/source order — matches
+     a real-device report of the frozen last game frame (or, before the
+     hit-flash alpha fix nearby, a solid color) staying visible on top of
+     the ready/game-over overlay instead of underneath it. Pin the paint
+     order explicitly rather than relying on DOM order to survive that. */
+  z-index: 1;
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -40,6 +48,7 @@
 
 .overlay {
   grid-area: 1 / 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
