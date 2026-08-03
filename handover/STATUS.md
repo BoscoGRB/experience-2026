@@ -1,37 +1,31 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-07-31, end of session.
+**Last updated:** 2026-08-03, end of session.
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`ebf3955`). Local dev server and Firebase emulators were stopped at the end
-of this session. **A brand-new staging environment now exists and is live**
-— see section 6, it's the single most important thing to read if you didn't
-already know about it.
+`264d5e2`). Local dev server and Firebase emulators were stopped at the end
+of this session.
 
-**Shipped this session** (a big one — 7 commits):
-1. Seeded the **real 5-member EGM group** (Kasper/CEO, Mads/CFO, Troels/COO,
-   Carl-Frederik/CCO, Liz/CPTO) alongside the existing dummy test members,
-   plus each member's personalized Day 1 "Walk the Floor" stop order.
-2. **Localized all Day Planning activity titles** into nl/da/no (was
-   English-only) — reviewed and approved before seeding.
-3. Fixed a real host-splitting display bug on the "Townhall" agenda entry.
-4. **Redesigned the Visit Pass countdown** as a big, centered digital
-   display, replacing the small inline text version.
-5. Upgraded `firebase-admin` 12.7.0 → 13.10.0 (Snyk fix).
-6. **Set up and deployed a full staging environment** —
-   `egm-experience-staging`, a separate Firebase project, fully isolated
-   from the dev project (`sept-1e2g3m`). Live at
-   **https://egm-experience-staging.web.app**.
-7. Found and fixed a real bug that only showed up on deployed
-   infrastructure (never in the emulator): the installed/standalone app
-   rendered zoomed in on iOS. Confirmed fixed on a real iPhone.
+**Shipped this session:** Home screen spacing/layout fixes from real iPhone
+device testing — see section 8 (new). Small, focused session.
 
-**Still open** (see section 9): Task #6 (Issy AI content Q&A), Task #8 (My
-EGM recap screen), Task #10 (language switcher visibility — not
+**Shipped the previous session** (2026-07-31, a big one — 7 commits, still
+all accurate/current, see sections 1–7): real 5-member EGM group +
+personalized Walk the Floor schedules, Day Planning activity titles
+localized into nl/da/no, a host-splitting display fix, the Visit Pass
+countdown redesign, `firebase-admin` 12.7.0→13.10.0 (Snyk fix), a full
+staging environment set up and deployed (**https://egm-experience-staging.web.app**
+— see section 6, still the single most important section if you don't
+already know about it), and an iOS standalone-mode zoom fix confirmed on a
+real device.
+
+**Still open** (see section 10): Task #6 (Issy AI content Q&A), Task #8 (My
+EGM recap screen), Task #9 (language switcher visibility — not
 reproducing, cause still unconfirmed), most agenda items still need real
-story-slide content, agenda is still `DRAFT/CONCEPT`.
+story-slide content, agenda is still `DRAFT/CONCEPT`, Windows desktop PWA
+install still not reconfirmed (only iPhone was).
 
 ---
 
@@ -348,7 +342,65 @@ fix (item 1) directly addresses the mechanism that was different there
 
 ---
 
-## 8. Task #10 — Language switcher visibility (untouched this session, still open)
+## 8. Home screen spacing/layout fixes (real-device/iPhone testing)
+
+Commits `264d5e2`. Four related fixes, all on `web/src/screens/Home.tsx` /
+`Home.module.css` / `web/src/components/ScreenHeader.module.css`, from real
+iPhone testing.
+
+**1. Header/Up-next overlap** — the floating "Up next" card's negative
+top-margin (-34px) overlapped past the header's own bottom padding (30px),
+clipping the "Day 1" subtitle underneath it on a real device (never showed
+up in any of this project's automated testing at any viewport size — only
+surfaced on the actual phone). Fixed by increasing the header's bottom
+padding to 34px and reducing the card's overlap to -24px, leaving a clear
+~10px gap while keeping the floating/overlapping visual effect. Since
+`.floatingCardWrap` is only ever rendered by Home (the only screen using
+`ScreenHeader`'s `floatingCard` prop), this was safe to adjust without
+affecting any other screen's header.
+
+**2. Story card styling** — cards that actually have story content (see
+last session's Story viewer work) now get a 2px ring in `var(--color-chat-chip)`
+(the app's existing azure accent token — deliberately used the semantic
+token, not the raw `--brand-azure-blue`, per `tokens.css`'s own convention)
+plus a small circular corner badge (22px, azure background, white
+play-triangle icon via new `PlayBadgeIcon` in `icons/index.tsx`) signalling
+tappable story content, similar to how Instagram/WhatsApp visually
+distinguish stories from regular posts. Deliberately **only** applied to
+story-enabled cards (conditional class + badge in the JSX), not every
+"What to expect" card — a plain link card doesn't have story content
+behind it, so it doesn't get the signal. Also added a bit more breathing
+room between the row and the floating card above it.
+
+**3. Tomorrow-teaser placement** — moved out of being loose paragraphs
+cramped directly under the story row into its own distinct, deliberately
+quiet card (`--color-card-bg` background, border, 28px top margin) —
+confirmed correctly theme-aware in dark mode too.
+
+**4. Follow-up fix (user caught it after the first round):** the story
+row's horizontal scrollbar became visible after fix #2's spacing changes.
+Hidden via `scrollbar-width: none` (Firefox) + `::-webkit-scrollbar { display: none }`
+(Chrome/Safari/newer Edge) on `.expectRow` — no existing scrollbar-hiding
+pattern existed elsewhere in the app to follow (this is the only
+horizontally-scrolling element in the codebase), so this is now the
+reference pattern if another one is added later. Verified scrolling still
+genuinely works, not just that the CSS property is present: set
+`scrollLeft = 200` programmatically and confirmed it settled near there
+(162px, correctly snapped to the nearest card per `scroll-snap-type`).
+
+**Verification note:** the screenshot tool was completely non-functional
+this entire session (consistent "Browser pane is not displayed" timeout,
+tried fresh tabs / explicit tab-select / multiple retries, never once
+succeeded). All verification was done via computed-style/geometry checks
+through `javascript_exec` instead (exact pixel gaps, border colors, badge
+offset-from-corner, dark-mode computed colors, scroll-settle behavor) —
+thorough, but the user has not seen an actual screenshot of this work, only
+descriptions + the numbers. Worth an actual screenshot or a quick look on a
+real device next session if that tool is working again.
+
+---
+
+## 9. Task #10 — Language switcher visibility (untouched this session, still open)
 
 Unchanged since 2026-07-29 — not touched this session. Still "not
 reproducing, cause unconfirmed, could recur." Full history and the
@@ -368,13 +420,13 @@ in two full investigation sessions.
 
 ---
 
-## 9. Open / not started — for whoever picks this up next
+## 10. Open / not started — for whoever picks this up next
 
 - **Task #6 — Issy AI content Q&A.** Not started. Current Issy chat
   (`web/src/components/IssyLogisticsChat.tsx`) is deterministic/
   logistics-only — no AI, no Claude API wired up.
 - **Task #8 — My EGM recap screen.** Not started at all.
-- **Task #10 — Language switcher.** See section 8.
+- **Task #10 — Language switcher.** See section 9.
 - **Story viewer content.** Mechanism is done (see prior session's work),
   only 3 Day 1 items have placeholder slides. Every other agenda item
   still needs real story content authored (or none, which is supported).
@@ -396,6 +448,10 @@ in two full investigation sessions.
   section 7). Worth a quick recheck.
 - **DUMMY test members on dev project** (`sept-1e2g3m`) — still present
   alongside the 5 real members, per plan (remove before go-live).
+- **Home screen layout fixes need an actual screenshot/real-device look.**
+  See section 8 — the screenshot tool didn't work all session, so this was
+  verified via computed geometry only, never actually seen visually by
+  either the user or a fresh Claude session.
 
 ---
 
