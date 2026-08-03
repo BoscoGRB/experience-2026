@@ -1,20 +1,26 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-03, end of session (second session this day).
+**Last updated:** 2026-08-03, end of session (third session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`ff8fbd6`). Local dev server and Firebase emulators were stopped at the end
+`2bd2498`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) was redeployed with
 this session's fix — **live now, ready for the user's real-phone test.**
 
-**Shipped this session:** Two related Issy the Runner (`/games/runner`) bug
-fixes — duck button not holding + some collectibles unreachable — see
-section 11 (new). **Not yet confirmed on a real device** — see that section
-for exactly what to test.
+**Shipped this session:** Fixed a real-device bug in Issy the Runner where
+the game canvas froze as a solid orange/rust block after getting hit — see
+section 12 (new), root cause fully confirmed (not just theorized). **Not
+yet confirmed fixed on a real device** — see that section for what to test.
 
-**Shipped the previous session (same day, 2026-08-03):** Home screen
+**Shipped the previous session (same day, 2026-08-03):** Two related Issy
+the Runner bug fixes — duck button not holding + some collectibles
+unreachable — see section 11. Deployed to staging but not yet confirmed on
+a real device either (came right before this session's bug report, so
+still worth confirming both together).
+
+**Shipped an earlier session (same day, 2026-08-03):** Home screen
 spacing/layout fixes from real iPhone device testing — see section 8.
 
 **Shipped the previous session** (2026-07-31, a big one — 7 commits, still
@@ -458,12 +464,14 @@ in two full investigation sessions.
   See section 8 — the screenshot tool didn't work all session, so this was
   verified via computed geometry only, never actually seen visually by
   either the user or a fresh Claude session.
-- **Issy the Runner fixes (section 11, new) need real-device confirmation.**
-  Deployed to staging but not yet tested on an actual phone by the user —
-  see section 11 for the exact test checklist. The Browser pane tool issue
-  that blocked visual verification last session (section 8) got worse this
-  session (also broke click targeting) — flag this to the user/tooling if
-  it's still happening next time.
+- **Issy the Runner fixes (sections 11 and 12) need real-device
+  confirmation.** Both deployed to staging but neither tested on an actual
+  phone by the user yet — see section 12's checklist (covers both sessions'
+  fixes in one pass). The Browser pane tool issue that blocked visual
+  verification in section 8 has now persisted three sessions running
+  (`document.hidden` stuck `true`, blocking rAF and, at one point, even
+  click targeting) — flag this to the user/tooling if it's still happening
+  next time rather than re-discovering it from scratch.
 
 ---
 
@@ -571,6 +579,89 @@ waste a full session rediscovering this — try a fresh tab
 (`tabs_create`/`navigate`) early and check `document.hidden` immediately;
 if still `true`, fall back to the `javascript_exec`-dispatched-event
 technique used here rather than `computer` coordinate clicks.
+
+---
+
+## 12. Issy the Runner — hit-flash freezing the canvas solid rust (this session)
+
+Commit `2bd2498`, deployed to staging. User reported (with a real-device
+screenshot): instead of the game, the whole canvas area showed a solid
+orange/rust block, with a blue button peeking out cut off underneath.
+
+**Root cause, confirmed (not just theorized) via direct reproduction:**
+`web/src/screens/IssyRunner.tsx`'s hit-flash effect (drawn while `g.hit` is
+true, meant to fade from a 35%-opacity rust tint down to nothing over
+`HIT_DURATION` = 0.45s):
+
+```js
+ctx.globalAlpha = (g.hitTimer / HIT_DURATION) * 0.35;
+```
+
+`g.hitTimer` is decremented by `dt` every frame, and only checked against
+`<= 0` (to end the run) *after* this draw call. So on the exact frame it
+crosses zero, `g.hitTimer` is reliably slightly negative (e.g. `-0.01`) —
+essentially every single hit, on any device, since a floating-point
+decrement basically never lands exactly on 0. Per the Canvas 2D spec, a
+`globalAlpha` assignment outside `[0, 1]` is **silently ignored**, leaving
+`globalAlpha` at whatever it was previously — which, left over from earlier
+draw calls in the same frame (`drawFloor`/`drawParticle` both explicitly
+reset it to `1` after their own use), is `1` — fully opaque. So the
+intended-to-be-almost-invisible final fade frame instead filled the entire
+canvas with the raw, undiluted `hitFlash` color. And since nothing redraws
+the canvas once `phase` leaves `"playing"` (`step()` early-returns for any
+non-"playing" phase), **that one opaque frame stays frozen on screen
+indefinitely** — until the player taps "Play Again", which is why a
+screenshot taken right after dying (a very natural moment to want to report
+a bug) shows a static solid-color canvas instead of a game-over screen.
+
+**Fix:** clamped the calculation — `Math.max(0, g.hitTimer / HIT_DURATION) *
+0.35` — the same defensive pattern already used for particle alpha
+elsewhere in this same file (`Math.max(0, p.life / p.maxLife)`), just
+missed here originally.
+
+**Verification performed (real reproduction, not just code reading):** hit
+the exact same tool wall as recent sessions — the Browser pane's tab stays
+`document.hidden === true` even after explicitly fronting it (confirmed via
+`tabs_select` + a fresh `tabs_create`), which pauses `requestAnimationFrame`
+entirely, so normal gameplay never draws a single frame in this
+environment. Worked around it with a **temporary debug hook** added to the
+main-loop `useEffect` in dev only (`window.__issyDebug = { gameRef,
+colorsRef, ctx, draw, ... }`), which let `draw()` be called directly and
+`getImageData`'d without needing rAF or real touch input — removed again
+before committing (`git diff` before commit confirms only the one clamped
+line remains). With it: reproduced the exact bug by setting
+`g.hitTimer = -0.01` (and -0.001/-0.05/-0.1 for good measure) and calling
+`draw()` — sampled canvas pixel came back as `rgb(179,84,63)`, an *exact*
+match for `hitFlash` (`#b3543f`) with zero blending, confirming `globalAlpha`
+really was stuck at 1. Re-ran the identical test after the fix: all
+negative `hitTimer` values now correctly render back at the baseline
+(untinted) color, while a legitimate small **positive** `hitTimer` (e.g.
+`0.01`, the real near-end-of-fade case) still shows a faint tint as
+intended — confirming the clamp doesn't overcorrect and kill the fade
+itself. Also confirmed the flash still shows its intended partial tint at
+the moment of impact (`hitTimer = HIT_DURATION`, full value). `tsc --noEmit`
+and `vite build` both clean before and after.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):** deliberately get hit by an
+obstacle a few times (don't dodge one on purpose) and confirm the
+game-over screen (score, high score, "Play Again") shows up normally
+afterward instead of a frozen solid-color canvas. Since this session's fix
+and last session's duck/jump/collectible fixes are both live and both still
+unconfirmed on a real device, worth testing everything from section 11's
+checklist too in the same pass.
+
+**Recurring tooling note, now three sessions running:** the Browser pane
+has not successfully rendered a real screenshot or driven a truly
+interactive session with this app across this and the prior two sessions
+(section 8: screenshots timed out; last session: `document.hidden` stuck
+`true` blocking rAF *and* click coordinates resolved to the wrong element
+entirely; this session: same `document.hidden` issue, worked around only by
+calling internal draw logic directly via a temporary debug hook). If this
+is still happening next session, it's worth raising with the user/tooling
+directly rather than re-discovering it — a `document.hidden` check
+immediately after opening a tab is a fast way to confirm before investing
+in it.
 
 ---
 
