@@ -1,33 +1,36 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-03, end of session (fourth session this day).
+**Last updated:** 2026-08-03, end of session (fifth session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`8def2ea`). Local dev server and Firebase emulators were stopped at the end
+`d80b365`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) was redeployed with
-this session's fix — **live now, ready for the user's real-phone test.**
+this session's change — **live now, ready for the user's real-phone test.**
 
-**Shipped this session:** Follow-up fix to section 12's Issy the Runner
-game-over bug — the *color* fix from last session was correct but
-incomplete, since the canvas was also visually **stacking on top of** the
-ready/game-over overlay (a separate root cause). See section 13 (new).
-**Not yet confirmed fixed on a real device.**
+**Shipped this session:** Replaced the placeholder PWA home-screen icon
+with the real "ISS from the Heart" artwork the user supplied — see section
+14 (new). **Not yet confirmed on a real device** — needs a home-screen
+reinstall to see (old icon is cached once installed), see that section for
+exactly what to do.
 
-**Shipped the previous session (same day, 2026-08-03):** Fixed the *color*
-part of the same Issy the Runner game-over bug (a frozen frame rendering as
-solid orange/rust) — see section 12. That fix was real and necessary but,
-per this session's real-device follow-up report, not sufficient on its own
-— see section 13.
+**Confirmed working this session (user tested on their real phone):**
+sections 11–13's three Issy the Runner fixes (duck hold, collectible
+reachability, hit-flash color, and canvas/overlay stacking) — user reported
+"it looks perfect now" after testing. Those sections' "not yet confirmed"
+notes are now resolved; leaving the sections themselves intact as-is for
+the historical record of what was wrong and why.
 
-**Shipped an earlier session (same day, 2026-08-03):** Two related Issy the
-Runner bug fixes — duck button not holding + some collectibles unreachable
-— see section 11. Still not confirmed on a real device; worth testing
-together with sections 12 and 13 in one pass.
+**Shipped an earlier session (same day, 2026-08-03):** Two rounds of Issy
+the Runner game-over-transition fixes (color, then stacking) — sections 12
+and 13, now confirmed fixed (see above).
 
-**Shipped an even earlier session (same day, 2026-08-03):** Home screen
-spacing/layout fixes from real iPhone device testing — see section 8.
+**Shipped an even earlier session (same day, 2026-08-03):** Duck/jump/
+collectible fixes (section 11, now confirmed fixed) and Home screen
+spacing/layout fixes from real iPhone device testing (section 8, still not
+visually confirmed — see that section, unrelated to today's Issy the
+Runner/icon work).
 
 **Shipped the previous session** (2026-07-31, a big one — 7 commits, still
 all accurate/current, see sections 1–7): real 5-member EGM group +
@@ -458,9 +461,11 @@ in two full investigation sessions.
   fields should be double-checked against their actual assigned language
   before go-live (this was the original reason for that reminder — now
   more relevant since the real members are actually seeded).
-- **Apple touch icon / manifest icon** are placeholder-quality (a navy
-  square with a plain ring) — fine functionally, a real designed icon
-  would be a nice polish item, not urgent.
+- **Real PWA home-screen icon shipped this session (section 14) — needs
+  real-device confirmation.** Was a plain placeholder ring; now the real
+  ISS artwork, deployed to staging, but not yet seen on an actual home
+  screen. Needs a full remove-and-reinstall of the PWA to see (icons are
+  cached at install time) — see section 14 for exact steps.
 - **Windows desktop PWA install** — the original bug report was about
   Windows; only iPhone was actually confirmed fixed this session (see
   section 7). Worth a quick recheck.
@@ -470,16 +475,11 @@ in two full investigation sessions.
   See section 8 — the screenshot tool didn't work all session, so this was
   verified via computed geometry only, never actually seen visually by
   either the user or a fresh Claude session.
-- **Issy the Runner fixes (sections 11, 12, and 13) need real-device
-  confirmation.** All three deployed to staging but none tested on an
-  actual phone by the user yet — see section 13's checklist (covers all
-  three sessions' fixes in one pass). The Browser pane tool issue that
-  blocked visual verification in section 8 (`document.hidden` stuck `true`,
-  blocking rAF and, at one point, even click targeting) didn't recur this
-  session, but a *different*, more fundamental limit showed up instead:
-  GPU-compositing-layer stacking bugs (section 13) are real-device-only by
-  nature and cannot be reproduced in any desktop-based browser pane
-  regardless of its health — don't spend time trying next time either.
+- ~~Issy the Runner fixes (sections 11, 12, and 13) need real-device
+  confirmation~~ — **confirmed working** by the user on a real device
+  ("it looks perfect now") after this session's stacking fix. Sections
+  11–13 are left as-is for the historical record (what was wrong, why, how
+  it was found) but are no longer open items.
 
 ---
 
@@ -746,6 +746,108 @@ compositing-layer bugs in the Browser pane going forward — verify the
 surrounding state/logic there, and treat explicit `z-index` (or other
 paint-order-pinning fixes) as the correct remedy on theory + real-device
 confirmation, not pane reproduction.
+
+---
+
+## 14. Real PWA home-screen icon (this session)
+
+Commit `d80b365`, deployed to staging. Previously, installing the app to a
+home screen showed a generic "E" placeholder instead of ISS artwork —
+`manifest.json` only declared `icon.svg` (a bare navy circle+ring
+placeholder), which some Android/Chrome install flows fail to resolve into
+a usable icon at all, falling back to a generic letter tile. That's the
+actual bug; using real artwork is also a visual upgrade but wasn't the only
+reason for doing this.
+
+**Source artwork:** the user pasted the "ISS from the Heart" hero image
+directly in chat (navy gradient background, orange tulip line art, "ISS
+FROM THE HEART" wordmark, ISS + 125 Years logo — the same line-art assets
+already used in the app's own header, `src/assets/iss-heart-banner.png` /
+`iss-125-logo.png`, just composited together on a square navy background).
+**How it was retrieved:** pasted images aren't handed to Claude Code as a
+file path — they're embedded as base64 in the session's own JSONL
+transcript (`~/.claude/projects/.../<session-id>.jsonl`). Extracted it from
+there with a small one-off Node script (not saved to the repo, scratch
+only), matching the exact request text to find the right message and
+distinguish it from earlier images in the same conversation and from tool
+results. Saved as-received (1092×1092, lossy WebP → converted to PNG) to
+**`web/src/assets/app-icon-source.png`** — this is now the canonical source
+file in the repo for regenerating icons later if needed.
+
+**New: `web/scripts/generateAppIcons.mjs`** (uses `sharp`, added as a
+`web/` devDependency — the existing placeholder-icon script deliberately
+avoided an image library since it only drew a flat circle with raw zlib,
+but resizing/compositing a real photographic-ish source isn't practical
+that way). Generates, all into `web/public/`:
+- **`icon-192.png` / `icon-512.png`** — full-bleed resize of the source,
+  `purpose: "any"` in the manifest.
+- **`icon-maskable-512.png`** — Android home screens (and some other
+  launchers) crop up to ~20% from every edge into an arbitrary shape
+  (circle, squircle, etc.) for maskable icons. The source's tulip sits in
+  the upper third and the ISS/125-years logo in the lower third, so it was
+  scaled down to an **82% safe zone** and centered on a 512×512 canvas —
+  keeping both elements safely inside the guaranteed-visible region
+  regardless of mask shape. The padding is filled with the **artwork's own
+  mean color** (sampled via `sharp().stats()`, not a flat brand color) —
+  using the literal brand navy (`#030037`) left a visibly harder-edged
+  square seam against the source's diagonal gradient stripes; the
+  mean-color fill blends noticeably better, though not perfectly (the
+  gradient's own directionality means no single flat color can match all
+  four edges at once — a `purpose: "maskable"` icon this size, and a
+  variable-direction gradient, may always have some tension). Worth
+  revisiting if the user wants it pixel-perfect — the two options are:
+  1. ask ISS/whoever owns the artwork for a version with the tulip/logo
+     positioned closer together and more centered specifically for icon
+     use, or 2. accept the current (much-improved-but-not-flawless)
+     mean-color blend as good enough for a home-screen icon size where
+     this seam is genuinely subtle.
+- **`apple-touch-icon.png`** (180×180) — iOS applies its own rounded-square
+  mask automatically; Apple's guidance is a full-bleed square with no
+  pre-rounded corners or transparency, which a direct resize already is.
+- **`favicon-32.png`** — browser-tab icon. The source's fine line art and
+  small text are illegible at this size regardless of technique — this is
+  really just a resized crop, not a meaningfully different design; nothing
+  more to do here without a from-scratch redesign, which wasn't asked for.
+
+**`manifest.json`**'s `icons` array now lists all three PWA-relevant sizes
+(192/512 `any` + 512 `maskable`) instead of the single SVG placeholder.
+**`index.html`**'s `<link rel="icon">` now points at `favicon-32.png`
+(`apple-touch-icon` link tag was already correct — same filename, just
+regenerated content). Removed **`web/scripts/generateIcon.mjs`** (the old
+placeholder generator — left in place, it would have been a footgun: running
+it again would silently overwrite the new real icon at
+`apple-touch-icon.png` with the old navy-ring placeholder) and
+**`web/public/icon.svg`** (confirmed fully unreferenced after the above).
+
+**Verification performed:** `tsc --noEmit` and `vite build` both clean.
+Served the built output locally and, via the dev server: fetched
+`/manifest.json` and every icon URL directly, confirmed each responds `200`
+with the correct `content-type` and — decoded via
+`createImageBitmap()` — the correct pixel dimensions (192/512/512/180/32).
+Confirmed the actual rendered page's `<link rel="icon"/apple-touch-icon
+/manifest">` tags resolve to the new files, with no new console errors.
+Visually inspected every generated size directly (all icons, plus the
+master source, opened and eyeballed for correct content/cropping/legibility
+at each size). Confirmed the exact same build was what got deployed
+(`curl`'d staging directly post-deploy, byte sizes match the local build
+output exactly for all 5 files). **What could not be verified from here:**
+actual on-device home-screen icon rendering and OS mask behavior (circular/
+squircle cropping, corner rounding) — this is inherently outside anything a
+desktop-based tool can confirm (same category of limitation as section 13's
+canvas-stacking bug); needs the user's real device.
+
+**What the user should specifically test on their phone:** the installed
+PWA almost certainly needs a **full remove-and-reinstall** to pick up the
+new icon — home screens cache install-time icons and don't reliably refetch
+`manifest.json` just because the site redeployed. Remove the existing
+"EGM Experience" icon from the home screen first, then revisit
+https://egm-experience-staging.web.app and re-add to home screen (iOS:
+Share → Add to Home Screen; Android: browser menu → Install app / Add to
+Home screen). Confirm: the real ISS artwork shows (not the old placeholder
+ring or a generic "E"), the tulip and ISS/125-years logo aren't cropped off
+by the OS's icon mask, and it still looks reasonable in a partially circular
+mask if the launcher applies one (Android specifically — iOS always uses a
+rounded square).
 
 ---
 
