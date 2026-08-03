@@ -1,35 +1,39 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-03, end of session (fifth session this day).
+**Last updated:** 2026-08-03, end of session (sixth session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`d80b365`). Local dev server and Firebase emulators were stopped at the end
+`ed63632`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) was redeployed with
-this session's change — **live now, ready for the user's real-phone test.**
+this session's fix — **live now, ready for the user's real-phone test.**
 
-**Shipped this session:** Replaced the placeholder PWA home-screen icon
-with the real "ISS from the Heart" artwork the user supplied — see section
-14 (new). **Not yet confirmed on a real device** — needs a home-screen
-reinstall to see (old icon is cached once installed), see that section for
-exactly what to do.
+**Shipped this session:** Follow-up fix to section 14's real PWA icon —
+the user reinstalled on a real iPhone and the OLD navy-ring placeholder
+icon still appeared, even though the server was confirmed (via `curl`) to
+already be serving the new artwork correctly. Root cause: iOS Safari
+caches `apple-touch-icon` keyed to its exact URL in a way that's known to
+survive removing/re-adding the home-screen icon. Fixed by suffixing every
+icon filename with a content hash and rewriting `manifest.json`/
+`index.html` to match — see section 15 (new). **Not yet confirmed on a
+real device** — needs another home-screen reinstall, see that section.
 
-**Confirmed working this session (user tested on their real phone):**
-sections 11–13's three Issy the Runner fixes (duck hold, collectible
-reachability, hit-flash color, and canvas/overlay stacking) — user reported
-"it looks perfect now" after testing. Those sections' "not yet confirmed"
-notes are now resolved; leaving the sections themselves intact as-is for
-the historical record of what was wrong and why.
+**Shipped the previous session (same day, 2026-08-03):** Replaced the
+placeholder PWA home-screen icon with the real "ISS from the Heart"
+artwork the user supplied — section 14. The artwork/generation itself was
+correct (confirmed by this session's investigation); the filename-caching
+issue in section 15 is what stopped it from actually showing up.
 
-**Shipped an earlier session (same day, 2026-08-03):** Two rounds of Issy
-the Runner game-over-transition fixes (color, then stacking) — sections 12
-and 13, now confirmed fixed (see above).
+**Confirmed working earlier this same day (user tested on their real
+phone):** sections 11–13's three Issy the Runner fixes (duck hold,
+collectible reachability, hit-flash color, and canvas/overlay stacking) —
+user reported "it looks perfect now" after testing.
 
-**Shipped an even earlier session (same day, 2026-08-03):** Duck/jump/
-collectible fixes (section 11, now confirmed fixed) and Home screen
-spacing/layout fixes from real iPhone device testing (section 8, still not
-visually confirmed — see that section, unrelated to today's Issy the
+**Shipped even earlier the same day, 2026-08-03:** Duck/jump/collectible
+fixes (section 11, confirmed fixed) and Home screen spacing/layout fixes
+from real iPhone device testing (section 8, still not visually confirmed
+— see that section, unrelated to today's Issy the
 Runner/icon work).
 
 **Shipped the previous session** (2026-07-31, a big one — 7 commits, still
@@ -461,11 +465,13 @@ in two full investigation sessions.
   fields should be double-checked against their actual assigned language
   before go-live (this was the original reason for that reminder — now
   more relevant since the real members are actually seeded).
-- **Real PWA home-screen icon shipped this session (section 14) — needs
-  real-device confirmation.** Was a plain placeholder ring; now the real
-  ISS artwork, deployed to staging, but not yet seen on an actual home
-  screen. Needs a full remove-and-reinstall of the PWA to see (icons are
-  cached at install time) — see section 14 for exact steps.
+- **Real PWA home-screen icon (sections 14 & 15) — needs real-device
+  confirmation, for the second time.** First attempt (section 14) deployed
+  correctly but the user's reinstall still showed the old placeholder —
+  diagnosed as iOS's icon cache being keyed to the exact URL (section 15),
+  fixed with content-hashed filenames. Needs another remove-and-reinstall
+  to confirm. If it's *still* wrong a third time, don't re-guess — see
+  section 15's closing note about a joint debugging session instead.
 - **Windows desktop PWA install** — the original bug report was about
   Windows; only iPhone was actually confirmed fixed this session (see
   section 7). Worth a quick recheck.
@@ -848,6 +854,83 @@ ring or a generic "E"), the tulip and ISS/125-years logo aren't cropped off
 by the OS's icon mask, and it still looks reasonable in a partially circular
 mask if the launcher applies one (Android specifically — iOS always uses a
 rounded square).
+
+---
+
+## 15. Real PWA icon still not showing after reinstall — iOS touch-icon URL caching (this session)
+
+Commit `ed63632`, deployed to staging. Direct follow-up to section 14 —
+the user removed and re-added the PWA to their iPhone home screen and the
+OLD placeholder icon (plain navy square, white ring — the icon *before*
+last session's change) still appeared, screenshot attached as proof.
+
+**First ruled out a deployment failure:** `curl -I` against the exact
+staging URL for `apple-touch-icon.png` returned the new file's correct
+byte size (31104, matching the local build output exactly) with `HTTP
+200`. So the server was never the problem — the new artwork was live and
+correctly served the whole time.
+
+**Actual root cause:** this is a well-documented iOS Safari behavior —
+`apple-touch-icon` is cached by the OS keyed to its **exact URL**, and
+that cache is known to survive a user removing the home-screen icon and
+re-adding it (it's not the same as clearing Safari's browsing data/HTTP
+cache). It's also well documented that appending a `?v=2`-style query
+string to the same URL often does **not** reliably bust this specific
+cache on iOS, unlike normal web resource caching — Apple's icon cache in
+some iOS versions keys more coarsely than the full URL+query. The only
+reliable fix is a genuinely different **filename**.
+
+**Fix:** `web/scripts/generateAppIcons.mjs` now computes a short SHA-256
+hash (first 8 hex chars) of `src/assets/app-icon-source.png`'s bytes and
+suffixes every output filename with it (e.g.
+`apple-touch-icon.8dc5afe6.png`), then rewrites `manifest.json`'s `icons`
+array and `index.html`'s `<link rel="icon">` / `<link
+rel="apple-touch-icon">` hrefs to match — no more manually keeping these
+in sync. It also deletes the public/ files from any previous run
+(differently-hashed or the original un-hashed names) so regenerating
+doesn't leave orphaned icon files behind. This means the exact same
+problem can't recur even if the artwork changes again later — any future
+content change automatically gets a new hash and therefore a URL no
+device has ever cached, with zero manual steps.
+
+**Verification performed:** confirmed via `curl` that the server was
+already correct *before* concluding this was a client-side caching issue
+(important — jumping straight to "must be a cache bug" without ruling out
+a real deploy problem first would have been the wrong instinct). After
+the fix: `tsc --noEmit` and `vite build` both clean; served the rebuilt
+app from the dev server and fetched every `<link>` tag's resolved URL and
+every `manifest.json` icon entry directly, confirming `200` responses
+with the new hashed filenames and correct pixel dimensions. Deployed to
+staging and `curl`'d the live hashed URLs directly to confirm they
+100% match the local build (same byte count). **What still can't be
+verified from here:** whether iOS actually respects the new URL and shows
+the right icon post-reinstall — needs the user's real device again. Given
+this is now a genuinely new URL iOS has never seen, there's no plausible
+reason left for it to still show stale content, but "no plausible reason"
+isn't the same as a confirmed fix — flag this clearly if it happens a
+third time, since that would mean the theory here is wrong and something
+else is going on.
+
+**What the user should specifically test on their phone:** same as
+section 14 — remove the existing home-screen icon (if still present) and
+re-add via https://egm-experience-staging.web.app (iOS: Share → Add to
+Home Screen). Should now show the real ISS artwork. If it's *still* the
+old placeholder after this, that's a strong signal the URL-hash theory is
+incomplete and worth a joint debugging session (e.g. checking Safari's
+own cache/history for the exact icon URL being requested) rather than
+guessing again.
+
+**Minor, not acted on:** noticed while investigating that Firebase
+Hosting is serving `Cache-Control: max-age=3600` on every file including
+`index.html` (no override in `firebase.json`) — this is Firebase's
+default, not something this project explicitly set. Not the cause of this
+specific bug (the hash-renamed URLs bypass it entirely, and an hour had
+already passed since the user's earlier test), but worth knowing about:
+plain content updates to non-icon files (agenda content, etc.) could
+theoretically be up to an hour stale on a client that already cached
+them. Not worth changing pre-emptively — flagging only in case a future
+"my change isn't showing up" report turns out to be this instead of
+something more interesting.
 
 ---
 
