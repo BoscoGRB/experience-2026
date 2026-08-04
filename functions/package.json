@@ -2,7 +2,7 @@
   "name": "functions",
   "private": true,
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "scripts": {
@@ -16,12 +16,17 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "firebase-admin": "^13.10.0",
-    "firebase-functions": "^6.1.0"
+    "@firebase/app": "^0.15.1",
+    "firebase-admin": "^14.2.0",
+    "firebase-functions": "^7.3.2"
   },
   "devDependencies": {
-    "@types/node": "^20.16.11",
+    "@types/node": "^22.20.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.6.3"
+  },
+  "overrides": {
+    "gaxios": "^7.3.0",
+    "teeny-request": "^10.1.4"
   }
 }
