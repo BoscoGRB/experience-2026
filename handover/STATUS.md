@@ -1,40 +1,34 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-03, end of session (sixth session this day).
+**Last updated:** 2026-08-04, end of session (first session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`ed63632`). Local dev server and Firebase emulators were stopped at the end
-of this session. Staging (`egm-experience-staging`) was redeployed with
-this session's fix — **live now, ready for the user's real-phone test.**
+`a53f751`). Local dev server and Firebase emulators were stopped at the end
+of this session. Staging (`egm-experience-staging`) Cloud Functions were
+redeployed with this session's change — **live now**, and this one's
+already been verified end-to-end against the real deployed staging
+endpoints (not just device-dependent, unlike most other recent fixes).
 
-**Shipped this session:** Follow-up fix to section 14's real PWA icon —
-the user reinstalled on a real iPhone and the OLD navy-ring placeholder
-icon still appeared, even though the server was confirmed (via `curl`) to
-already be serving the new artwork correctly. Root cause: iOS Safari
-caches `apple-touch-icon` keyed to its exact URL in a way that's known to
-survive removing/re-adding the home-screen icon. Fixed by suffixing every
-icon filename with a content hash and rewriting `manifest.json`/
-`index.html` to match — see section 15 (new). **Not yet confirmed on a
-real device** — needs another home-screen reinstall, see that section.
+**Shipped this session:** Fixed a Snyk-flagged moderate `uuid@9.0.1`
+finding in `functions/` by upgrading `firebase-admin` 13.10.0 → 14.2.0,
+which required bumping the Cloud Functions runtime from Node 20 → Node 22
+(now GA on Firebase) and `firebase-functions` 6.6.0 → 7.3.2. See section 16
+(new) for the full reasoning — chose this over an npm-`overrides` approach
+that would have forced a Google-untested `google-auth-library` version
+split in the Firestore/Auth code path. `npm audit`: 0 vulnerabilities (was
+8). Verified for real against both the local emulator and, notably, the
+**actual deployed staging Cloud Functions** (login → custom token → ID
+token exchange → `getToday` Firestore read, all working).
 
-**Shipped the previous session (same day, 2026-08-03):** Replaced the
-placeholder PWA home-screen icon with the real "ISS from the Heart"
-artwork the user supplied — section 14. The artwork/generation itself was
-correct (confirmed by this session's investigation); the filename-caching
-issue in section 15 is what stopped it from actually showing up.
-
-**Confirmed working earlier this same day (user tested on their real
-phone):** sections 11–13's three Issy the Runner fixes (duck hold,
-collectible reachability, hit-flash color, and canvas/overlay stacking) —
-user reported "it looks perfect now" after testing.
-
-**Shipped even earlier the same day, 2026-08-03:** Duck/jump/collectible
-fixes (section 11, confirmed fixed) and Home screen spacing/layout fixes
-from real iPhone device testing (section 8, still not visually confirmed
-— see that section, unrelated to today's Issy the
-Runner/icon work).
+**From the previous day, 2026-08-03 (six sessions — all now confirmed
+working on the user's real device):** three Issy the Runner fixes (duck
+hold, collectible reachability, hit-flash color + canvas/overlay
+stacking — sections 11–13, "it looks perfect now") and the real PWA
+home-screen icon (sections 14–15, iOS icon-cache fix, "it looks great!").
+Home screen spacing/layout fixes (section 8) are unrelated older work,
+still not visually confirmed — see that section.
 
 **Shipped the previous session** (2026-07-31, a big one — 7 commits, still
 all accurate/current, see sections 1–7): real 5-member EGM group +
@@ -180,6 +174,12 @@ compiled source — all three call **only** `uuid.v4()`, which the advisory
 itself excludes (only `v3()`/`v5()`/`v6()` lack bounds checking). Confirmed
 non-exploitable, same reasoning pattern as the earlier react-router RSC
 finding.
+
+**Superseded 2026-08-04 (section 16):** the Node-22-avoidance reasoning
+above no longer holds — Node 22 is now GA on Firebase Cloud Functions, and
+a follow-up Snyk finding on this same `uuid` chain got fixed by actually
+making that jump (firebase-admin → 14.2.0, Cloud Functions runtime → Node
+22). See section 16 for why the tradeoff flipped.
 
 ---
 
@@ -931,6 +931,129 @@ theoretically be up to an hour stale on a client that already cached
 them. Not worth changing pre-emptively — flagging only in case a future
 "my change isn't showing up" report turns out to be this instead of
 something more interesting.
+
+---
+
+## 16. Snyk uuid@9.0.1 finding fixed — firebase-admin 13.10.0 → 14.2.0, Node 20 → 22 (this session)
+
+Commit `a53f751`. Snyk flagged `uuid@9.0.1` (CWE-1285, moderate) in
+`functions/`, pulled in transitively through `firebase-admin` →
+`@google-cloud/firestore`/`@google-cloud/storage` → `google-gax`/`gaxios`/
+`teeny-request`. Fixed in `uuid@11.1.1`+.
+
+**Investigated in this order (per the user's request):**
+1. `firebase-admin@13.10.0` (current) is the **last** version in the 13.x
+   line — no patch exists there that resolves this.
+2. Relocking the lockfile doesn't help either — every intermediate package
+   (`@google-cloud/firestore`, `google-gax`, `gaxios`, `teeny-request`) was
+   already resolved to the maximum version allowed within
+   `firebase-admin@13.10.0`'s own declared semver ranges. The fix requires
+   a major-version bump of `google-gax`/`gaxios`/`teeny-request`
+   specifically — all three dropped `uuid` entirely in favor of
+   `crypto.randomUUID()` in their next major, confirmed by checking each
+   package's dependency list directly (not by guessing from version
+   numbers).
+3. `firebase-admin@14.2.0` (latest) pulls all three fixed majors through
+   its own declared dependency chain — no override needed for Firestore.
+   But 14.x requires Node ≥22, dropping 18/20.
+
+**The real decision — two viable paths, asked the user which to take:**
+- **A (chosen): upgrade to Node 22 + firebase-admin 14.2.0.** Confirmed via
+  web search that Node 22 is now GA on Firebase Cloud Functions (not an
+  experimental/risky runtime choice). This uses firebase-admin's own
+  Google-tested dependency chain throughout — no version mismatches
+  anywhere.
+- **B (rejected): npm `overrides` forcing `gaxios@^7`/`google-gax@^5`/
+  `teeny-request@^10` while staying on `firebase-admin@13.10.0` + Node 20.**
+  Smaller diff, no runtime bump — but `google-gax@5.0.0`'s own GitHub
+  release notes explicitly list "Update `google-auth-library` to v10" as a
+  ⚠ BREAKING CHANGE. Forcing that via override would have put our
+  **Firestore traffic** (used on literally every request this app makes)
+  through a `google-auth-library` v9/v10 split that Google never tested —
+  our own explicit auth code stays on v9.x while gax's *internal* auth
+  calls would jump to v10. This is exactly the kind of credentials/token
+  code path that already caused one real production bug (section 6's IAM
+  `signBlob` permission issue) — not a hypothetical risk, a repeat of a
+  category of bug this project has already been bitten by once. Checked
+  `gaxios@7` and `teeny-request@10`'s own breaking-change notes too — both
+  clean (Node-version-only), which is why one narrow override (see below)
+  was still fine to keep.
+
+**What actually changed** (`functions/package.json`):
+- `engines.node`: `"20"` → `"22"`; `firebase.json`'s functions `runtime`:
+  `"nodejs20"` → `"nodejs22"`.
+- `firebase-admin`: `^13.10.0` → `^14.2.0`.
+- `firebase-functions`: `^6.1.0` → `^7.3.2` — required separately, since
+  `firebase-functions@6.x`'s own peer-dependency range only allowed
+  `firebase-admin` up to `^13.x`; `7.x` is the first version whose peer
+  range includes `^14.0.0`. Checked `firebase-functions` v7's own breaking
+  changes too (Node 16 drop, removed the long-deprecated
+  `functions.config()`, TS5/ES2022 target) — this codebase uses none of
+  the affected APIs (confirmed: no `functions.config()`, no
+  `firebase-functions/v1` imports, no `onRequest` handlers — everything is
+  `firebase-functions/v2/https`'s `onCall`).
+- `@types/node`: `^20.16.11` → `^22.20.1` (matching typings for the new
+  runtime).
+- **One narrow `overrides` entry remains**, and is intentional:
+  `gaxios: "^7.3.0"`, `teeny-request: "^10.1.4"`. Reason: `firebase-admin`'s
+  `@google-cloud/storage` *optional* dependency (this app has **zero**
+  Storage usage anywhere in `functions/src` — grepped to confirm) has no
+  release yet that drops its own vulnerable `uuid`, so without this
+  override the finding would persist via that one unused path. Low risk
+  specifically *because* it's unused — confirmed both `gaxios` and
+  `teeny-request` only ever call `uuid.v4()` (same "not exploitable"
+  reasoning already on record for a prior residual finding, see section 5)
+  even before considering that the code path never runs.
+- **New: explicit `@firebase/app` dependency**, needed for an unrelated
+  reason surfaced by this upgrade: `firebase-admin`'s required
+  `@firebase/database-compat` dependency does an *unconditional*
+  `require("@firebase/app")` despite marking it as an **optional** peer
+  dependency — without installing it explicitly, the Functions codebase
+  discovery step (which eagerly loads every v2 provider module, including
+  Realtime Database, regardless of what a given function actually uses)
+  throws `Cannot find module '@firebase/app'` and **no functions load at
+  all**. This app has no Realtime Database usage anywhere; the dependency
+  exists purely to satisfy that eager `require`. Diagnosed by reading the
+  actual emulator stack trace, not guessed.
+
+**Verification performed — real, not just `tsc`:** `npm audit` → 0
+vulnerabilities (was 8), confirmed no `uuid` package remains anywhere in
+`package-lock.json` at all. `tsc` clean. Ran the local emulator (which
+itself failed once before the `@firebase/app` fix, then succeeded) and
+called all three functions directly via `curl`:
+- `login` with a valid pincode → real signed custom token returned (the
+  historically fragile IAM `signBlob` path).
+- `login` with a wrong pincode → correct `UNAUTHENTICATED` error, confirms
+  `firebase-functions@7`'s "Error Handling Revamp" (v14) didn't change our
+  error shapes in a way that matters here.
+- `getToday` (exchanged the custom token for a real ID token via the Auth
+  emulator's REST API first, then called with it) → correct, fully
+  personalized/localized Day 1 agenda returned — confirms the
+  Firestore read path.
+- `ping` → correct.
+
+Then **deployed to staging and repeated the entire flow against the real
+deployed Cloud Functions** (not the emulator) — `firebase deploy --only
+functions` confirmed all three functions redeployed as "Node.js 22 (2nd
+Gen)", then `login` → real RS256-signed custom token → real ID token via
+the actual `identitytoolkit.googleapis.com` REST API → `getToday` → correct
+11-session Day 1 response, all against
+`https://europe-west4-egm-experience-staging.cloudfunctions.net/*`
+directly. This is stronger verification than most recent fixes have had —
+no device-dependent behavior involved, so nothing here needs the user to
+separately confirm on their phone.
+
+**Not touched:** the dev project's (`sept-1e2g3m`) deployed Cloud
+Functions weren't redeployed this session (only staging was, per the
+task). The fix is in the source code itself, so the **next** deploy to
+dev (or eventual production) picks it up automatically — nothing extra to
+remember.
+
+**Also not touched, and not urgent:** `functions/package.json`'s `lint`
+script (`eslint src --ext .ts`) fails with "'eslint' is not recognized" —
+`eslint` was never actually added as a devDependency, pre-existing and
+unrelated to this session's changes. Flagging in case it's confusing to
+find next time; not fixed since it wasn't part of this task.
 
 ---
 
