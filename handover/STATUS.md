@@ -11,16 +11,24 @@ redeployed with this session's change — **live now**, and this one's
 already been verified end-to-end against the real deployed staging
 endpoints (not just device-dependent, unlike most other recent fixes).
 
-**Shipped this session:** Fixed a Snyk-flagged moderate `uuid@9.0.1`
-finding in `functions/` by upgrading `firebase-admin` 13.10.0 → 14.2.0,
-which required bumping the Cloud Functions runtime from Node 20 → Node 22
-(now GA on Firebase) and `firebase-functions` 6.6.0 → 7.3.2. See section 16
-(new) for the full reasoning — chose this over an npm-`overrides` approach
-that would have forced a Google-untested `google-auth-library` version
-split in the Firestore/Auth code path. `npm audit`: 0 vulnerabilities (was
-8). Verified for real against both the local emulator and, notably, the
-**actual deployed staging Cloud Functions** (login → custom token → ID
-token exchange → `getToday` Firestore read, all working).
+**Shipped this session — two Snyk findings addressed:**
+1. Fixed a moderate `uuid@9.0.1` finding in `functions/` by upgrading
+   `firebase-admin` 13.10.0 → 14.2.0, which required bumping the Cloud
+   Functions runtime from Node 20 → Node 22 (now GA on Firebase) and
+   `firebase-functions` 6.6.0 → 7.3.2. See section 16 for the full
+   reasoning — chose this over an npm-`overrides` approach that would have
+   forced a Google-untested `google-auth-library` version split in the
+   Firestore/Auth code path. `npm audit`: 0 vulnerabilities (was 8).
+   Verified for real against both the local emulator and, notably, the
+   **actual deployed staging Cloud Functions** (login → custom token → ID
+   token exchange → `getToday` Firestore read, all working).
+2. A moderate `react-router@7.18.0` CSRF finding in `web/` (CWE-352, via
+   React Router's unstable RSC APIs) — confirmed **false positive for this
+   app**, no code change made. See section 17 (new): no remediation exists
+   upstream yet, but this app doesn't use RSC, server components, or any
+   `unstable_`-prefixed router API anywhere — it's a plain client-side SPA
+   (`BrowserRouter`) with no server runtime to execute the vulnerable code
+   path at all.
 
 **From the previous day, 2026-08-03 (six sessions — all now confirmed
 working on the user's real device):** three Issy the Runner fixes (duck
@@ -1054,6 +1062,51 @@ script (`eslint src --ext .ts`) fails with "'eslint' is not recognized" —
 `eslint` was never actually added as a devDependency, pre-existing and
 unrelated to this session's changes. Flagging in case it's confusing to
 find next time; not fixed since it wasn't part of this task.
+
+---
+
+## 17. Snyk react-router@7.18.0 CSRF finding — confirmed false positive, no fix applied (this session)
+
+No commit — investigation only, no code changed. Snyk flagged
+`react-router@7.18.0` (`web/package.json`) for CWE-352 (CSRF, CVSS 5.9
+moderate) via React Router's unstable RSC (React Server Components) APIs.
+Snyk itself reports no remediation path exists yet (no patched version
+published upstream). The finding is explicit that it's **only exploitable
+if the unstable RSC APIs are actually enabled/used**.
+
+**Checked directly, not assumed:**
+- Grepped all of `web/src` for `unstable_`, `RSC`, `ServerRouter`,
+  `createFromReadableStream`, `react-server`, `server-dom` (case-
+  insensitive) — zero real matches (the only hits were unrelated
+  `"runnerScore"` i18n strings coincidentally containing "rsc").
+- Listed every single `react-router-dom` import across the app (11 files):
+  `BrowserRouter`, `Navigate`, `Route`, `Routes`, `NavLink`, `Link`,
+  `useParams`, `useNavigate`, `useSearchParams`. All plain, stable,
+  long-established client-side router APIs — none of React Router's
+  `unstable_`-prefixed RSC surface (`unstable_RSCStaticRouter`,
+  `unstable_RSCHydratedRouter`, `createCallServer`, etc.) appears anywhere.
+- Confirmed `App.tsx` roots the whole app in `<BrowserRouter>` specifically
+  — the classic fully-client-side router, not `unstable_createStaticRouter`
+  or any RSC/streaming entry point.
+- Checked `web/package.json` and `vite.config.ts` for any RSC-adjacent
+  packages or config (`react-server-dom-*`, `@vitejs/plugin-rsc`, `ssr`/
+  `rsc` settings) — none present.
+
+**Conclusion:** false positive for this specific app. This is a Vite SPA
+built to static files and served from Firebase Hosting (see section 6) —
+there is no server runtime here at all that could ever execute React
+Server Components or the vulnerable RSC code path, regardless of what
+exists in the installed `react-router` package on disk. Per the task's own
+instructions, no downgrade or workaround was attempted (none exists to
+attempt, and none is needed — there's nothing to fix in how *this app*
+uses the library).
+
+**Action for next time:** no code change, nothing to redeploy. Just
+periodically re-check whether react-router has shipped a patched version
+(Snyk will keep flagging this until they do) — if a fix becomes available,
+a plain `npm update react-router react-router-dom` in `web/` should be a
+low-risk, drop-in upgrade whenever convenient, not urgent given the
+confirmed non-exploitability here.
 
 ---
 
