@@ -1,17 +1,34 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-04, end of session (first session this day).
+**Last updated:** 2026-08-05, end of session (first session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`a53f751`). Local dev server and Firebase emulators were stopped at the end
-of this session. Staging (`egm-experience-staging`) Cloud Functions were
-redeployed with this session's change — **live now**, and this one's
-already been verified end-to-end against the real deployed staging
-endpoints (not just device-dependent, unlike most other recent fixes).
+`ef72b0f`). Local dev server and Firebase emulators were stopped at the end
+of this session. Staging (`egm-experience-staging`) hosting + Firestore were
+redeployed/reseeded with this session's change — **live now**.
 
-**Shipped this session — two Snyk findings addressed:**
+**Shipped this session:** The first real story-card content — "Arrival ISS
+HQ NL" (Day 1, De Meern) — replacing its DRAFT/CONCEPT placeholder with 4
+real photos the user supplied. Also fixed a real bug this surfaced: the
+story viewer was cropping full-screen photos to the device's portrait
+ratio, which mangled landscape source photos (all 4 supplied here are
+1000x563) — a baked-in text caption on one got cut mid-sentence under the
+old crop. Replaced with a letterbox treatment (full photo via
+object-fit:contain over its own blurred backdrop) that can't lose content
+to cropping regardless of source aspect ratio, and added a real,
+app-rendered image-caption feature (heading + body text, not baked into
+the photo) as the reusable pattern for future story slides — see section 18
+(new). **Not yet confirmed on a real device** — see that section for what
+to check.
+
+**Also this session, informational only (no code change):** answered a
+question about staging login/access — 4 dummy accounts exist, one per
+language, not one-per-person; gave the user a share-ready message for test
+users, including a note that Ask Issy's AI isn't wired up yet.
+
+**From the previous day, 2026-08-04 — two Snyk findings addressed:**
 1. Fixed a moderate `uuid@9.0.1` finding in `functions/` by upgrading
    `firebase-admin` 13.10.0 → 14.2.0, which required bumping the Cloud
    Functions runtime from Node 20 → Node 22 (now GA on Firebase) and
@@ -460,9 +477,17 @@ in two full investigation sessions.
   logistics-only — no AI, no Claude API wired up.
 - **Task #8 — My EGM recap screen.** Not started at all.
 - **Task #10 — Language switcher.** See section 9.
-- **Story viewer content.** Mechanism is done (see prior session's work),
-  only 3 Day 1 items have placeholder slides. Every other agenda item
-  still needs real story content authored (or none, which is supported).
+- **Story viewer content.** Mechanism is done, and as of section 18 one
+  item (day-1-item-01, "Arrival ISS HQ NL") has real photos + a real
+  caption — **not yet confirmed on a real device**, see section 18's
+  checklist. The other 2 of the original 3 placeholder Day 1 items (and
+  every other agenda item) still need real story content authored (or
+  none, which is supported). Section 18 also fixed a real crop bug in the
+  viewer itself (landscape photos were losing content/text to cropping) —
+  worth knowing about before authoring more photo content: landscape
+  source photos now letterbox instead of cropping, see that section for
+  why, and note the open design question about whether that's the right
+  final look.
 - **Host-splitting display bug** — only the one flagged "Townhall" entry
   was fixed; the same pattern is known to affect a handful of other
   entries (see section 3) but wasn't asked for yet.
@@ -1107,6 +1132,137 @@ periodically re-check whether react-router has shipped a patched version
 a plain `npm update react-router react-router-dom` in `web/` should be a
 low-risk, drop-in upgrade whenever convenient, not urgent given the
 confirmed non-exploitability here.
+
+---
+
+## 18. First real story content ("Arrival ISS HQ NL") + story viewer landscape-photo crop fix (this session)
+
+Commit `ef72b0f`, deployed to staging (hosting rebuilt + Firestore
+reseeded — no Cloud Functions redeploy needed, this was purely
+content/frontend). The user supplied 4 edited photos (warm cover, a "fade"
+photo with dark-gradient-and-caption already baked in as a design
+reference, two vivid-filtered photos) to fill in the first real story card
+as a test, replacing day-1-item-01's ("Arrival ISS HQ NL" / Dutch:
+"Aankomst ISS HQ NL", the "De Meern" HQ location) DRAFT/CONCEPT
+placeholder.
+
+**How the photos were retrieved:** same technique as the PWA icon session
+(14) — pasted images live in the session's own JSONL transcript, extracted
+with a one-off Node script matched against the request's own text to find
+the right message. All 4 are 1000×563 JPEGs.
+
+**A real bug found and fixed along the way:** `StoryViewer`'s image slides
+used `object-fit: cover` to fill the full-screen portrait overlay
+(~9:19.5 on a phone). Simulated the exact crop with `sharp` before writing
+any component code (`resize(390, 844, {fit:'cover'})` — matches CSS
+`cover` behavior) and found it's a real, high-severity problem for
+landscape source photos: cropping a 1.78:1 photo into a ~0.46:1 frame
+keeps only the center ~26% of the width. For the reference photo with
+baked-in text ("Meet the De Meern Team..."), this cut the heading and both
+body lines off mid-word — the photo was **unusable as supplied** in the
+app's actual full-screen frame, something no amount of code review would
+have caught (this is exactly why CLAUDE.md's "verify with real rendering"
+rule exists). Group photos lost more than half their people too. Tried
+`sharp`'s content-aware "attention" crop strategy as a middle ground —
+better than blind center-crop, but still cut through the caption's full-
+width text (confirmed with another rendered simulation) and couldn't
+recover a person-only sub-crop wide enough to reframe as a portrait
+without going nearly single-person-close.
+
+**Fix:** replaced the crop entirely with a letterbox treatment —
+`object-fit: contain` (shows the complete photo, no cropping, ever,
+regardless of source aspect ratio) layered over a full-bleed blurred/
+darkened copy of the *same* photo as the backdrop (`blur(40px)
+brightness(0.55)`, sized `inset:-40px` + `scale(1.1)` so the blur's own
+soft edge sits outside the viewport). Verified this specific fix by
+re-running the identical crop simulation with the new treatment and
+visually confirming the previously-cut caption is now fully intact and
+legible, and that group photos keep everyone visible (traded some "full-
+bleed hero photo" boldness for guaranteed content-safety — a deliberate,
+disclosed tradeoff, not a compromise made silently).
+
+**New, reusable: image captions rendered by the app.** Extended
+`StorySlide`'s `image` variant with an optional `caption: { heading,
+body? }` (duplicated in both `functions/src/agenda.ts` and
+`web/src/lib/agenda.ts`, matching this codebase's existing pattern of not
+sharing types between server and client). Rendered as a bold heading +
+subtext over a bottom dark-gradient scrim, sitting in the blurred pad area
+*below* the letterboxed photo (confirmed via computed geometry: at 375×812,
+a 1000×563 photo contains to 375×211 vertically centered — top 300.5,
+bottom 511.5 — well clear of the caption's 663.9–812 band, so they never
+overlap). This is deliberately **not** baked into the photo file: baked-in
+text is exactly what broke under cropping above, and separately can't be
+localized like every other piece of copy in this app (`story` slides
+aren't per-language today — a pre-existing gap, not something changed or
+fixed this session, just newly relevant given baked-in text would make it
+worse, not better).
+
+**The 4-slide sequence actually shipped** (`web/public/stories/
+day-1-item-01/`, referenced from `functions/scripts/agenda-draft.json`):
+1. `01-cover-warm.jpg` — warm-graded, no caption (the entry point, per the
+   user's instruction).
+2. `02-team-fade.jpg` — the reference photo, used as supplied. Its baked-in
+   "Meet the De Meern Team..." text is short/central enough that it reads
+   fine under the new letterbox treatment (re-verified after the fix, not
+   assumed) — kept as-is rather than re-extracting a caption-free crop
+   (tried; the clean top region is too short vertically to reframe as a
+   portrait photo without losing most of the group, verified with another
+   rendered simulation before abandoning that path).
+3. `03-truck-vivid.jpg` — vivid filter, no caption.
+4. `04-pizza-vivid.jpg` — vivid filter, **with the new app-rendered
+   caption** ("Arrival at De Meern" / "The ISS Netherlands headquarters —
+   and a warm welcome to start the week.") — deliberately included so the
+   user can compare the baked-in-text slide (2) against the app-rendered
+   one (4) side-by-side on their actual phone, since choosing between
+   those two approaches for future slides was explicitly left to this
+   session's judgment.
+
+**Verification performed:** `tsc`/`build` clean on both `functions/` and
+`web/`. Seeded the local emulator with the new content and drove the
+*actual* React `StoryViewer` component in the Browser pane — opened the
+real story card (a genuine button click via a found-by-text DOM lookup,
+not a coordinate click; the pane's `document.hidden` issue from sections
+8/11/12 recurred, so coordinate-based `computer` clicks landed on the
+wrong element again — same known workaround applied, see those sections),
+stepped through all 4 slides, and for each confirmed via computed
+styles/DOM: correct image `src`, `object-fit: contain` applied, blur
+filter + darken + scale on the backdrop, the caption's gradient/position/
+text content on slide 4, and — critically — confirmed the **older**
+placeholder slides (plain text-only, and the old placeholder SVG image
+with no caption) still render exactly as before with no regression.
+Checked the browser console for errors throughout — none. Then redeployed
+`web/dist` to staging and reseeded staging's Firestore with the same
+content, and confirmed live via `curl`: all 4 image URLs return `200` from
+`egm-experience-staging.web.app`, and `getToday` against the real deployed
+Cloud Function returns the exact correct story array including the
+caption, for the actual staging login flow (pincode → custom token → ID
+token → `getToday`), not just the emulator. **What could not be verified
+from here:** how the letterbox/blur treatment and the new caption actually
+look and feel on a real phone — pixel-level rendering (screenshot) is
+outside what this session's tooling could confirm, same limitation as
+prior sessions.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):** open Home, tap the "Arrival
+ISS HQ NL" card (it should show a small azure ring + play badge, per
+section 8's story-card signal), and step through all 4 slides. Look for:
+whether the letterboxed photo + blurred backdrop looks intentional/good on
+a real screen (vs. feeling like "the photo is too small") — this is the
+one thing that genuinely can't be judged from a computed-style check, and
+is the main open design question from this session; whether slide 2's
+baked-in text is legible and well-composed at real size; how slide 4's
+app-rendered caption compares to it directly — which one they prefer as
+the pattern going forward; and whether the vivid filter (slides 3 and 4)
+reads as intended against the warm/fade slides.
+
+**Not done, deliberately out of scope:** no other agenda item's story
+content was touched (still placeholders, per section 10's existing note).
+No change to the collapsed "What to expect" card itself (no thumbnail
+there — tapping opens straight to slide 1; a home-card photo preview would
+be a bigger, separate feature). `story` slides still aren't localized
+per-language — flagging again since it's now slightly more relevant with
+real authored copy in the mix, but still not something this session was
+asked to fix.
 
 ---
 
