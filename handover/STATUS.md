@@ -5,26 +5,34 @@
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`2d62155`). Local dev server and Firebase emulators were stopped at the end
+`024ea2d`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) hosting + Firestore were
 redeployed/reseeded with this session's changes — **live now**.
 
-**Shipped this session:** The first real story-card content — "Arrival ISS
-HQ NL" (Day 1, De Meern) — replacing its DRAFT/CONCEPT placeholder with 4
-real photos the user supplied. Also fixed a real bug this surfaced: the
-story viewer was cropping full-screen photos to the device's portrait
-ratio, which mangled landscape source photos (all 4 supplied here are
-1000x563) — a baked-in text caption on one got cut mid-sentence under the
-old crop. Replaced with a letterbox treatment (full photo via
-object-fit:contain over its own blurred backdrop) that can't lose content
-to cropping regardless of source aspect ratio, and added a real,
-app-rendered image-caption feature (heading + body text, not baked into
-the photo) as the reusable pattern for future story slides — see section 18.
-**Follow-up in the same session:** the user asked for the story's cover
-photo to show as the "What to expect" card's preview itself (not just the
-generic icon + ring/badge), so it's obvious a story is waiting — done, see
-section 19 (new). **Neither is yet confirmed on a real device** — see
-sections 18 and 19 for what to check.
+**Shipped this session, three rounds on the same feature:**
+1. The first real story-card content — "Arrival ISS HQ NL" (Day 1, De
+   Meern) — replacing its DRAFT/CONCEPT placeholder with 4 real photos the
+   user supplied. Also fixed a real bug this surfaced: the story viewer was
+   cropping full-screen photos to the device's portrait ratio, mangling
+   landscape source photos (all 4 supplied here are 1000x563) — a baked-in
+   text caption on one got cut mid-sentence under the old crop. Replaced
+   with a letterbox treatment (full photo via object-fit:contain over its
+   own blurred backdrop), and added a real, app-rendered image-caption
+   feature (heading + body text, not baked into the photo) as the reusable
+   pattern for future story slides. See section 18.
+2. Follow-up: the user asked for the story's cover photo to show as the
+   "What to expect" card's own preview (not just icon + ring/badge) — done,
+   photo bled to the card's top edges with time/title still below it. See
+   section 19.
+3. Follow-up to the follow-up, after seeing 2 live: the user wanted the
+   photo to fill the **whole** card edge-to-edge with the time/title text
+   removed entirely (an Instagram/WhatsApp-style story preview), keeping
+   only the ring + play badge as the tappable-story signal. Done — see
+   section 20 (new).
+**None of the three are yet confirmed on a real device** — see sections
+18–20 for what to check; 20 supersedes 19's specific layout (photo now
+fills the whole card, not just the top), so check the *current* live state
+on staging rather than re-testing 19's now-superseded top-bleed look.
 
 **Also this session, informational only (no code change):** answered a
 question about staging login/access — 4 dummy accounts exist, one per
@@ -480,11 +488,12 @@ in two full investigation sessions.
   logistics-only — no AI, no Claude API wired up.
 - **Task #8 — My EGM recap screen.** Not started at all.
 - **Task #10 — Language switcher.** See section 9.
-- **Story viewer content.** Mechanism is done, and as of sections 18–19 one
+- **Story viewer content.** Mechanism is done, and as of sections 18–20 one
   item (day-1-item-01, "Arrival ISS HQ NL") has real photos + a real
-  caption + shows its cover photo on the collapsed card — **not yet
-  confirmed on a real device**, see those sections' checklists. The other
-  2 of the original 3 placeholder Day 1 items (and
+  caption + a full-bleed photo-only collapsed card — **not yet confirmed
+  on a real device**, see section 20's checklist (supersedes 18/19's
+  earlier, now-outdated checkpoints for the same card). The other 2 of the
+  original 3 placeholder Day 1 items (and
   every other agenda item) still need real story content authored (or
   none, which is supported). Section 18 also fixed a real crop bug in the
   viewer itself (landscape photos were losing content/text to cropping) —
@@ -1322,6 +1331,76 @@ than a stretched/cropped mistake, and that the play badge in the corner is
 still clearly visible against the photo. Confirm the other two
 still-placeholder story cards look unchanged (plain icon, no photo) — they
 shouldn't have changed at all.
+
+---
+
+## 20. Story card photo now fills the whole card, no text label (this session, follow-up to 19)
+
+Commit `024ea2d`, deployed to staging. Direct follow-up — after seeing
+section 19's top-bleed photo card live (screenshot: photo filling the top
+~half, time/title still in a white block below), the user asked for the
+card to *be* the photo, full-bleed edge to edge with the text label
+removed entirely, matching an Instagram/WhatsApp story-tray preview —
+explicitly only for cards with a real photo; placeholder story cards keep
+whatever they already show.
+
+**What changed** (`web/src/screens/Home.tsx` / `Home.module.css`): for a
+card whose first story slide is a real photo, the button now renders
+*only* the `<img>` — no icon, no time, no title — with `padding: 0` on the
+card and the image at `width/height: 100%`, `object-fit: cover`,
+`border-radius` on all 4 corners (previously only the top 2, from
+section 19's top-bleed version). The ring + play badge are unchanged and
+are now the *only* visible "this is tappable" signal for these cards.
+Height is **not** a fixed value — it comes from `.expectRow`'s existing
+flex `align-items: stretch` (the default, already there), so the photo
+card automatically matches whatever height the tallest icon+text sibling
+in the row renders at. Added a `min-height: 150px` fallback on the photo
+card only for the edge case where a row has no icon+text card left to set
+that height (not hit today — always at least one placeholder card in the
+row currently — but cheap insurance).
+
+**Accessibility, not asked for but necessary:** removing the visible time/
+title text would otherwise leave the `<button>` with no accessible name at
+all (screen readers would announce nothing useful). Added `aria-label`
+(`"{title} — {time}"`) to the button specifically when it's a photo card,
+leaving non-photo cards unchanged (they still have their own visible text,
+no separate label needed).
+
+**Verification performed:** live in the local emulator, not just code
+reading — confirmed via computed styles that the photo card and its
+icon+text siblings render at the *identical* height (180.8px, proving
+flex-stretch is doing the sizing rather than my min-height fallback, which
+never engaged), the image fills to within ~2px of the card's own edge on
+all sides (that gap is the existing 2px story-ring border, expected), all
+4 corners now rounded (`border-radius: 14px` uniformly, vs. section 19's
+top-only rounding), zero time/title DOM nodes present on the photo card,
+and the badge still resolves as the topmost element at its own coordinates
+(not covered by the photo). Functionally: clicked the photo card and
+confirmed the story viewer still opens on the correct session — the
+interaction wasn't touched, only removed the visible label, so this was a
+"did I break the click handler" sanity check rather than an expected risk
+area. Confirmed the 2 still-placeholder story cards and plain non-story
+cards are pixel-for-pixel unchanged. No console errors, `tsc` clean.
+Deployed to staging, confirmed the live bundle hash matches this exact
+build.
+
+**What could not be verified from here, same pattern as every session on
+this feature:** whether a text-free, full-bleed photo card actually *reads*
+as "tap this for a story" on a real phone without the time/title as a
+backup cue — this is the core design question this round is testing, and
+it's inherently a real-device judgment call, not something a computed-
+style check can answer.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):** confirm the "Arrival ISS HQ
+NL" card is now the photo edge-to-edge with no visible text under it, the
+ring + play badge alone read clearly as "tap for more," and — the actual
+open question — whether losing the time/title on the card face feels like
+missing information they want back (e.g. "what time is this again, without
+tapping in?") or whether the photo-only look is exactly what was wanted.
+Also worth a comparison across light/dark mode, since the ring color and
+badge shadow were tuned against a white card background originally, not a
+busy photo.
 
 ---
 
