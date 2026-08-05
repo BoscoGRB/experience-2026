@@ -94,6 +94,23 @@
   margin-bottom: 10px;
 }
 
+/* Bleeds to the card's own edges (negative margin cancels .expectCard's
+   padding) so the photo reads as the card's cover, not an inset thumbnail
+   — rounded only on top, nesting just inside the story ring's 2px border.
+   148px card width vs. this height keeps close to the story photos' own
+   ~16:9 source ratio, so object-fit:cover only trims a little (unlike the
+   full-screen story viewer, which switched to letterboxing specifically
+   because cover cropped landscape photos too aggressively there — safe
+   here since the aspect ratios are already a close match). */
+.expectThumb {
+  display: block;
+  width: calc(100% + 28px);
+  height: 84px;
+  margin: -14px -14px 10px;
+  object-fit: cover;
+  border-radius: calc(var(--radius-md) - 2px) calc(var(--radius-md) - 2px) 0 0;
+}
+
 .expectTime {
   font-size: 0.75rem;
   color: var(--color-ink-muted);

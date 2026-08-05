@@ -75,13 +75,31 @@ export default function Home() {
         <div className={styles.expectRow}>
           {data.sessions.map((s) => {
             const Icon = ACTIVITY_ICONS[activityType(s)];
+            // If the story's first slide is a real photo, show it as the
+            // card's preview instead of the generic activity icon — a
+            // stronger, more concrete "there's a story here" signal than
+            // the ring/badge alone, and it's the actual content waiting
+            // behind the tap rather than a generic symbol. Falls back to
+            // the icon for story-enabled cards that don't have a real
+            // photo first slide yet: still-placeholder text-only story
+            // content, or the placeholder SVG itself (a portrait graphic
+            // meant for the full-screen story viewer — cropped into this
+            // small landscape-ish thumbnail box it'd show an oddly cropped
+            // sliver, not read as "photo coming soon").
+            const firstSlide = s.story[0];
+            const thumbnailUrl =
+              firstSlide?.type === "image" && !firstSlide.url.startsWith("/placeholders/") ? firstSlide.url : undefined;
             const cardContent = (
               <>
-                <div className={styles.expectIcon}>
-                  <AnimatedIconFrame motion="float">
-                    <Icon size={30} />
-                  </AnimatedIconFrame>
-                </div>
+                {thumbnailUrl ? (
+                  <img src={thumbnailUrl} alt="" className={styles.expectThumb} />
+                ) : (
+                  <div className={styles.expectIcon}>
+                    <AnimatedIconFrame motion="float">
+                      <Icon size={30} />
+                    </AnimatedIconFrame>
+                  </div>
+                )}
                 <div className={styles.expectTime}>
                   {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </div>
