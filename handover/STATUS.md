@@ -5,9 +5,9 @@
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`ef72b0f`). Local dev server and Firebase emulators were stopped at the end
+`2d62155`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) hosting + Firestore were
-redeployed/reseeded with this session's change — **live now**.
+redeployed/reseeded with this session's changes — **live now**.
 
 **Shipped this session:** The first real story-card content — "Arrival ISS
 HQ NL" (Day 1, De Meern) — replacing its DRAFT/CONCEPT placeholder with 4
@@ -19,9 +19,12 @@ old crop. Replaced with a letterbox treatment (full photo via
 object-fit:contain over its own blurred backdrop) that can't lose content
 to cropping regardless of source aspect ratio, and added a real,
 app-rendered image-caption feature (heading + body text, not baked into
-the photo) as the reusable pattern for future story slides — see section 18
-(new). **Not yet confirmed on a real device** — see that section for what
-to check.
+the photo) as the reusable pattern for future story slides — see section 18.
+**Follow-up in the same session:** the user asked for the story's cover
+photo to show as the "What to expect" card's preview itself (not just the
+generic icon + ring/badge), so it's obvious a story is waiting — done, see
+section 19 (new). **Neither is yet confirmed on a real device** — see
+sections 18 and 19 for what to check.
 
 **Also this session, informational only (no code change):** answered a
 question about staging login/access — 4 dummy accounts exist, one per
@@ -477,10 +480,11 @@ in two full investigation sessions.
   logistics-only — no AI, no Claude API wired up.
 - **Task #8 — My EGM recap screen.** Not started at all.
 - **Task #10 — Language switcher.** See section 9.
-- **Story viewer content.** Mechanism is done, and as of section 18 one
+- **Story viewer content.** Mechanism is done, and as of sections 18–19 one
   item (day-1-item-01, "Arrival ISS HQ NL") has real photos + a real
-  caption — **not yet confirmed on a real device**, see section 18's
-  checklist. The other 2 of the original 3 placeholder Day 1 items (and
+  caption + shows its cover photo on the collapsed card — **not yet
+  confirmed on a real device**, see those sections' checklists. The other
+  2 of the original 3 placeholder Day 1 items (and
   every other agenda item) still need real story content authored (or
   none, which is supported). Section 18 also fixed a real crop bug in the
   viewer itself (landscape photos were losing content/text to cropping) —
@@ -1263,6 +1267,61 @@ be a bigger, separate feature). `story` slides still aren't localized
 per-language — flagging again since it's now slightly more relevant with
 real authored copy in the mix, but still not something this session was
 asked to fix.
+
+---
+
+## 19. Story cover photo shown on the "What to expect" card itself (this session, follow-up to 18)
+
+Commit `2d62155`, deployed to staging. Direct follow-up — after seeing
+section 18's work live, the user asked for the story's first photo to
+show as the card's own preview (not just the icon + colored ring/badge),
+so it's immediately obvious a story is waiting behind the card.
+
+**What changed** (`web/src/screens/Home.tsx` / `Home.module.css`): the
+"What to expect" card now uses `story[0]`'s photo as its cover, replacing
+the generic activity icon, whenever that first slide is a real image.
+Bleeds to the card's own edges (negative margin cancelling the card's own
+padding) with only the top corners rounded, nesting inside the story
+ring's 2px border. Deliberately **excludes** the placeholder SVG
+specifically (`/placeholders/story-placeholder.svg`) from being shown as a
+thumbnail even though it's technically an `image`-type first slide: that
+graphic is a tall portrait image sized for the full-screen story viewer,
+and `object-fit: cover` on this small, landscape-ish thumbnail box would
+crop it into an unrecognizable sliver rather than reading as "photo coming
+soon" — worth remembering if any other full-screen-only placeholder
+graphic is ever added, same exclusion logic would need to cover it too.
+Falls back to the existing icon for both cases (no story, or story with a
+placeholder-only first slide) — no visual change for the 2 remaining Day 1
+placeholder story cards or any plain (non-story) card.
+
+**Verification performed:** live in the local emulator (seeded, real
+Home.tsx render, not just code reading) — confirmed via DOM/computed
+styles: day-1-item-01 shows its actual cover photo
+(`01-cover-warm.jpg`, `object-fit: cover`, rounded top corners, `144.8×84`
+box against a `1000×563` source — close enough to the source's own ~16:9
+ratio that cropping is minor, unlike the full-screen story-viewer case
+section 18 had to fix); the two still-placeholder story cards (whose first
+slide is placeholder text or the placeholder SVG) correctly still show the
+icon, no regression; plain non-story cards unaffected; the story badge
+(top-right corner circle) still renders on top of the photo, confirmed via
+`elementFromPoint` at the badge's own coordinates resolving to the badge/
+icon, not the image underneath. No console errors. `tsc` clean. Deployed
+to staging, confirmed the live bundle hash matches this exact build.
+
+**What could not be verified from here, same as section 18:** how this
+actually looks on a real phone — small-thumbnail image cropping and the
+story ring/badge sitting against a busy photo (vs. the previous plain
+white-background icon card) is a genuine visual judgment call that needs
+real-device eyes, not a computed-style check.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):** on Home's "What to expect"
+row, confirm the "Arrival ISS HQ NL" card shows the actual warm cover
+photo (not the icon), that it looks like a deliberate photo card rather
+than a stretched/cropped mistake, and that the play badge in the corner is
+still clearly visible against the photo. Confirm the other two
+still-placeholder story cards look unchanged (plain icon, no photo) — they
+shouldn't have changed at all.
 
 ---
 
