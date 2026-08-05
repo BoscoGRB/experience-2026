@@ -5,11 +5,11 @@
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`024ea2d`). Local dev server and Firebase emulators were stopped at the end
+`05ce749`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) hosting + Firestore were
 redeployed/reseeded with this session's changes — **live now**.
 
-**Shipped this session, three rounds on the same feature:**
+**Shipped this session, four rounds on the same feature:**
 1. The first real story-card content — "Arrival ISS HQ NL" (Day 1, De
    Meern) — replacing its DRAFT/CONCEPT placeholder with 4 real photos the
    user supplied. Also fixed a real bug this surfaced: the story viewer was
@@ -23,16 +23,25 @@ redeployed/reseeded with this session's changes — **live now**.
 2. Follow-up: the user asked for the story's cover photo to show as the
    "What to expect" card's own preview (not just icon + ring/badge) — done,
    photo bled to the card's top edges with time/title still below it. See
-   section 19.
+   section 19 (now superseded by 3, kept for history).
 3. Follow-up to the follow-up, after seeing 2 live: the user wanted the
    photo to fill the **whole** card edge-to-edge with the time/title text
    removed entirely (an Instagram/WhatsApp-style story preview), keeping
-   only the ring + play badge as the tappable-story signal. Done — see
-   section 20 (new).
-**None of the three are yet confirmed on a real device** — see sections
-18–20 for what to check; 20 supersedes 19's specific layout (photo now
-fills the whole card, not just the top), so check the *current* live state
-on staging rather than re-testing 19's now-superseded top-bleed look.
+   only the ring + play badge as the tappable-story signal. Done. See
+   section 20 (now the current layout).
+4. Follow-up to that: with the text label gone, the user asked (as an
+   open question first, not a direct request — see the two exploratory
+   exchanges before this) whether a continuously-playing photo carousel
+   was feasible, decided against it as likely-unnoticeable/more complexity
+   than needed, and asked instead for a lighter-weight subtle pulse on the
+   photo + a more vivid ring glow. Done, CSS-only, no JS state — **and a
+   real stacking-context bug was caught and fixed during verification**
+   (the pulse's `transform` was making the photo cover the badge). See
+   section 21 (new).
+**None of these are yet confirmed on a real device** — see section 21 for
+the current checklist (supersedes 19's and 20's now-outdated checkpoints
+for the same card — check the *current* live state on staging, not the
+earlier top-bleed or non-pulsing versions).
 
 **Also this session, informational only (no code change):** answered a
 question about staging login/access — 4 dummy accounts exist, one per
@@ -488,11 +497,11 @@ in two full investigation sessions.
   logistics-only — no AI, no Claude API wired up.
 - **Task #8 — My EGM recap screen.** Not started at all.
 - **Task #10 — Language switcher.** See section 9.
-- **Story viewer content.** Mechanism is done, and as of sections 18–20 one
+- **Story viewer content.** Mechanism is done, and as of sections 18–21 one
   item (day-1-item-01, "Arrival ISS HQ NL") has real photos + a real
-  caption + a full-bleed photo-only collapsed card — **not yet confirmed
-  on a real device**, see section 20's checklist (supersedes 18/19's
-  earlier, now-outdated checkpoints for the same card). The other 2 of the
+  caption + a full-bleed, pulsing photo-only collapsed card — **not yet
+  confirmed on a real device**, see section 21's checklist (supersedes
+  19/20's earlier, now-outdated checkpoints for the same card). The other 2 of the
   original 3 placeholder Day 1 items (and
   every other agenda item) still need real story content authored (or
   none, which is supported). Section 18 also fixed a real crop bug in the
@@ -1401,6 +1410,98 @@ tapping in?") or whether the photo-only look is exactly what was wanted.
 Also worth a comparison across light/dark mode, since the ring color and
 badge shadow were tuned against a white card background originally, not a
 busy photo.
+
+---
+
+## 21. Story card pulse + glow, and a real stacking-context bug caught during verification (this session, follow-up to 20)
+
+Commit `05ce749`, deployed to staging. Direct follow-up — after seeing
+section 20's text-free full-bleed photo card live, the user asked (as an
+open exploratory question, not a direct request) whether a continuously-
+playing photo carousel was feasible instead, as another way to make the
+"there's a story here" signal land without a text label. Talked through it
+briefly: technically not a lot of work (the images are already in the
+story data, just needs a per-card interval + crossfade), but decided
+together it probably wouldn't be noticeable/worth the added complexity
+(JS state, timers, `prefers-reduced-motion` handling for a moving
+carousel) for the same signal a much lighter change could give. Settled
+instead on: a subtle pulse on the photo + a more vivid ring glow — asked
+"how much work is that," confirmed it's CSS-only (no JS/state needed at
+all), and built it.
+
+**What changed** (`web/src/screens/Home.tsx` / `Home.module.css`), only
+for cards with a real photo (`.expectCardPhoto`):
+- The photo gently scales (`1 → 1.035 → 1`) on a ~2.4s loop.
+- The ring's glow (a `box-shadow` in the same azure brand color as the
+  border — deliberately not a new hue, per CLAUDE.md's design-system rule)
+  brightens and softens on the same loop (`0 0 10px 1px rgba(0,132,255,.45)
+  → 0 0 16px 3px rgba(0,132,255,.8)`).
+- A **static** (non-animated) version of the brighter glow is always
+  present as the baseline — `prefers-reduced-motion` users still get the
+  more vivid ring the user asked for, just without the pulsing motion; the
+  animations themselves are gated behind `@media (prefers-reduced-motion:
+  no-preference)`.
+- Placeholder story cards and plain cards are completely untouched.
+
+**A necessary structural change:** the pulse's `transform: scale()` needed
+a new clip wrapper (`<span class="expectThumbClip">`, `overflow: hidden`)
+around the `<img>`, rather than putting `overflow: hidden` on the button
+itself — the button already has the story badge as a child, deliberately
+positioned half outside the card's box (`top: -7px; right: -7px`), and
+`overflow: hidden` on the button would have clipped the badge along with
+the photo.
+
+**A real bug found and fixed during verification, not hypothetical:**
+forced the animation to its 50% keyframe state (inline style overrides,
+since — see below — the animation couldn't be observed running naturally
+in this session's tooling) and checked `document.elementFromPoint()` at
+the badge's own coordinates. Found the **photo**, not the badge, on top.
+Root cause: any non-`none` CSS `transform` makes an element establish its
+own stacking context, which then competes with the absolutely-positioned
+badge in the same "positioned, z-index:auto" paint layer — since the photo
+comes *after* the badge in DOM order, it was winning and covering the
+badge for as long as it's mid-transform (i.e. most of every pulse cycle,
+not just the exact peak instant). Fixed with an explicit `z-index: 1` on
+`.expectStoryBadge`; re-verified at the same forced peak state afterward
+and confirmed the badge (specifically hit-tested via its inner SVG path)
+is topmost again.
+
+**Verification note — the recurring `document.hidden` tooling issue, and
+how it was worked around productively this time:** this session's Browser
+pane had the same issue documented in sections 8/11/12/18
+(`document.hidden === true`, even after fronting the tab), which throttles
+CSS animations exactly like it throttles `requestAnimationFrame` —
+confirmed directly by sampling the card's computed `box-shadow` and the
+photo's computed `transform` every 400ms across more than one full 2.4s
+cycle: the values never changed from their 0%/resting state. Rather than
+treating this as a hard verification stop (as prior sessions reasonably
+did for canvas/game rendering), forced the animation to its 50% keyframe
+state via inline style overrides and inspected the DOM/computed-style/
+hit-test results *there* — this is what actually caught the badge-covering
+bug above. Also independently confirmed the parsed CSSOM `@keyframes`
+rules contain exactly the intended values (both keyframes' `cssText`
+printed and checked), as a second, tooling-independent confirmation that
+the declarative CSS itself is correct even though it couldn't be watched
+running live. `tsc` clean, no console errors throughout. Deployed to
+staging, confirmed the live bundle hash matches this exact build.
+
+**What could not be verified from here:** how the pulse *feels* in motion
+on a real phone — timing, subtlety, whether 2.4s reads as "alive" or
+"distracting" — is inherently a real-device, real-time judgment call that
+static computed-style snapshots and forced-keyframe checks can approximate
+structurally but can't actually assess as motion.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):** watch the "Arrival ISS HQ NL"
+card for a few seconds — confirm the photo and ring glow are both
+pulsing smoothly (not janky/stuttering), that the play badge stays clearly
+visible and on top of the photo throughout the whole cycle (not just at
+rest — this is exactly the bug that got fixed, worth specifically watching
+through a couple of full pulses), and whether the pulse speed/intensity
+feels right or should be tuned (faster/slower, more/less scale, more/less
+glow intensity). If the device has "Reduce Motion" enabled in iOS
+accessibility settings, also worth a quick check that the ring is still
+visibly brighter than a plain story card even without the pulsing motion.
 
 ---
 
