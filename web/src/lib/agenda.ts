@@ -8,8 +8,17 @@ export type SessionMaterial = {
 };
 
 // The Instagram-Story-style "What to expect" viewer on Home. Ordered,
-// mixed-type slides — image (full-bleed photo) or text (short caption).
-export type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
+// mixed-type slides — image (full-bleed photo, optionally with a caption
+// rendered by the app itself — see StoryViewer) or text (full-screen
+// caption on its own). An image's caption is deliberately real, separately
+// authored copy (heading/body strings) rather than text baked into the
+// photo file: baked-in text doesn't survive this app's per-device
+// image framing (confirmed by testing — a landscape photo with text baked
+// near an edge gets awkwardly cropped on some viewports) and can't be
+// localized, unlike everything else in this app.
+export type StorySlide =
+  | { type: "image"; url: string; alt?: string; caption?: { heading: string; body?: string } }
+  | { type: "text"; body: string };
 
 // Only present on a session that has a personalized sub-schedule (Day 1's
 // "Walk the Floor") — already scoped server-side to the signed-in member's

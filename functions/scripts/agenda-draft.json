@@ -12,8 +12,10 @@
         "da": "Ankomst ISS HQ NL",
         "no": "Ankomst ISS HQ NL"
       }, "story": [
-      { "type": "image", "url": "/placeholders/story-placeholder.svg", "alt": "Placeholder photo" },
-      { "type": "text", "body": "Story content coming soon — this slide will carry a real photo and caption for this moment." }
+      { "type": "image", "url": "/stories/day-1-item-01/01-cover-warm.jpg", "alt": "The ISS HQ NL team welcoming visitors at De Meern" },
+      { "type": "image", "url": "/stories/day-1-item-01/02-team-fade.jpg", "alt": "Meet the De Meern team" },
+      { "type": "image", "url": "/stories/day-1-item-01/03-truck-vivid.jpg", "alt": "The coffee truck outside ISS HQ NL" },
+      { "type": "image", "url": "/stories/day-1-item-01/04-pizza-vivid.jpg", "alt": "Sharing food with the ISS HQ NL team", "caption": { "heading": "Arrival at De Meern", "body": "The ISS Netherlands headquarters — and a warm welcome to start the week." } }
     ] },
     { "dayId": "day-1", "time": "11:20", "title": {
         "en": "Welcome — ISS HQ NL Facility Team",

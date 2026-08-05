@@ -106,7 +106,25 @@ export default function StoryViewer({
 
       <div className={styles.slide}>
         {slide.type === "image" ? (
-          <img src={slide.url} alt={slide.alt ?? ""} className={styles.slideImage} />
+          <div className={styles.imageWrap}>
+            {/* Photos here are rarely pre-cropped to the app's own
+                near-9:19.5 full-screen ratio (most are landscape source
+                material) -- object-fit:cover on those would blindly crop
+                away most of the width and, worse, can slice straight
+                through a caption. Showing the full photo via
+                object-fit:contain over its own blurred/darkened copy
+                (a common "letterbox" treatment) guarantees nothing in the
+                photo -- people, text -- is ever lost to cropping,
+                regardless of the source aspect ratio or device size. */}
+            <div className={styles.slideImageBg} style={{ backgroundImage: `url(${slide.url})` }} aria-hidden="true" />
+            <img src={slide.url} alt={slide.alt ?? ""} className={styles.slideImage} />
+            {slide.caption && (
+              <div className={styles.imageCaption}>
+                <div className={styles.imageCaptionHeading}>{slide.caption.heading}</div>
+                {slide.caption.body && <p className={styles.imageCaptionBody}>{slide.caption.body}</p>}
+              </div>
+            )}
+          </div>
         ) : (
           <div className={styles.textSlide}>
             <p>{slide.body}</p>

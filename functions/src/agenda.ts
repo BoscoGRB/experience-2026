@@ -13,7 +13,9 @@ interface SessionMaterial {
 // mixed-type slides per session item — image (full-bleed photo) or text
 // (short caption). Optional/defaults to [] since most items don't have
 // story content yet (real photos/copy land later, per item).
-export type StorySlide = { type: "image"; url: string; alt?: string } | { type: "text"; body: string };
+export type StorySlide =
+  | { type: "image"; url: string; alt?: string; caption?: { heading: string; body?: string } }
+  | { type: "text"; body: string };
 
 interface PersonalizedStop {
   stop: string;
