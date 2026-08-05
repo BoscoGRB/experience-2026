@@ -99,7 +99,15 @@ export default function Home() {
             // would otherwise leave the button with no accessible name.
             // Cards without a real photo yet keep the icon+time+title face.
             const cardContent = thumbnailUrl ? (
-              <img src={thumbnailUrl} alt="" className={styles.expectThumbFull} />
+              // The pulse animation scales the image up slightly on a
+              // loop — this inner clip wrapper keeps it from poking past
+              // the card's rounded corners at the peak of the pulse,
+              // without needing overflow:hidden on the button itself
+              // (which would also clip the badge, since that's
+              // deliberately positioned half outside the card).
+              <span className={styles.expectThumbClip}>
+                <img src={thumbnailUrl} alt="" className={styles.expectThumbFull} />
+              </span>
             ) : (
               <>
                 <div className={styles.expectIcon}>
