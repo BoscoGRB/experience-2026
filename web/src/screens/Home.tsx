@@ -89,21 +89,26 @@ export default function Home() {
             const firstSlide = s.story[0];
             const thumbnailUrl =
               firstSlide?.type === "image" && !firstSlide.url.startsWith("/placeholders/") ? firstSlide.url : undefined;
-            const cardContent = (
+            const title = localize(s.title, lang);
+            const time = new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            // A card with a real photo IS the photo — full-bleed, no time/
+            // title on the face, same as an Instagram/WhatsApp story
+            // preview. The ring + badge (still rendered below) are the only
+            // "tappable story" signal for these; time/title move to the
+            // button's aria-label instead, since removing the visible text
+            // would otherwise leave the button with no accessible name.
+            // Cards without a real photo yet keep the icon+time+title face.
+            const cardContent = thumbnailUrl ? (
+              <img src={thumbnailUrl} alt="" className={styles.expectThumbFull} />
+            ) : (
               <>
-                {thumbnailUrl ? (
-                  <img src={thumbnailUrl} alt="" className={styles.expectThumb} />
-                ) : (
-                  <div className={styles.expectIcon}>
-                    <AnimatedIconFrame motion="float">
-                      <Icon size={30} />
-                    </AnimatedIconFrame>
-                  </div>
-                )}
-                <div className={styles.expectTime}>
-                  {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                <div className={styles.expectIcon}>
+                  <AnimatedIconFrame motion="float">
+                    <Icon size={30} />
+                  </AnimatedIconFrame>
                 </div>
-                <div className={styles.expectTitle}>{localize(s.title, lang)}</div>
+                <div className={styles.expectTime}>{time}</div>
+                <div className={styles.expectTitle}>{title}</div>
               </>
             );
             // Cards with story slides open the full-screen viewer; the rest
@@ -115,8 +120,9 @@ export default function Home() {
               <button
                 key={s.id}
                 type="button"
-                className={`${styles.expectCard} ${styles.expectCardStory}`}
+                className={`${styles.expectCard} ${styles.expectCardStory} ${thumbnailUrl ? styles.expectCardPhoto : ""}`}
                 onClick={() => setOpenStory(s)}
+                aria-label={thumbnailUrl ? `${title} — ${time}` : undefined}
               >
                 <span className={styles.expectStoryBadge} aria-hidden="true">
                   <PlayBadgeIcon size={11} />

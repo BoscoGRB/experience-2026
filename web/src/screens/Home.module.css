@@ -94,21 +94,25 @@
   margin-bottom: 10px;
 }
 
-/* Bleeds to the card's own edges (negative margin cancels .expectCard's
-   padding) so the photo reads as the card's cover, not an inset thumbnail
-   — rounded only on top, nesting just inside the story ring's 2px border.
-   148px card width vs. this height keeps close to the story photos' own
-   ~16:9 source ratio, so object-fit:cover only trims a little (unlike the
-   full-screen story viewer, which switched to letterboxing specifically
-   because cover cropped landscape photos too aggressively there — safe
-   here since the aspect ratios are already a close match). */
-.expectThumb {
+/* A card with a real photo IS the photo, full-bleed edge to edge, same
+   as an Instagram/WhatsApp story preview — no padding, no time/title on
+   the face (moved to the button's aria-label in Home.tsx instead). Height
+   comes from .expectRow's default flex align-items:stretch (matches
+   whatever the tallest icon+text sibling in the row renders at); the
+   min-height is only a fallback for the edge case where every card in a
+   row happens to have a real photo and there's no icon+text sibling left
+   to set that height. */
+.expectCardPhoto {
+  padding: 0;
+  min-height: 150px;
+}
+
+.expectThumbFull {
   display: block;
-  width: calc(100% + 28px);
-  height: 84px;
-  margin: -14px -14px 10px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: calc(var(--radius-md) - 2px) calc(var(--radius-md) - 2px) 0 0;
+  border-radius: calc(var(--radius-md) - 2px);
 }
 
 .expectTime {
