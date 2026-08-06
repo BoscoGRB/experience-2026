@@ -1,15 +1,31 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-06, end of session (second session this day).
+**Last updated:** 2026-08-06, end of session (third session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`8e36735`). Local dev server was stopped at the end of this session (no
-emulators were needed — see section 23). Staging (`egm-experience-staging`)
-hosting was redeployed twice with this session's changes — **live now**.
+`de03f5e`). Local dev server and Firebase emulators were stopped at the
+end of this session. Staging (`egm-experience-staging`) hosting was
+redeployed three times total today with this day's changes — **live now**.
 
-**Shipped this session (second session, 2026-08-06), two rounds:**
+**Shipped in the third session this day (2026-08-06):** fixed another
+real device bug, same root-cause category as the login-screen fix earlier
+today — the visit-pass screen (the personal card shown right after login)
+had its top bar (brand label, theme toggle, language switcher) overlapping
+the status bar/notch in installed-PWA standalone mode, because
+`VisitPass.module.css` also had no top safe-area padding. One-line fix.
+This time verified via a **real end-to-end login** through the actual UI
+(local emulators, dummy member, real pincode submit, real sign-out) rather
+than just DOM inspection — see section 24 (new). Also re-confirmed the
+earlier login-screen fix has no regression. **⚠ A related, still-open
+item: `ScreenHeader` (shared by every authenticated tab screen — Home, Day
+Planning, Ask Issy, Games, etc.) likely has the same missing-safe-area gap
+and has now been flagged twice without being fixed — see section 24's
+last paragraph for why it's being deliberately left for an explicit
+go-ahead rather than bundled in silently.**
+
+**Shipped earlier the same day (second session), two rounds:**
 1. Fixed a real bug the user found on a real device — the PWA login
    screen, opened as an installed app before signing in, rendered pinned
    to the very top of the viewport, overlapping the status bar and
@@ -20,8 +36,8 @@ hosting was redeployed twice with this session's changes — **live now**.
    the login screen (every other screen already has it) — done, matching
    the shared header treatment used elsewhere.
 
-See section 23 for the fix, what was verified and how, the one thing that
-**could not** be verified this session (live rendering on the actual
+See section 23 for that fix, what was verified and how, the one thing that
+**could not** be verified in that session (live rendering on the actual
 staging URL, and true standalone-mode safe-area values — needs the user's
 own device check), and a real latent bug spotted but deliberately **not**
 fixed: the shared `ScreenHeader` used on every authenticated screen has no
@@ -1902,6 +1918,88 @@ only (no Cloud Functions or Firestore rules changed, so `--only hosting`
 was sufficient each time). Bundle hash after the second deploy:
 `index-DmnlJEHC.js` / `index-DRDGZcQE.css` — confirmed to match the
 deployed site via `curl`.
+
+---
+
+## 24. Visit-pass top bar overlapping the status bar in standalone PWA mode — fixed (this session, new session, follow-up to 23)
+
+**Bug report** (from the user, with a real-device screenshot,
+`IMG_0476.PNG`): the screen right after login — the personal visit-pass
+card ("TWOJA OSOBISTA KARTA WIZYTY" in the screenshot, since that test
+member's language was Polish) — had its top bar (brand label "ISS · EGM
+NETHERLANDS", theme toggle, EN/NL/DA/NO/FI/PL language switcher)
+overlapping the device status bar/notch (time, battery, signal icons
+drawn right through the label and language pills) when opened as an
+installed PWA. User explicitly called this "the same root cause category
+as the earlier login-screen bug."
+
+**Root cause — confirmed exactly that:** `web/src/screens/VisitPass.tsx`
+renders its own `.page` / `.topBar` (this screen predates `ScreenHeader`
+and has always had its own bespoke layout — see the code, not
+`ScreenHeader`). `VisitPass.module.css`'s `.page` had
+`padding: 14px 16px 40px;` with **no `env(safe-area-inset-top)`** at all —
+the identical gap as the pre-fix login screen, just on a different
+component. Note: the previous session's end-of-turn message already
+flagged this *category* of gap on `ScreenHeader` (used by Home/Day
+Planning/Ask Issy/Games/etc.) as worth checking — this bug report turned
+out to be a **different, third component** (`VisitPass`) with the same
+missing-safe-area root cause, not the one already flagged.
+`ScreenHeader.module.css` itself is **still unfixed** — see this
+section's last paragraph.
+
+**Fix:** `web/src/screens/VisitPass.module.css`'s `.page` padding changed
+from `14px 16px 40px` to
+`calc(env(safe-area-inset-top, 0px) + 14px) 16px 40px` — top-only, same
+pattern as `StoryViewer` and this session's earlier `Login` fix. One-line
+change, no layout restructuring needed here (unlike `Login`, `VisitPass`
+already had its content in the right stacking order — just needed the
+padding).
+
+**Verified this session — real end-to-end flow, not just DOM inspection,
+per the user's explicit instruction:** started the local Firebase
+emulators (functions/firestore/auth against `sept-1e2g3m`, with
+`EVENT_START_OVERRIDE`/`EVENT_END_OVERRIDE`/`DAY_NUMBER_OVERRIDE` set to
+today), ran `npm run seed` (members) and `npm run seed:agenda`, started
+the Vite dev server, and drove a **real login** through the actual UI —
+filled the pincode field, submitted the form, landed on `/` (VisitPass)
+as `DUMMY Member One`. Confirmed via `getComputedStyle` and the raw served
+CSS rule text that `.page`'s padding genuinely includes
+`calc(env(safe-area-inset-top, 0px) + 14px)` (not stripped by the build).
+Then **signed out for real** (clicked Sign out, not a direct URL) and
+confirmed landing back on `/login` with the previous session's fix still
+fully intact — header (banner+logo) then content (card → form → label →
+input → button in that order) — no regression from this change, directly
+answering the user's requirement 3. Type-check (`tsc --noEmit`) clean.
+Build hash `index-DSg3c0j9.js` / `index-DZhQsuJ_.css` confirmed matching
+between local `dist/` and a `curl` of the deployed
+`https://egm-experience-staging.web.app/`.
+
+**Could not verify this session (same tooling limitations as section
+23):** no actual screenshot (Browser pane screenshot API still fails —
+"the Browser pane is not displayed, so the page is not compositing
+frames"); true on-device safe-area-inset pixel values and real
+`display-mode: standalone` rendering still can't be simulated in this
+tooling. The DOM/CSS/real-login verification above is as far as this
+tooling can go — needs the user's own device check to fully close out.
+
+**Emulators were stopped and staging was redeployed at the end of this
+verification** — local dev state does not persist between sessions per
+CLAUDE.md.
+
+**⚠ Still open, not fixed here — same root-cause category, third time
+now:** `ScreenHeader.module.css`'s `.header` (shared by every
+authenticated tab screen — Home, Day Planning, Ask Issy, Games, Session
+Detail, the game screens) **still has no top safe-area padding**, flagged
+at the end of the previous session and not yet acted on. Between this
+session and the last, the same missing-`env(safe-area-inset-top)` pattern
+has now been found and fixed on 2 different screens (`Login`,
+`VisitPass`) independently — `ScreenHeader` is the one shared component
+still carrying it, affecting the largest surface area (every tab screen).
+Worth asking the user for explicit go-ahead to fix it in one pass rather
+than waiting for a fourth bug report on a fourth screen.
+
+**Files changed:** `web/src/screens/VisitPass.module.css` only. Committed
+as `de03f5e`, pushed to `origin/main`, deployed to staging hosting only.
 
 ---
 
