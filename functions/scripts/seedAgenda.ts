@@ -46,6 +46,10 @@ type SessionEntry = {
   // Floor" item has this today. Each member walks the same stops, in their
   // own order.
   personalizedStops?: Record<string, PersonalizedStopEntry[]>;
+  // memberIds who don't get this session at all -- a reduced schedule for
+  // some attendees. See functions/src/agenda.ts's SessionDoc comment for
+  // the full reasoning (deny-list, default = everyone sees it).
+  excludeMembers?: string[];
 };
 
 const days = agendaDraft.days as DayEntry[];
@@ -129,6 +133,7 @@ async function seed() {
           materials: [],
           story: session.story ?? [],
           personalizedStops: personalizedStopsFor(session),
+          excludeMembers: session.excludeMembers ?? [],
           updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }

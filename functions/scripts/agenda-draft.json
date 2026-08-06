@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam. Titles are per-language (en/nl/da/no); keep proper nouns, person names, hotel/city names, and team/department codes (ISS HQ NL, CLT, EGM, P&C, IT, Commercial, Finance/I&M) untranslated across all four.",
+  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam. Titles are per-language (en/nl/da/no); keep proper nouns, person names, hotel/city names, and team/department codes (ISS HQ NL, CLT, EGM, P&C, IT, Commercial, Finance/I&M) untranslated across all four. fi/pl title translations are NOT yet authored anywhere in this file (falls back to en) — that's a separate pass. `excludeMembers` on 5 entries is a PLACEHOLDER reduced schedule for the 3 members added 2026-08-06 (Peter/Maria/Maciej, both their dev member-* and staging staging-* IDs listed on each) — replace with the real session list once the user sends it; see handover/STATUS.md for the reasoning behind which 5 were picked.",
   "days": [
     { "dayId": "day-1", "dayNumber": 1, "date": "2026-09-01", "title": { "en": "Day 1", "nl": "Dag 1", "da": "Dag 1", "no": "Dag 1" }, "teaser": "" },
     { "dayId": "day-2", "dayNumber": 2, "date": "2026-09-02", "title": { "en": "Day 2", "nl": "Dag 2", "da": "Dag 2", "no": "Dag 2" }, "teaser": "" },
@@ -107,14 +107,17 @@
           { "start": "15:35", "end": "15:50", "stop": "Recording for Placemakers" },
           { "start": "15:55", "end": "16:16", "stop": "P&C / Legal" }
         ]
-      }
+      },
+      "excludeMembers": ["member-peter", "member-maria", "member-maciej", "staging-peter", "staging-maria", "staging-maciej"]
     },
     { "dayId": "day-1", "time": "16:30", "title": {
         "en": "Meet the management trainees — subject leadership",
         "nl": "Ontmoet de management trainees — thema leiderschap",
         "da": "Mød management trainees — tema ledelse",
         "no": "Møt management trainees — tema ledelse"
-      } },
+      },
+      "excludeMembers": ["member-peter", "member-maria", "member-maciej", "staging-peter", "staging-maria", "staging-maciej"]
+    },
     { "dayId": "day-1", "time": "17:15", "title": {
         "en": "Back to hotel Karel V, Utrecht",
         "nl": "Terug naar hotel Karel V, Utrecht",
@@ -169,7 +172,9 @@
         "nl": "Deepdive Commercial — Remco Martens (CCO)",
         "da": "Deepdive Commercial — Remco Martens (CCO)",
         "no": "Deepdive Commercial — Remco Martens (CCO)"
-      } },
+      },
+      "excludeMembers": ["member-peter", "member-maria", "member-maciej", "staging-peter", "staging-maria", "staging-maciej"]
+    },
     { "dayId": "day-2", "time": "12:30", "title": {
         "en": "Lunch at Heineken",
         "nl": "Lunch bij Heineken",
@@ -181,7 +186,9 @@
         "nl": "Deepdive Smart FM — Natascha Gravenbeek (IT-directeur)",
         "da": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)",
         "no": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)"
-      } },
+      },
+      "excludeMembers": ["member-peter", "member-maria", "member-maciej", "staging-peter", "staging-maria", "staging-maciej"]
+    },
     { "dayId": "day-2", "time": "14:30", "title": {
         "en": "Drive to Amsterdam",
         "nl": "Rit naar Amsterdam",
@@ -254,7 +261,9 @@
         "nl": "EGM-vergadering — CLT",
         "da": "EGM-møde — CLT",
         "no": "EGM-møte — CLT"
-      } },
+      },
+      "excludeMembers": ["member-peter", "member-maria", "member-maciej", "staging-peter", "staging-maria", "staging-maciej"]
+    },
     { "dayId": "day-3", "time": "15:00", "title": {
         "en": "To Airport — CLT",
         "nl": "Naar de luchthaven — CLT",

@@ -35,7 +35,7 @@ initializeApp({
 type StagingDummyMember = {
   memberId: string;
   name: string;
-  language: "en" | "nl" | "da" | "no";
+  language: "en" | "nl" | "da" | "no" | "fi" | "pl";
   token: string;
   pincode: string;
 };
@@ -49,11 +49,25 @@ const STAGING_DUMMY_MEMBERS: StagingDummyMember[] = [
   { memberId: "staging-dummy-no", name: "STAGING DUMMY (NO)", language: "no", token: "eVFHEIyLrZU27dsYN8eTTZHz", pincode: "1104" },
 ];
 
+// Named staging test accounts for the 3 new attendees (added 2026-08-06) --
+// deliberately separate from the generic per-language dummies above, so the
+// user can verify these 3 specifically by name (and their reduced
+// schedule) on staging, not just "some Finnish account". Still entirely
+// staging-local dummy credentials, no connection to the real member data on
+// the dev project. member IDs intentionally differ from the dev project's
+// (member-peter etc.) -- these are two separate Firebase projects, so
+// agenda-draft.json's excludeMembers lists both ID sets for these 3 people.
+const STAGING_NEW_MEMBERS: StagingDummyMember[] = [
+  { memberId: "staging-peter", name: "Peter (STAGING)", language: "da", token: "gotUzlqtSi1vF3jRDDHYzVco", pincode: "8824" },
+  { memberId: "staging-maria", name: "Maria (STAGING)", language: "fi", token: "4BMAJvkToywNLREZyHlGWJ7w", pincode: "9216" },
+  { memberId: "staging-maciej", name: "Maciej (STAGING)", language: "pl", token: "c-MkYo3zYi0LpivPULk5rZ-a", pincode: "4136" },
+];
+
 async function seed() {
   const auth = getAuth();
   const db = getFirestore();
 
-  for (const member of STAGING_DUMMY_MEMBERS) {
+  for (const member of [...STAGING_DUMMY_MEMBERS, ...STAGING_NEW_MEMBERS]) {
     await auth.createUser({ uid: member.memberId }).catch((err) => {
       if (err.code !== "auth/uid-already-exists") throw err;
     });

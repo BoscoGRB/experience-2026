@@ -29,8 +29,12 @@ export type PersonalStop = { stop: string; startTime: string; endTime: string };
 // of the agenda), so the server sends every variant and the client picks
 // one — same pattern as the static i18n dictionaries, and respects the
 // header's language switcher rather than freezing on the member's stored
-// language.
-export type LocalizedText = Record<Language, string>;
+// language. Only `en` is required: agenda *content* (session titles, unlike
+// the static UI dictionaries) isn't authored in every supported language
+// from day one — e.g. Finnish/Polish were added as UI languages without
+// re-translating 30+ existing session titles — so `localize()` needs a
+// guaranteed fallback rather than assuming every key is always present.
+export type LocalizedText = { en: string } & Partial<Record<Exclude<Language, "en">, string>>;
 
 export function localize(text: LocalizedText, lang: Language): string {
   return text[lang] ?? text.en;

@@ -31,7 +31,7 @@ initializeApp({
 type SeedMember = {
   memberId: string;
   name: string;
-  language: "en" | "nl" | "da" | "no";
+  language: "en" | "nl" | "da" | "no" | "fi" | "pl";
   token: string;
   pincode: string;
 };
@@ -64,6 +64,17 @@ const REAL_MEMBERS: SeedMember[] = [
     pincode: "9904",
   },
   { memberId: "member-liz", name: "Liz", language: "en", token: "n7cdoOwJb8GN6SPNav3NVX-Y", pincode: "3732" },
+  // 3 new attendees added 2026-08-06, bringing the group to 8. Job titles
+  // not yet known -- deliberately not stored anywhere (there's no
+  // role/title field in this schema at all; the "Role" column in
+  // handover/STATUS.md's member table is documentation only, never sent to
+  // the app). Reduced session schedules for these 3 (fewer sessions than
+  // the other 5) are placeholder for now -- see agenda-draft.json's
+  // excludeMembers entries and handover/STATUS.md for what's excluded and
+  // why, pending the user's real session list.
+  { memberId: "member-peter", name: "Peter", language: "da", token: "eYLck14w7MnGxENodO7q_xv0", pincode: "2497" },
+  { memberId: "member-maria", name: "Maria", language: "fi", token: "gMFszbjIMO80hMsgY8WX82Hq", pincode: "6071" },
+  { memberId: "member-maciej", name: "Maciej", language: "pl", token: "Jm_nF5ZQkBhdCCK-DJ6W4Jtw", pincode: "4487" },
 ];
 
 const ALL_MEMBERS: SeedMember[] = [...DUMMY_MEMBERS, ...REAL_MEMBERS];

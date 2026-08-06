@@ -28,6 +28,24 @@ const KEYWORDS: Record<Language, { next: RegExp; location: RegExp; host: RegExp 
     location: /\b(hvor|sted|rom|plass|lokale)\b/i,
     host: /\b(hvem|vert|arrangør|taler|foredragsholder)\b/i,
   },
+  // `\b` is ASCII-only in JS regex (it's defined off `\w`, which doesn't
+  // include letters like ä/ö/ą/ł) — a keyword ending in one, e.g. Finnish
+  // "missä", would silently never match with a trailing `\b` (confirmed by
+  // testing: the boundary check between "ä" and following whitespace
+  // fails, since neither side counts as `\w`). Finnish and Polish both
+  // have keywords starting or ending in such letters, so these two use an
+  // explicit Unicode-aware boundary (`\p{L}` = any letter in any script)
+  // via lookaround instead of `\b`.
+  fi: {
+    next: /(?<!\p{L})(seuraava|seuraavaksi|seuraavana|tuleva|milloin)(?!\p{L})/iu,
+    location: /(?<!\p{L})(missä|sijainti|paikka|tila|huone|sali)(?!\p{L})/iu,
+    host: /(?<!\p{L})(kuka|vetää|vetäjä|isäntä|puhuja|esiintyjä)(?!\p{L})/iu,
+  },
+  pl: {
+    next: /(?<!\p{L})(następne|następny|następna|kolejne|kolejny|kiedy|dalej)(?!\p{L})/iu,
+    location: /(?<!\p{L})(gdzie|lokalizacja|miejsce|sala|pomieszczenie)(?!\p{L})/iu,
+    host: /(?<!\p{L})(kto|prowadzi|prowadzący|gospodarz|mówca|prelegent)(?!\p{L})/iu,
+  },
 };
 
 // Sessions no longer carry an end time (the draft agenda is time+title

@@ -27,8 +27,11 @@ interface PersonalizedStop {
 // seedAgenda.ts), same as every other piece of app copy — sent to the
 // client as-is so it can pick the currently active language (which can
 // differ from the member's stored one via the header's language switcher),
-// exactly like the static i18n dictionaries.
-export type LocalizedText = Record<"en" | "nl" | "da" | "no", string>;
+// exactly like the static i18n dictionaries. Only `en` is required: newer
+// UI languages (Finnish/Polish) don't yet have agenda content authored —
+// that's a separate translation pass — so this can't assume every key is
+// present; the client's localize() falls back to `en` when a key is missing.
+export type LocalizedText = { en: string } & Partial<Record<"nl" | "da" | "no" | "fi" | "pl", string>>;
 
 interface SessionDoc {
   dayId: string;
@@ -46,6 +49,15 @@ interface SessionDoc {
   // sent to a client as-is. serializeSession() below extracts only the
   // requesting member's own entry.
   personalizedStops?: Record<string, PersonalizedStop[]>;
+  // memberIds who do NOT get this session (a reduced schedule for some
+  // attendees vs. the full program) — absent/empty means everyone sees it,
+  // the default for the ~30 existing sessions authored before this field
+  // existed. A deny-list rather than an allow-list deliberately: it only
+  // needs touching on the handful of sessions a reduced-schedule member
+  // skips, not on every session for everyone else. Filtered out in
+  // getToday() below, before serialization — never sent to the client, same
+  // treatment as personalizedStops' other-members' entries.
+  excludeMembers?: string[];
 }
 
 // description/host/location/endTime are all optional — the current draft
@@ -145,6 +157,7 @@ export const getToday = onCall(async (request) => {
   const sessionsSnap = await db.collection("sessions").where("dayId", "==", boundary.dayId).get();
 
   const sessions = sessionsSnap.docs
+    .filter((d) => !(d.data() as SessionDoc).excludeMembers?.includes(request.auth!.uid))
     .map((d) => serializeSession(d.id, d.data() as SessionDoc, request.auth!.uid))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
