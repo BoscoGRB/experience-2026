@@ -1,0 +1,93 @@
+/* This screen renders before any auth/theme context has a member to key
+   off of, so — unlike every other screen — it was never actually styled
+   at all (no module existed). That's the real bug: unstyled label/input/
+   button render as plain inline content, flush to the top-left of the
+   viewport. In a normal browser tab the address bar chrome happens to
+   push that down enough to still be usable; in an installed PWA's
+   standalone display mode there's no browser chrome at all, so the
+   unstyled content sits directly under (or behind) the device status
+   bar/notch — unusable, not just ugly. Centering via min-height flex
+   plus explicit safe-area-inset padding fixes both the layout and the
+   standalone-mode overlap in one pass. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) calc(env(safe-area-inset-right, 0px) + 24px)
+    calc(env(safe-area-inset-bottom, 0px) + 24px) calc(env(safe-area-inset-left, 0px) + 24px);
+  background: var(--color-bg);
+  text-align: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 320px;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 32px 28px;
+}
+
+.label {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--color-heading);
+  font-size: 1.15rem;
+  margin: 0 0 18px;
+}
+
+/* Column, not the browser's default inline flow -- this is what actually
+   puts the input below the label and the button below that, per the bug
+   report's point 2, rather than everything bunched into one row. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.input {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 12px 20px;
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  font-family: var(--font-body);
+}
+
+.input:focus {
+  outline: 2px solid var(--color-chat-chip);
+  outline-offset: 1px;
+}
+
+.button {
+  background: var(--color-chat-chip);
+  color: var(--color-button-text);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 13px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.status {
+  color: var(--color-ink-muted);
+  font-size: 0.95rem;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 0.9rem;
+  margin: 16px 0 0;
+}
