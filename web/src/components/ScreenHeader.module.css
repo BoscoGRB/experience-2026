@@ -2,11 +2,16 @@
   min-height: 100%;
 }
 
+/* Third occurrence of the same gap (see Login.module.css and
+   VisitPass.module.css) -- this is the app-wide chrome for every
+   authenticated tab screen, so it renders flush to the top of the
+   viewport with nothing above it in installed-PWA standalone mode.
+   Top-only safe-area padding, same pattern as those two fixes. */
 .header {
   position: relative;
   background: var(--header-gradient);
   overflow: hidden;
-  padding: 14px 16px 34px;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 34px;
   border-radius: 0 0 28px 28px;
 }
 
