@@ -1,15 +1,26 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-05, end of session (first session this day).
+**Last updated:** 2026-08-06, end of session (first session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`05ce749`). Local dev server and Firebase emulators were stopped at the end
+`e98921f`). Local dev server and Firebase emulators were stopped at the end
 of this session. Staging (`egm-experience-staging`) hosting + Firestore were
 redeployed/reseeded with this session's changes — **live now**.
 
-**Shipped this session, four rounds on the same feature:**
+**Shipped this session:** 3 new EGM members (Peter/Maria/Maciej, bringing
+the group to 8) + Finnish and Polish as new supported languages, with a
+placeholder reduced-schedule mechanism for the 3 new members. See section
+22 (new) for everything — two real bugs found and fixed during
+verification (a Unicode regex boundary bug and a missing Polish keyword),
+fully verified against the real deployed staging backend for all 3 new
+members. **⚠ One real gap: the dev project (`sept-1e2g3m`) was NOT
+seeded with these 3 members** — no credentials available in this session
+(only staging's service account key exists locally) — see section 22's
+"Not done" note for exactly what still needs running and by whom.
+
+**From the previous day, 2026-08-05, four rounds on the same feature:**
 1. The first real story-card content — "Arrival ISS HQ NL" (Day 1, De
    Meern) — replacing its DRAFT/CONCEPT placeholder with 4 real photos the
    user supplied. Also fixed a real bug this surfaced: the story viewer was
@@ -111,10 +122,19 @@ the dummies in Firestore.
 | Troels | COO | da | `5307` | `4gx3l2yX92MzCk_Iz82hLBjI` |
 | Carl-Frederik | CCO | no | `9904` | `a2igr57h9XJ853o9rXgIA4VM` |
 | Liz | CPTO | en | `3732` | `n7cdoOwJb8GN6SPNav3NVX-Y` |
+| Peter | TBD | da | `2497` | `eYLck14w7MnGxENodO7q_xv0` |
+| Maria | TBD | fi | `6071` | `gMFszbjIMO80hMsgY8WX82Hq` |
+| Maciej | TBD | pl | `4487` | `Jm_nF5ZQkBhdCCK-DJ6W4Jtw` |
 
 **These are real credentials for real people** — this table should not end
-up anywhere public. (They're already seeded into the **dev** project only,
-`sept-1e2g3m` — explicitly **not** on staging, see section 6.)
+up anywhere public. Role is genuinely unknown for the last 3 (added
+2026-08-06, see section 22) — "TBD" here is documentation only, there's no
+role field in the actual member schema. **⚠ Peter/Maria/Maciej are NOT
+yet actually seeded into the dev project** (`sept-1e2g3m`) — this session
+had no credentials to do it, see section 22's "Not done" note. The
+original 5 above are seeded there; these 3 aren't yet, despite being in
+this table and in `seedMembers.ts`. (Once seeded, dev project only —
+explicitly **not** on staging, see section 6.)
 
 **Personalized Walk the Floor:** Day 1's 14:15 "Personalized Walk the
 Floor" session gained a `personalizedStops` map keyed by memberId
@@ -261,6 +281,16 @@ up and a shared local emulator isn't reachable from a phone.
 | Dutch | `1102` | https://egm-experience-staging.web.app/login?t=Po1I63HGUU87wQnxcmePNFQF |
 | Danish | `1103` | https://egm-experience-staging.web.app/login?t=hNzqpUar90EvHHc1aeqQcu_V |
 | Norwegian | `1104` | https://egm-experience-staging.web.app/login?t=eVFHEIyLrZU27dsYN8eTTZHz |
+
+**Named test accounts for the 3 new members** (section 22, 2026-08-06) —
+separate from the generic per-language dummies above, has a reduced
+schedule (placeholder, see section 22):
+
+| Name | Language | Pincode | Full link |
+|---|---|---|---|
+| Peter | da | `8824` | https://egm-experience-staging.web.app/login?t=gotUzlqtSi1vF3jRDDHYzVco |
+| Maria | fi | `9216` | https://egm-experience-staging.web.app/login?t=4BMAJvkToywNLREZyHlGWJ7w |
+| Maciej | pl | `4136` | https://egm-experience-staging.web.app/login?t=c-MkYo3zYi0LpivPULk5rZ-a |
 
 ### Code changes that enabled this (commit `beac6d1`)
 
@@ -492,6 +522,21 @@ in two full investigation sessions.
 
 ## 10. Open / not started — for whoever picks this up next
 
+- **⚠ Peter/Maria/Maciej need seeding to the dev project.** See section
+  22 — added to `seedMembers.ts` and fully verified on staging, but
+  `npm run seed` against `sept-1e2g3m` failed this session for lack of
+  Application Default Credentials (only staging has a local service-account
+  key). Needs either the user running it themselves or a future session
+  with dev credentials. Until then only the original 5 real members
+  actually work on the dev project.
+- **Reduced schedule for Peter/Maria/Maciej is a placeholder** (section
+  22) — 5 sessions excluded to demonstrate the mechanism works, not the
+  user's real intended list. Replace via `agenda-draft.json`'s
+  `excludeMembers` arrays + `npm run seed:agenda` once they send it.
+- **fi/pl agenda content translation** — session titles across all ~30
+  agenda-draft.json entries are still English-only for Finnish/Polish
+  members (graceful fallback, not broken — see section 22) — the user
+  said they're handling this translation pass separately.
 - **Task #6 — Issy AI content Q&A.** Not started. Current Issy chat
   (`web/src/components/IssyLogisticsChat.tsx`) is deterministic/
   logistics-only — no AI, no Claude API wired up.
@@ -516,10 +561,11 @@ in two full investigation sessions.
 - **Agenda content** still `DRAFT/CONCEPT` (`agenda-draft.json`'s
   `_status` field) — times/hosts, especially Day 2 10:00, flagged likely
   to change.
-- **Real member data verification.** The 5 real members' `language`
-  fields should be double-checked against their actual assigned language
-  before go-live (this was the original reason for that reminder — now
-  more relevant since the real members are actually seeded).
+- **Real member data verification.** All 8 real members' (5 original +
+  3 from section 22) `language` fields should be double-checked against
+  their actual assigned language before go-live (this was the original
+  reason for that reminder — now more relevant since the real members are
+  actually seeded — well, 5 of the 8, see this section's first bullet).
 - **Real PWA home-screen icon (sections 14 & 15) — needs real-device
   confirmation, for the second time.** First attempt (section 14) deployed
   correctly but the user's reinstall still showed the old placeholder —
@@ -1502,6 +1548,202 @@ feels right or should be tuned (faster/slower, more/less scale, more/less
 glow intensity). If the device has "Reduce Motion" enabled in iOS
 accessibility settings, also worth a quick check that the ring is still
 visibly brighter than a plain story card even without the pulsing motion.
+
+---
+
+## 22. 3 new members (Peter/Maria/Maciej) + Finnish/Polish languages + reduced-schedule mechanism (this session)
+
+Commit `e98921f`, deployed to staging (hosting + functions) and reseeded
+(members + agenda). The group grows from 5 to 8 attendees: Peter (Danish,
+language already existed), Maria (Finnish, new), Maciej (Polish, new).
+
+### Members
+
+Added to `functions/scripts/seedMembers.ts`'s `REAL_MEMBERS` (dev project,
+`sept-1e2g3m`) as `member-peter` / `member-maria` / `member-maciej`, same
+shape as the existing 5 (name, language, token, pincode — 18-byte
+base64url tokens, collision-checked 4-digit pincodes, generated the same
+way as the originals). **Job titles are not stored anywhere** — there's no
+role/title field in the member schema at all; the "Role" column in this
+doc's own member tables (section 1) is handover documentation only, never
+sent to the app, so "use a placeholder" didn't require inventing or
+storing anything.
+
+Also added to `functions/scripts/seedStagingMembers.ts` as a **new,
+separate** `STAGING_NEW_MEMBERS` array — `staging-peter` / `staging-maria`
+/ `staging-maciej` — deliberately named per-person (unlike the existing
+`staging-dummy-<lang>` generic-per-language pattern) so the user can
+verify these 3 specifically by name on staging, not just "some Finnish
+account." Still fully isolated dummy credentials, no relation to the dev
+project's real tokens/pincodes.
+
+**These are two different Firebase projects with two different sets of
+memberIds for the same 3 conceptual people** — unavoidable given dev and
+staging are fully separate projects (see section 6). `agenda-draft.json`'s
+`excludeMembers` entries (below) list both ID sets for each person so the
+reduced schedule works correctly regardless of which project a request
+hits.
+
+### Finnish + Polish languages
+
+`web/src/i18n/index.ts`: `Language` type, `LANGUAGES` array, and
+`translations` map extended with `fi`/`pl`. Two new full dictionaries,
+`fi.json` and `pl.json` (165 keys each) — verified programmatically to
+have **exactly** the same key set as `en.json` (no missing/extra keys)
+before considering the translation work done. Also updated:
+- `web/src/lib/formatEventDateRange.ts` — added `fi-FI`/`pl-PL` to the
+  locale map (used for the "1, 2, 3 September"-style date range via
+  `Intl.DateTimeFormat`).
+- `web/src/lib/issyLogistics.ts` — added Finnish and Polish keyword sets
+  for Ask Issy's deterministic logistics matching (next/location/host).
+  This goes beyond "UI strings" narrowly read, but Ask Issy's quick
+  questions are core interactive UI in the new languages, not agenda
+  content — leaving it English-only would have made the feature silently
+  non-functional for these two languages specifically.
+- **`LocalizedText`'s shape changed** (both `functions/src/agenda.ts` and
+  `web/src/lib/agenda.ts`, which duplicate this type by existing
+  convention — see section 18's StorySlide note for the same pattern):
+  from `Record<4-or-6-langs, string>` (all keys required) to `{ en: string
+  } & Partial<Record<other langs, string>>` — only English is guaranteed.
+  This was necessary, not optional: agenda *content* (day/session titles
+  in `agenda-draft.json`, ~30 entries) is explicitly **not** being
+  translated into fi/pl this session (the user is handling that
+  separately), and `localize()` already falls back to `text.en` for a
+  missing key at runtime — the type just needed to stop requiring keys
+  that the data doesn't have. Confirmed live: a Finnish/Polish member sees
+  "Day 1" (the day title, untranslated) and every session title in
+  English, with zero errors, exactly the intended graceful fallback.
+
+`LanguageSwitcher.tsx` and `LanguageContext.tsx` needed **no changes** —
+both already worked generically off the `LANGUAGES` array / `isLanguage()`
+type guard rather than hardcoding 4 languages, so fi/pl "just worked" once
+the array grew. Confirmed the `showAllLanguages` 6-button pill (Visit Pass
+screen) fits its container without overflow (216.5px pill vs. 375px
+mobile viewport) — worth a real-device look anyway since that's still a
+computed-geometry check, not an eyeballed one.
+
+### Reduced schedule (placeholder)
+
+New optional `excludeMembers?: string[]` on `SessionDoc`
+(`functions/src/agenda.ts`), `SessionEntry` (`seedAgenda.ts`), and in
+`agenda-draft.json` itself. A **deny-list**, not an allow-list, and
+deliberately so: absent/empty means everyone sees the session (the
+default every one of the ~30 existing entries already has, untouched),
+so this only needed touching on the specific sessions someone is
+*skipping* rather than added to all 30 for everyone else. Filtered in
+`getToday()` — `sessionsSnap.docs.filter(d => !excludeMembers?.includes(uid))`
+— **before** serialization, so an excluded session is never sent to the
+client at all, same treatment as `personalizedStops`' other-members'
+entries getting stripped out.
+
+**Placeholder exclusions applied to 5 of the ~30 sessions** (not a final
+list — the user will send the real one): Day 1's "Personalized Walk the
+Floor" (no personal-stop data exists for these 3 anyway) and "Meet the
+management trainees"; Day 2's "Deepdive Commercial" and "Deepdive Smart
+FM"; Day 3's second "EGM Meeting — CLT" block. Picked to demonstrate the
+mechanism works correctly end-to-end (same days, same general flow, ~17%
+fewer sessions) — **replace with the user's real session list once sent,
+by editing the `excludeMembers` arrays in `agenda-draft.json` and
+re-running `npm run seed:agenda`, no code changes needed** (matches the
+existing "edit the JSON, reseed" pattern for all agenda content).
+
+### Two real bugs found and fixed during verification, not hypothetical
+
+1. **JS regex `\b` is ASCII-only.** It's defined off `\w`
+   (`[A-Za-z0-9_]`), which doesn't include letters like ä/ö/ą/ł — so a
+   keyword *ending* in one, e.g. Finnish "missä", silently never matches
+   with a trailing `\b` (the boundary check between "ä" and the following
+   whitespace fails, since neither side counts as `\w` to the regex
+   engine). Caught by actually clicking Ask Issy's Finnish "Missä se on?"
+   quick-question button and getting the generic "I didn't understand"
+   fallback instead of a location answer — not something code review would
+   have caught. Fixed by switching the `fi`/`pl` keyword sets from `\b` to
+   an explicit Unicode-aware boundary: `(?<!\p{L})(word1|word2)(?!\p{L})`
+   (`\p{L}` = any letter in any script, requires the `u` flag). The 4
+   pre-existing languages (en/nl/da/no) don't have this problem — none of
+   their keywords start or end in a non-ASCII letter — so they were left
+   on plain `\b`, not touched.
+2. **Polish "next" quick-question button text didn't match its own
+   keyword list.** The button says "Co dalej?" (`pl.json`'s
+   `issyLogisticsQuickNext`) but the keyword regex only had
+   next/kolejny-style words, missing "dalej" entirely — same class of bug
+   as #1 (silently wrong, not a crash), caught the same way (clicked the
+   actual button, got the wrong response). Fixed by adding "dalej" to the
+   Polish `next` keyword set. **Then went further than just fixing the one
+   instance found**: wrote a small script cross-checking all 6 languages'
+   3 quick-question button labels against their own keyword regex
+   programmatically, rather than trusting further manual spot-checks — all
+   18 combinations pass now, including a re-confirmation that the 4
+   pre-existing languages were never broken.
+
+### Verification performed
+
+`tsc`/`build` clean on both `functions/` and `web/`. Local emulator,
+seeded fresh, then for real: called `login` → `getToday` via `curl` for
+all 3 new members (`member-peter`/`maria`/`maciej`) and confirmed 9
+sessions each (11 − 2 excluded on Day 1) plus a regression check that
+Kasper (existing real member) still sees the full 11 — no accidental
+narrowing of the unrelated 5. Then drove the actual React app in the
+Browser pane: logged in as all 3 new dev-project members in turn,
+confirmed via full-page text extraction that name/greeting/date-range/nav
+copy render correctly in Danish/Finnish/Polish (not just that the data
+loaded — the actual rendered strings, e.g. "1, 2, 3 syyskuu" / "1, 2, 3
+wrzesień" from `Intl.DateTimeFormat`), confirmed the reduced 9-session
+Home list, and confirmed/fixed Ask Issy's quick questions as described
+above. No console errors throughout.
+
+Redeployed **both** hosting and Cloud Functions to staging (the
+`excludeMembers` filtering is real server-side logic, not just data) and
+reseeded staging's members (including the 3 new named accounts) and
+agenda. Verified against the **real deployed staging Cloud Functions**
+via `curl` (not the emulator): login → token exchange → `getToday` for
+`staging-peter`/`staging-maria`/`staging-maciej`, each correctly showing
+9 sessions, plus a regression check on `staging-dummy-en` (still 11).
+Confirmed the deployed hosting bundle's hash matches the exact build that
+was tested locally in the Browser pane, so the (thoroughly tested) local
+frontend and the (thoroughly tested) deployed backend are provably the
+same code running together.
+
+**What could not be verified from here:** an actual live check of
+`https://egm-experience-staging.web.app` itself in the Browser pane — it
+started timing out on external-URL navigation partway through this
+session (300s timeout, reproduced on both the existing tab and a freshly
+created one; `localhost` navigation worked fine throughout the same
+session). This is a tooling gap, not a functional unknown — the deployed
+backend and the identical frontend build were each separately confirmed
+working, just never in combination through an actual browser hitting the
+real URL. Worth trying again fresh next session before assuming it's still
+broken.
+
+**Not done — a real, actionable gap:** the 3 new members were **not**
+seeded to the dev project (`sept-1e2g3m`), where the 5 existing real
+members' data lives. `npm run seed` failed with "Could not load the
+default credentials" — this session has no Application Default
+Credentials configured for that project (only
+`functions/staging-service-account.json` exists locally; there's no dev
+equivalent). Section 6 implies previous sessions used
+`gcloud auth application-default login` interactively, which isn't
+something this session could do. **To finish this**: either the user runs
+`npm run seed` themselves from `functions/` (after `gcloud auth
+application-default login` if needed), or a future session gets a dev
+service-account key and runs it. Until then, Peter/Maria/Maciej exist in
+code and on staging, but **not** as real accounts on the dev project — if
+anyone tries the real member flow there, only the original 5 will work.
+
+**What the user should specifically test on their phone, staging
+(https://egm-experience-staging.web.app):**
+1. Log in as Peter (pincode `8824`), Maria (`9216`), and Maciej (`4136`) —
+   confirm each shows the right name, and Danish/Finnish/Polish UI text
+   throughout (not just the visit pass — Home, Day Planning, Ask Issy,
+   the bottom nav).
+2. Confirm each sees a **shorter** agenda than the original 5 dummy
+   accounts — Day 1 should be missing "Personalized Walk the Floor" and
+   "Meet the management trainees" specifically.
+3. Try Ask Issy's quick-question buttons in Finnish and Polish — should
+   get real answers (next session name/time), not the generic fallback.
+4. On the Visit Pass screen, confirm all 6 language pills (EN/NL/DA/NO/
+   FI/PL) fit on one line without wrapping or overflowing, and that
+   switching to each one actually changes the visible language.
 
 ---
 
