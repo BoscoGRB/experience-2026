@@ -5,19 +5,28 @@
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`1fa337c`). Local dev server was stopped at the end of this session (no
+`8e36735`). Local dev server was stopped at the end of this session (no
 emulators were needed — see section 23). Staging (`egm-experience-staging`)
-hosting was redeployed with this session's change — **live now**.
+hosting was redeployed twice with this session's changes — **live now**.
 
-**Shipped this session (second session, 2026-08-06):** fixed a real bug the
-user found on a real device — the PWA login screen, opened as an installed
-app before signing in, rendered pinned to the very top of the viewport,
-overlapping the status bar and cramming the label/input/button into one
-row, because `Login.tsx` had never had a CSS module at all. See section 23
-(new) for the fix, what was verified and how, and the one thing that
+**Shipped this session (second session, 2026-08-06), two rounds:**
+1. Fixed a real bug the user found on a real device — the PWA login
+   screen, opened as an installed app before signing in, rendered pinned
+   to the very top of the viewport, overlapping the status bar and
+   cramming the label/input/button into one row, because `Login.tsx` had
+   never had a CSS module at all.
+2. Follow-up in the same session: the user confirmed they wanted the
+   missing "ISS from the Heart" banner + "ISS · 125 Years" logo added to
+   the login screen (every other screen already has it) — done, matching
+   the shared header treatment used elsewhere.
+
+See section 23 for the fix, what was verified and how, the one thing that
 **could not** be verified this session (live rendering on the actual
-staging URL, and true standalone-mode safe-area values) — needs the user's
-own device check.
+staging URL, and true standalone-mode safe-area values — needs the user's
+own device check), and a real latent bug spotted but deliberately **not**
+fixed: the shared `ScreenHeader` used on every authenticated screen has no
+top-safe-area padding at all, likely the same root-cause bug affecting
+every other screen's header in standalone mode, just less visually broken.
 
 **From the first session this day:** 3 new EGM members (Peter/Maria/Maciej, bringing
 the group to 8) + Finnish and Polish as new supported languages, with a
@@ -1854,18 +1863,45 @@ installed PWA fresh (not a browser tab) while signed out, and confirm the
 label, pincode input, and Continue button appear as a centered card in the
 middle of the screen, clear of the status bar, in that vertical order.
 
-**Deliberate scope decision, not done:** CLAUDE.md requires the "ISS from
-the Heart" banner + "ISS · 125 Years" logo mark on every screen, and the
-login screen has never had it (this predates this session). Left as-is —
-the bug report was scoped strictly to the 3 numbered layout/positioning
-requirements, not a full redesign. Worth asking the user whether they want
-it added, but not done unilaterally here.
+**Follow-up, same session — banner added after the user said yes:** asked
+the user whether they wanted the missing ISS banner/logo added; they said
+yes. Added a header block above the pincode card: same
+`--header-gradient`/`--header-glow` tokens, banner, and "ISS · 125 years"
+logo as `ScreenHeader` (the shared chrome on every authenticated screen),
+but as a **local copy in `Login.module.css`**, not a reuse of
+`ScreenHeader` itself — that component requires a non-optional `title`
+heading, always renders a theme toggle, and its `.body` padding reserves
+space for the bottom nav (`calc(var(--nav-height) + 20px)`), none of which
+fit this pre-auth, nav-less screen. `.page` is now a 2-row flex column:
+`.header` (fixed height, top-only `env(safe-area-inset-top)` padding,
+`border-radius: 0 0 28px 28px`, matches `StoryViewer`'s top-only
+safe-area pattern) followed by `.content` (`flex:1`, centers the existing
+card, keeps the left/right/bottom safe-area padding from the first part of
+this session).
 
-**Files changed:** `web/src/screens/Login.tsx` (modified — added
-`className`s, wrapped in `<main><div className={styles.card}>`),
-`web/src/screens/Login.module.css` (new file). Committed as `1fa337c`,
-pushed to `origin/main`, deployed to staging hosting only (no Cloud
-Functions or Firestore rules changed, so `--only hosting` was sufficient).
+**⚠ Found but deliberately not touched — worth flagging to the user:**
+while building this, confirmed `ScreenHeader.module.css`'s `.header` (the
+shared header used on **every authenticated screen** — Home, Day
+Planning, Ask Issy, Games, Visit Pass, Session Detail, the game screens,
+etc.) has **no `env(safe-area-inset-top)` padding at all** — just
+`padding: 14px 16px 34px;`. That means the theme-toggle button and the
+ISS logo in the header's top-right corner likely sit under/behind the
+status bar or notch in standalone PWA mode on every one of those screens
+too, the same root cause as this session's login bug, just less visually
+broken because the header background is a solid dark gradient rather than
+the page background. Not fixed here — it touches every authenticated
+screen's header padding, well beyond today's ask, and deserves its own
+explicit go-ahead and real-device check rather than being bundled in
+silently.
+
+**Files changed (both rounds this session):** `web/src/screens/Login.tsx`,
+`web/src/screens/Login.module.css` (new file). Two commits: `1fa337c`
+(centering/stacking/safe-area fix) and `8e36735` (banner/logo header
+addition). Both pushed to `origin/main`, both deployed to staging hosting
+only (no Cloud Functions or Firestore rules changed, so `--only hosting`
+was sufficient each time). Bundle hash after the second deploy:
+`index-DmnlJEHC.js` / `index-DRDGZcQE.css` — confirmed to match the
+deployed site via `curl`.
 
 ---
 
