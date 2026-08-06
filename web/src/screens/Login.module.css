@@ -14,12 +14,68 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 24px) calc(env(safe-area-inset-right, 0px) + 24px)
-    calc(env(safe-area-inset-bottom, 0px) + 24px) calc(env(safe-area-inset-left, 0px) + 24px);
   background: var(--color-bg);
   text-align: center;
+}
+
+/* Same gradient/glow header treatment as ScreenHeader (the app-wide
+   chrome every authenticated screen uses) so the banner+logo appear
+   identically here, per the design system's "same position/treatment on
+   every screen" rule -- kept as a local copy rather than reusing
+   ScreenHeader itself, since that component also carries a required
+   title heading, a theme toggle, and bottom-nav-aware body padding that
+   don't apply to this pre-auth, no-nav screen. Only the top side needs
+   safe-area padding here (this header always renders flush to the top of
+   the viewport), matching StoryViewer's top-only safe-area pattern. */
+.header {
+  position: relative;
+  background: var(--header-gradient);
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 24px;
+  flex-shrink: 0;
+}
+
+.headerGlow {
+  position: absolute;
+  inset: 0;
+  background: var(--header-glow);
+  pointer-events: none;
+}
+
+.logoRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.logo {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+
+.banner {
+  position: relative;
+  display: block;
+  width: calc(100% + 32px);
+  margin: 8px -16px 0;
+  aspect-ratio: 1600 / 496;
+  max-height: 140px;
+  object-fit: contain;
+  object-position: left center;
+  z-index: 1;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 24px)
+    calc(env(safe-area-inset-left, 0px) + 24px);
 }
 
 .card {

@@ -4,6 +4,8 @@ import { httpsCallable, type FunctionsError } from "firebase/functions";
 import { signInWithCustomToken } from "firebase/auth";
 import { auth, functions } from "../firebase";
 import { useAuth } from "../lib/AuthContext";
+import heartBanner from "../assets/iss-heart-banner.png";
+import issLogo from "../assets/iss-125-logo.png";
 import styles from "./Login.module.css";
 
 type LoginPayload = { token?: string; pincode?: string };
@@ -47,16 +49,29 @@ export default function Login() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlToken]);
 
+  const header = (
+    <div className={styles.header}>
+      <div className={styles.headerGlow} />
+      <div className={styles.logoRow}>
+        <img src={issLogo} alt="ISS · 125 years" className={styles.logo} />
+      </div>
+      <img src={heartBanner} alt="ISS from the Heart" className={styles.banner} />
+    </div>
+  );
+
   if (urlToken) {
     return (
       <main className={styles.page}>
-        <div className={styles.card}>
-          {submitting && <p className={styles.status}>Signing you in…</p>}
-          {!submitting && error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
+        {header}
+        <div className={styles.content}>
+          <div className={styles.card}>
+            {submitting && <p className={styles.status}>Signing you in…</p>}
+            {!submitting && error && (
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+            )}
+          </div>
         </div>
       </main>
     );
@@ -64,37 +79,40 @@ export default function Login() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.card}>
-        <form
-          className={styles.form}
-          onSubmit={(e) => {
-            e.preventDefault();
-            attemptLogin({ pincode });
-          }}
-        >
-          <label className={styles.label} htmlFor="pincode">
-            Enter your 4-digit pincode
-          </label>
-          <input
-            id="pincode"
-            className={styles.input}
-            inputMode="numeric"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            autoComplete="one-time-code"
-            value={pincode}
-            onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 4))}
-            autoFocus
-          />
-          <button type="submit" className={styles.button} disabled={submitting || pincode.length !== 4}>
-            Continue
-          </button>
-        </form>
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+      {header}
+      <div className={styles.content}>
+        <div className={styles.card}>
+          <form
+            className={styles.form}
+            onSubmit={(e) => {
+              e.preventDefault();
+              attemptLogin({ pincode });
+            }}
+          >
+            <label className={styles.label} htmlFor="pincode">
+              Enter your 4-digit pincode
+            </label>
+            <input
+              id="pincode"
+              className={styles.input}
+              inputMode="numeric"
+              pattern="[0-9]{4}"
+              maxLength={4}
+              autoComplete="one-time-code"
+              value={pincode}
+              onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              autoFocus
+            />
+            <button type="submit" className={styles.button} disabled={submitting || pincode.length !== 4}>
+              Continue
+            </button>
+          </form>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+        </div>
       </div>
     </main>
   );
