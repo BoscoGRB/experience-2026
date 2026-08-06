@@ -1,29 +1,37 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-06, end of session (third session this day).
+**Last updated:** 2026-08-06, end of session (fourth session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`de03f5e`). Local dev server and Firebase emulators were stopped at the
+`71430dd`). Local dev server and Firebase emulators were stopped at the
 end of this session. Staging (`egm-experience-staging`) hosting was
-redeployed three times total today with this day's changes — **live now**.
+redeployed four times total today with this day's changes — **live now**.
 
-**Shipped in the third session this day (2026-08-06):** fixed another
-real device bug, same root-cause category as the login-screen fix earlier
-today — the visit-pass screen (the personal card shown right after login)
-had its top bar (brand label, theme toggle, language switcher) overlapping
-the status bar/notch in installed-PWA standalone mode, because
-`VisitPass.module.css` also had no top safe-area padding. One-line fix.
-This time verified via a **real end-to-end login** through the actual UI
-(local emulators, dummy member, real pincode submit, real sign-out) rather
-than just DOM inspection — see section 24 (new). Also re-confirmed the
-earlier login-screen fix has no regression. **⚠ A related, still-open
-item: `ScreenHeader` (shared by every authenticated tab screen — Home, Day
-Planning, Ask Issy, Games, etc.) likely has the same missing-safe-area gap
-and has now been flagged twice without being fixed — see section 24's
-last paragraph for why it's being deliberately left for an explicit
-go-ahead rather than bundled in silently.**
+**Shipped in the fourth session this day (2026-08-06):** closed out the
+missing-safe-area-padding pattern for good (see sections 23–24 below) —
+the user explicitly asked to proactively fix `ScreenHeader.module.css`
+(the shared chrome for every authenticated tab screen: Home, Day
+Planning, Ask Issy, Games, Session Detail, and the game screens) rather
+than wait for a fourth bug report, since it was the third confirmed
+occurrence of the identical gap. Same one-line
+`calc(env(safe-area-inset-top, 0px) + 14px)` fix as the previous two.
+Verified via a full real end-to-end pass: real login → checked every
+`ScreenHeader`-based route individually → real sign-out → re-confirmed
+`Login` and `VisitPass` both still correct with no regression. See
+section 25 (new), which also has a short "how to spot this again" note
+for future sessions — three unrelated screens have now independently hit
+this exact bug, so a fourth is plausible if a new top-of-viewport
+component is ever added without checking the existing ones first.
+
+**Shipped in the third session this day:** fixed the same root-cause
+category on a second screen — the visit-pass screen (the personal card
+shown right after login) had its top bar (brand label, theme toggle,
+language switcher) overlapping the status bar/notch, because
+`VisitPass.module.css` also had no top safe-area padding. Verified via a
+**real end-to-end login** through the actual UI rather than just DOM
+inspection — see section 24.
 
 **Shipped earlier the same day (second session), two rounds:**
 1. Fixed a real bug the user found on a real device — the PWA login
@@ -2000,6 +2008,84 @@ than waiting for a fourth bug report on a fourth screen.
 
 **Files changed:** `web/src/screens/VisitPass.module.css` only. Committed
 as `de03f5e`, pushed to `origin/main`, deployed to staging hosting only.
+
+---
+
+## 25. ScreenHeader safe-area fix — the pattern's third and (for now) final occurrence, applied proactively (same day, fourth session)
+
+**What happened:** at the end of section 24, the user was asked whether to
+proactively fix `ScreenHeader`'s missing safe-area padding rather than
+wait for a fourth bug report. They said yes explicitly ("go ahead and fix
+ScreenHeader too, proactively"). This section is that fix.
+
+**Fix:** `web/src/components/ScreenHeader.module.css`'s `.header` padding
+changed from `14px 16px 34px` to
+`calc(env(safe-area-inset-top, 0px) + 14px) 16px 34px` — identical
+top-only pattern to the `Login` and `VisitPass` fixes in sections 23–24.
+One-line change. `ScreenHeader` is the shared chrome for **every**
+authenticated tab screen: Home, Day Planning, Ask Issy, Games, Session
+Detail, and the individual game screens (Issy Runner, 2048, Sudoku, Word
+Search, Meditation, the generic game placeholder) — all of them render
+through this one component, so this single change fixes all of them at
+once.
+
+**Verified this session — real end-to-end login again, checked every
+route that uses `ScreenHeader`, not just one:** started the local
+emulators fresh (functions/firestore/auth against `sept-1e2g3m`, same
+`EVENT_START_OVERRIDE`/etc. as before), reseeded (emulator state doesn't
+persist across restarts), started the dev server, and:
+1. Checked `/login` first — header/content structure intact, no
+   regression.
+2. Logged in for real through the UI (typed pincode `1001` for `member-01`,
+   submitted) — landed on `/` (VisitPass); confirmed its `.page` padding
+   still has the `env(safe-area-inset-top)` calc from section 24, no
+   regression.
+3. Navigated to each `ScreenHeader`-based route in turn — `/home`,
+   `/day-planning`, `/issy`, `/games`, `/session/day-1-item-01` — and for
+   each one, confirmed via the actual served CSS rule text that
+   `.header`'s padding is
+   `calc(env(safe-area-inset-top, 0px) + 14px) 16px 34px` (computed value
+   `14px 16px 34px` in this desktop tool, since it reports a `0px` inset —
+   same as every other `env()` check this project has done, the point is
+   confirming the calc expression is genuinely present in the shipped
+   CSS, not evaluating what a real device would show).
+4. Signed out for real (clicked the actual Sign out button) and landed
+   back on `/login` one more time — confirmed intact again.
+- Type-check (`tsc --noEmit -p .`) clean throughout.
+- Build hash `index-eS5eqsqi.js` / `index-B2Pc58zs.css` confirmed matching
+  between local `dist/` and a `curl` of the deployed
+  `https://egm-experience-staging.web.app/`.
+- Emulators stopped and local dev server stopped at the end of
+  verification, per CLAUDE.md.
+
+**Could not verify this session (same tooling limitation noted in
+sections 23 and 24):** no actual screenshot — the Browser pane's
+screenshot action still fails in this environment ("the Browser pane is
+not displayed, so the page is not compositing frames"). All verification
+above is real-login-plus-DOM/CSS-inspection, not visual. True on-device
+safe-area-inset pixel values and actual `display-mode: standalone`
+rendering still can't be simulated in this tooling — needs the user's own
+device check across the tabs to fully close out.
+
+**For future reference — this was the third occurrence of the identical
+gap, worth knowing if a similar bug surfaces again:** three unrelated
+screens (`Login`, `VisitPass`, `ScreenHeader`) each independently had
+`padding: <fixed-px-value> ...` with no `env(safe-area-inset-top)` term,
+because each screen was built with its own bespoke top section rather
+than sharing one. The fix is always the same one-line pattern:
+`calc(env(safe-area-inset-top, 0px) + <existing-top-padding>)`,
+top-only, wherever a screen's outermost container renders flush to the
+top of the viewport. If a new top-overlap bug is reported on yet another
+screen, check that screen's own CSS module for this exact pattern first —
+`grep -n "safe-area" web/src/**/*.module.css` currently shows it present
+on `BottomNav` (bottom-only, always had it), `StoryViewer` (top and
+bottom, always had it), `Login`, `VisitPass`, and now `ScreenHeader`. Any
+screen *not* in that list that renders its own top-of-viewport chrome is
+a candidate for the same gap.
+
+**Files changed:** `web/src/components/ScreenHeader.module.css` only.
+Committed as `71430dd`, pushed to `origin/main`, deployed to staging
+hosting only (no Cloud Functions or Firestore rules changed).
 
 ---
 
