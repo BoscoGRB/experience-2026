@@ -1,6 +1,11 @@
+/* .topBar (brand label + theme toggle + language switcher) renders flush
+   against the top of .page with no browser chrome above it in installed-
+   PWA standalone mode, so it needs the same env(safe-area-inset-top)
+   treatment as the login screen fix -- otherwise it overlaps the device
+   status bar/notch. Top-only, matching StoryViewer's pattern. */
 .page {
   min-height: 100%;
-  padding: 14px 16px 40px;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 40px;
   max-width: 640px;
   margin: 0 auto;
   box-sizing: border-box;
