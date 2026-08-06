@@ -1,15 +1,25 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-06, end of session (first session this day).
+**Last updated:** 2026-08-06, end of session (second session this day).
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`e98921f`). Local dev server and Firebase emulators were stopped at the end
-of this session. Staging (`egm-experience-staging`) hosting + Firestore were
-redeployed/reseeded with this session's changes — **live now**.
+`1fa337c`). Local dev server was stopped at the end of this session (no
+emulators were needed — see section 23). Staging (`egm-experience-staging`)
+hosting was redeployed with this session's change — **live now**.
 
-**Shipped this session:** 3 new EGM members (Peter/Maria/Maciej, bringing
+**Shipped this session (second session, 2026-08-06):** fixed a real bug the
+user found on a real device — the PWA login screen, opened as an installed
+app before signing in, rendered pinned to the very top of the viewport,
+overlapping the status bar and cramming the label/input/button into one
+row, because `Login.tsx` had never had a CSS module at all. See section 23
+(new) for the fix, what was verified and how, and the one thing that
+**could not** be verified this session (live rendering on the actual
+staging URL, and true standalone-mode safe-area values) — needs the user's
+own device check.
+
+**From the first session this day:** 3 new EGM members (Peter/Maria/Maciej, bringing
 the group to 8) + Finnish and Polish as new supported languages, with a
 placeholder reduced-schedule mechanism for the 3 new members. See section
 22 (new) for everything — two real bugs found and fixed during
@@ -1744,6 +1754,118 @@ anyone tries the real member flow there, only the original 5 will work.
 4. On the Visit Pass screen, confirm all 6 language pills (EN/NL/DA/NO/
    FI/PL) fit on one line without wrapping or overflowing, and that
    switching to each one actually changes the visible language.
+
+---
+
+## 23. Login screen pinned to top in installed-PWA standalone mode — fixed (this session)
+
+**Bug report** (from the user, with a real-device screenshot attached,
+`IMG_0472.PNG`): opening the app as an installed PWA before signing in, the
+login screen — "Enter your 4-digit pincode" label, the input, and the
+Continue button — rendered pinned to the very top of the viewport, cramped
+into what looked like one row, overlapping the device status bar. Login was
+effectively impossible on a real device in standalone mode.
+
+**Root cause:** `web/src/screens/Login.tsx` never had a corresponding CSS
+module — there was no `Login.module.css` at all, and no `className` was
+applied anywhere in the component. The label/input/button rendered as raw,
+unstyled, default-inline-flow HTML. In a normal mobile browser tab, the
+browser's own address-bar chrome happens to push that content down enough
+to still be marginally usable; in an installed PWA's standalone display
+mode there's no browser chrome at all, so the unstyled content sits flush
+against (or behind) the status bar/notch — confirmed by the user's
+screenshot.
+
+**Fix:** added `web/src/screens/Login.module.css` (new file) and wired it
+into `web/src/screens/Login.tsx`:
+- `.page`: `display:flex; flex-direction:column; align-items:center;
+  justify-content:center;` with `min-height:100vh` / `100dvh`, which
+  centers the card vertically and horizontally in the viewport (fixes
+  requirement 1).
+- `.form`: `display:flex; flex-direction:column; gap:14px;` — the form's
+  children (label, input, button) are now a real vertical stack in DOM
+  order label → input → button, instead of default inline flow bunching
+  them together (fixes requirement 2).
+- `.page` padding on all four sides uses
+  `calc(env(safe-area-inset-*, 0px) + 24px)`, matching the existing pattern
+  already used in `StoryViewer.module.css` and `BottomNav.module.css`
+  elsewhere in this app (fixes requirement 3). This didn't need any
+  `display-mode: standalone` media-query branching — `index.html`'s
+  viewport meta tag already has `viewport-fit=cover` set app-wide (added in
+  the section 7 iOS zoom fix), which is what makes `env(safe-area-inset-*)`
+  resolve to real values instead of always `0px` in *both* standalone PWA
+  and regular browser-tab contexts. So this fix behaves consistently in
+  both, not just standalone.
+- Rest of the module: card styling (`--color-card-bg`, `--radius-lg`,
+  `--shadow-card`), pill-shaped input/button matching the
+  `IssyLogisticsChat` input/button pattern, using design tokens throughout
+  so it's on-brand rather than a bare centering patch.
+
+**Verified this session (Browser pane, `npm run dev`, no emulators needed
+since the login screen renders before any Firebase call resolves):**
+- `npx tsc --noEmit -p .` — clean, no errors.
+- DOM order inside `<form>`: `LABEL, INPUT, BUTTON` — confirmed via a live
+  `getComputedStyle`/DOM query against the running dev server at
+  `http://localhost:5173/login`, mobile viewport (375×812).
+- `.page`: computed `display:flex`, `alignItems:center`,
+  `justifyContent:center`, `minHeight:812px` (=100dvh at this viewport),
+  `padding:24px` (the `env()` term correctly resolves to `0px` in this
+  desktop-based tool, which has no real device inset to report).
+- `.form`: computed `display:flex`, `flexDirection:column`.
+- Confirmed via `document.styleSheets` that the **actual served CSS rule
+  text** for `.page`'s padding is
+  `calc(env(safe-area-inset-top, 0px) + 24px) ...` etc. — i.e. the `env()`
+  expressions are genuinely present in the shipped CSS, not stripped by the
+  build, so they'll resolve to the real device inset on an actual phone.
+- Confirmed `index.html` still has `viewport-fit=cover` in its viewport
+  meta tag (unchanged, pre-existing from section 7).
+
+**Could not verify this session (tooling limitation, same as noted in
+earlier sessions):**
+- Could not take an actual rendered screenshot in the Browser pane this
+  session (`computer` screenshot action failed: "the Browser pane is not
+  displayed, so the page is not compositing frames") — verification above
+  is DOM/computed-style-based instead of visual.
+- Could not load the **live staging URL**
+  (`https://egm-experience-staging.web.app/login`) in the Browser pane —
+  `navigate` timed out after 300s, the same external-HTTPS-navigation
+  issue noted in the previous session's handover. Deploy correctness was
+  instead confirmed by comparing hashed bundle filenames
+  (`index-BMlDWQAA.js` / `index-DB5uklgw.css`) between the local
+  `web/dist/index.html` and a `curl` of the deployed
+  `https://egm-experience-staging.web.app/` — they match exactly, so the
+  fix is genuinely live.
+- Cannot simulate a **real device's actual safe-area-inset pixel values**
+  or true `display-mode: standalone` rendering in this tooling at all —
+  the reasoning above (viewport-fit=cover is global, so env() behaves
+  identically in both contexts) is sound but not a substitute for the
+  user's own device check.
+- Did not verify the error-message rendering path (wrong pincode →
+  `.error` text) — typed input didn't register in the Browser pane this
+  session (a separate, known `document.hidden`-related input-event quirk
+  in this tooling, not a code issue), and it wasn't part of the bug
+  report's 3 numbered requirements. The `.error` class itself is unchanged
+  in substance from before (just now has a CSS rule instead of none), so
+  this is low-risk, but worth a glance during the user's device check.
+
+**What the user should check on their phone (per their own instruction to
+verify by fully logging out, reinstalling/reopening the PWA):** open the
+installed PWA fresh (not a browser tab) while signed out, and confirm the
+label, pincode input, and Continue button appear as a centered card in the
+middle of the screen, clear of the status bar, in that vertical order.
+
+**Deliberate scope decision, not done:** CLAUDE.md requires the "ISS from
+the Heart" banner + "ISS · 125 Years" logo mark on every screen, and the
+login screen has never had it (this predates this session). Left as-is —
+the bug report was scoped strictly to the 3 numbered layout/positioning
+requirements, not a full redesign. Worth asking the user whether they want
+it added, but not done unilaterally here.
+
+**Files changed:** `web/src/screens/Login.tsx` (modified — added
+`className`s, wrapped in `<main><div className={styles.card}>`),
+`web/src/screens/Login.module.css` (new file). Committed as `1fa337c`,
+pushed to `origin/main`, deployed to staging hosting only (no Cloud
+Functions or Firestore rules changed, so `--only hosting` was sufficient).
 
 ---
 
