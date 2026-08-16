@@ -31,8 +31,26 @@ phase flips**, which are staging-only config changes with nothing to
 commit (the changed file is gitignored by design). Local dev server and
 Firebase emulators were stopped at the end of each round. Staging
 (`egm-experience-staging`) hosting/functions/Firestore rules were
-redeployed **twelve** times total this session with these changes —
+redeployed **thirteen** times total this session with these changes —
 **live now**.
+
+**Shipped this session, ninth round — ✅ built and verified, follow-up
+to round 8 based on the user's own screenshot feedback:** the 3-category
+visual layout from round 8 was reverted — no more separate Start/Mid/
+End sections in the UI, back to a single flat "What to expect" row
+(the unlock-timing *mechanism* is unchanged, this was purely a
+display-layer reversion, `functions/` untouched this round). Added new
+behavior on top: opening a story card now marks it watched
+(`members/{uid}/progress/{cardId}`, reusing `SessionDetail.tsx`'s exact
+existing pattern, no rules change needed) and watched cards visually
+move to the front of the row, so the boundary between watched/unwatched
+makes "what's next" obvious. Verified the reorder is immediate and
+genuinely persists (confirmed via a real page reload, not just
+in-memory state), on both the local emulator and live staging. Hit one
+more real gotcha worth remembering: after redeploying, an already-open
+browser tab needs an actual reload to pick up new code — this project's
+established SPA-navigation workaround for the external-nav-timeout issue
+does **not** refetch the JS bundle. See section 30 (new).
 
 **Shipped this session, eighth round (used Plan Mode — see
 `C:\Users\Natas\.claude\plans\crispy-twirling-hummingbird.md` for the
@@ -40,22 +58,17 @@ full design writeup):** decoupled story cards from agenda sessions
 entirely, reorganizing them into 3 time-gated categories per day (Start
 05:00 / Mid 11:00 / End 16:00, cumulative unlock, server-enforced). New
 `storyCards` Firestore collection, new unlock-threshold logic in
-`functions/src/config.ts`, Home's "What to expect" row restructured
-into 3 category sections with a locked "unlocks at HH:MM" state for
-categories not yet reached. The 3 sessions that used to carry story
-content migrated into Day 1's Start-of-day category (real photos +
-placeholders preserved); every other (day, category) got 1 placeholder
-card so the mechanism is fully exercisable everywhere, not just day 1.
-Also removed real dead code (6 icon components + `activityType.ts`)
-that this change orphaned. Hit and fixed a real gotcha mid-verification:
-`firebase emulators:start` doesn't auto-rebuild functions (that's a
-deploy-only predeploy hook), so the first test run crashed against
-stale compiled JS — rebuilding before each restart fixed it. Fully
-verified end-to-end across all 3 thresholds (individually and combined,
-proving cumulative behavior), on Day 1 and Day 2, and confirmed live on
-staging after deploying. See section 29 (new) — **not yet checked by
-the user on their own device**, since counts/content per category are
-still explicitly placeholder pending what they want authored.
+`functions/src/config.ts` — **this mechanism is still live and unchanged
+by round 9 above**, only its UI presentation changed. The 3 sessions
+that used to carry story content migrated into Day 1's Start-of-day
+category (real photos + placeholders preserved); every other (day,
+category) got 1 placeholder card so the mechanism is fully exercisable
+everywhere, not just day 1. Also removed real dead code (6 icon
+components + `activityType.ts`) that this change orphaned. Hit and
+fixed a real gotcha mid-verification: `firebase emulators:start`
+doesn't auto-rebuild functions (that's a deploy-only predeploy hook),
+so the first test run crashed against stale compiled JS — rebuilding
+before each restart fixed it. See section 29.
 
 **Shipped this session, seventh round — ✅ confirmed by the user, fully
 closed out:** added the user-supplied looping background video to Visit
@@ -2627,6 +2640,96 @@ persist across restarts):
 `web/src/screens/Home.module.css`, `web/src/icons/index.tsx` (removed
 dead code), `web/src/lib/activityType.ts` (deleted), all 6
 `web/src/i18n/*.json`.
+
+---
+
+## 30. Story cards: flattened back to one row + watched-state reordering (2026-08-16 session, follow-up to 29)
+
+**Feedback on section 29, same session:** after seeing the 3-category
+layout on a real screenshot, the user asked for two changes: (1) the
+visual "look and feel must remain the same as before" — no separate
+Start/Mid/End sections shown in the UI at all, just one row under "What
+to expect", same as pre-section-29; the start/mid/end **mechanism**
+(server-side unlock timing) stays exactly as built, they'll just decide
+card-to-category assignment "in the background" going forward — this
+is a **display-layer-only** reversion, nothing in `functions/` changed.
+(2) New behavior: cards the member has already opened should visually
+move to the left, so the boundary between "already watched" and "not
+yet watched" makes it obvious what's next.
+
+**Layout change:** `Home.tsx`'s per-category `.map()` (3 headed
+sections, one `.expectRow` each, a locked "unlocks at HH:MM"
+placeholder for not-yet-unlocked categories) replaced with a single
+flatten step — `data.storyCategories.flatMap((section) => section.cards)`
+— feeding one `.expectRow`, exactly matching the pre-section-29 DOM
+shape. Since a locked category's `cards` array is always `[]` (enforced
+server-side, unchanged), flattening naturally only ever lists what's
+actually available right now — no client-side unlock check needed, and
+nothing about locked categories is shown or hinted at anymore.
+
+**Watched-state, new mechanism:** reused the exact pattern
+`SessionDetail.tsx` already established for session attendance —
+direct client writes to `members/{uid}/progress/{docId}` (no Cloud
+Function, no `firestore.rules` change needed; the existing
+`match /progress/{sessionId} { allow read, write: if isOwner(memberId)
+&& sessionActive(memberId); }` rule already covers any doc ID under
+that subcollection, and session IDs like `day-1-item-01` can never
+collide with story card IDs like `day-1-start-01`). Opening a card
+(`openCard()`) writes `{completedAt: serverTimestamp()}` to
+`progress/{card.id}` if not already watched; a `onSnapshot` on the
+whole `progress` collection (not a single doc, since Home needs every
+card's watched-state at once) keeps a `watchedIds` Set in React state,
+live. The row order is a stable partition —
+`[...watched-in-original-order, ...unwatched-in-original-order]` — so
+watching a card later in the row doesn't reshuffle the rest, it just
+moves that one card into the watched block while everything else keeps
+its relative position.
+
+**Verified — real end-to-end, both locally and on staging:**
+- Local emulator: confirmed single-row layout (no section headers, no
+  locked placeholders) with `NOW_OVERRIDE=17:00` (all 3 real thresholds
+  unlocked → 5 cards in one row, start→mid→end order, matching
+  pre-section-29 visuals exactly).
+- Clicked a card **not** at the front (3rd of 5) — confirmed via the
+  accessibility tree that it moved to the front of the row
+  **immediately**, before even closing the `StoryViewer` dialog (the
+  `onSnapshot` listener picks up Firestore's local-write echo
+  instantly). `StoryViewer` itself opened and behaved identically to
+  before (slide nav, close button).
+- **Confirmed persistence is real, not just local React state**: did a
+  full page reload (not SPA navigation) after closing the dialog —
+  the watched card was still first, proving the Firestore write
+  genuinely landed, not just an optimistic in-memory reorder.
+- Watched a 2nd card (originally 1st in the row) — confirmed it
+  landed as the 2nd item in the watched block (after the
+  already-watched 3rd-original card, before the still-unwatched
+  cards) — i.e. watched cards keep their **original authored order**
+  among themselves, not "most-recently-watched-first". Deliberate
+  choice over a recency-based order: calmer, doesn't reshuffle
+  previously-watched cards relative to each other every time a new one
+  is watched.
+- Day Planning tab reconfirmed unaffected.
+- `tsc --noEmit` clean on both `functions/` and `web/` (no `functions/`
+  changes this round, so no rebuild/redeploy of Cloud Functions or
+  Firestore rules was needed — hosting-only deploy).
+- Deployed to staging; **hit and worked around a real "stale tab"
+  gotcha during this specific verification**: SPA-style navigation
+  (`history.pushState` + `popstate`, the workaround this project has
+  used all session for the external-navigation timeout issue) does
+  **not** pick up a newly deployed JS bundle in an already-open tab —
+  the tab kept showing the OLD 3-category layout after deploy until an
+  actual `location.reload()` (full page reload) was forced. Worth
+  remembering: after any deploy, a tab that was already open needs a
+  real reload, not just a client-side route change, to see the new
+  code. After reloading, re-verified single-row layout and immediate
+  watched-reordering both work correctly on the live staging URL too
+  (real login, pincode `1102`).
+
+**Files changed:** `web/src/screens/Home.tsx`,
+`web/src/screens/Home.module.css`, all 6 `web/src/i18n/*.json` (removed
+the 4 now-dead `storyCategory*` keys added in section 29 — back to 165
+keys each, still matching across all 6). No `functions/` or
+`firestore.rules` changes this round.
 
 ---
 
