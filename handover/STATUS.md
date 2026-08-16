@@ -26,32 +26,32 @@ verification has since happened and passed for all three.
 Everything below is committed and pushed to `origin/main` (latest commit
 to check: run `git log -1` — this doc is updated continuously through
 the session now, not just at the end, so don't assume the hash quoted in
-old prose above is still HEAD) **except section 26**, which is a
-staging-only config + Firestore data fix with nothing to commit (see
-that section — the changed file is gitignored by design). Local dev
-server and Firebase emulators were stopped at the end of each round.
-Staging (`egm-experience-staging`) hosting/functions were redeployed
-seven times total this session with these changes — **live now**.
+old prose above is still HEAD) **except sections 26 and 28's staging
+phase flips**, which are staging-only config changes with nothing to
+commit (the changed file is gitignored by design). Local dev server and
+Firebase emulators were stopped at the end of each round. Staging
+(`egm-experience-staging`) hosting/functions were redeployed **nine**
+times total this session with these changes — **live now, and back to
+its normal "Day 1 live" state** (see below — the countdown-phase flip
+used to check section 28 was reverted once confirmed).
 
-**Shipped this session, seventh round — ⚠ deployed, staging TEMPORARILY
-reconfigured, not yet visually confirmed by the user:** added the
-user-supplied looping background video to Visit Pass's countdown screen
-(autoplay/muted/loop/playsInline, `object-fit: cover`, dark-navy overlay
-+ several card/text color changes so existing content stays legible,
-video only loaded when `phase === "countdown"`). Thoroughly verified via
-real rendering — confirmed the video actually plays and genuinely loops
-(not just that the attributes are set), caught and fixed a real React
-gotcha along the way (the `muted` JSX prop doesn't set the literal HTML
-attribute, which iOS Safari's autoplay gate checks for). Also verified
-the supplied video file has no audio track at all (parsed the actual MP4
-container structure — one `trak`, handler type `vide`, no `soun` track),
-so muting is a belt-and-braces safeguard here, not compensating for an
-actual audio track. **Staging was temporarily flipped from "Day 1 live"
-back to the pre-event countdown phase** so the user can check this on
-their phone — see section 28's bottom two notes for exactly what was
-changed and **the explicit reminder to revert it back to "Day 1 live"
-once they've checked**, since every other tester hitting staging right
-now sees the countdown instead of the agenda until that happens.
+**Shipped this session, seventh round — ✅ confirmed by the user, fully
+closed out:** added the user-supplied looping background video to Visit
+Pass's countdown screen (autoplay/muted/loop/playsInline, `object-fit:
+cover`, dark-navy overlay + several card/text color changes so existing
+content stays legible, video only loaded when `phase === "countdown"`).
+Thoroughly verified via real rendering — confirmed the video actually
+plays and genuinely loops (not just that the attributes are set),
+caught and fixed a real React gotcha along the way (the `muted` JSX prop
+doesn't set the literal HTML attribute, which iOS Safari's autoplay gate
+checks for). Also verified the supplied video file has no audio track at
+all (parsed the actual MP4 container structure — one `trak`, handler
+type `vide`, no `soun` track). Staging was temporarily flipped from "Day
+1 live" to the pre-event countdown phase so the user could check it on
+their phone, they confirmed it ("Super!! It looks amazing!!"), and
+staging was then reverted back to "Day 1 live" and re-confirmed via a
+real browser check. See section 28 for the full timeline — nothing left
+open on this one.
 
 **Shipped this session, sixth round — ✅ confirmed by the user, closed
 out:** a real tester found that losing in Issy the Runner sprays small
@@ -2438,46 +2438,38 @@ be finicky on iOS") can't be tested from this tooling at all — the
 this class of problem, but only a real iPhone can confirm it actually
 autoplays in installed-PWA standalone mode.
 
-**⚠ RESOLVED, same session — staging is TEMPORARILY in countdown phase
-right now:** the user confirmed they want to see it, so
-`functions/.env.egm-experience-staging`'s `EVENT_START_OVERRIDE` was
-changed from `2026-07-30` (past — "Day 1 live") to `2026-09-01` (the
-real event date, future relative to today) and Cloud Functions
-redeployed. **This means staging is currently showing the pre-event
-countdown to every visitor, NOT "Day 1 live" content** — anyone else
-testing right now would see the countdown screen instead of the agenda.
-`EVENT_END_OVERRIDE` (2026-12-31) was left unchanged, so no member
-re-seed was needed this time (unlike section 26's fix — that one
-specifically needed a re-seed because it changed `EVENT_END`, which is
-what `sessionExpiresAt` is derived from at seed time; `EVENT_START` has
-no equivalent stored-per-member field, so flipping it back and forth is
-just a functions redeploy, nothing else).
-
-**Whoever picks this up next: revert this once the user has checked
-the video on their phone.** Change `EVENT_START_OVERRIDE` back to a past
-date (e.g. `2026-07-30T00:00:00+02:00`, what it was before) in
-`functions/.env.egm-experience-staging`, then
-`firebase deploy --only functions --project egm-experience-staging`. Do
-**not** wait indefinitely for explicit confirmation if the user has
-clearly moved on to other work without mentioning it — ask, don't just
-assume either way.
-
-**Could not get a final live-browser visual re-check on staging itself
-this round** — the Browser pane's external-HTTPS-navigation issue (noted
-in earlier sessions too) came back mid-verification: `navigate` and even
-a same-tab `location.reload()` both hung for 300s against
-`egm-experience-staging.web.app` specifically, while a same-origin
-`localhost:5173` tab responded instantly in the same moment — confirming
-it's connectivity to the external site, not the tool itself, that's
-stuck. Relying instead on: (a) the identical code already fully verified
-locally via emulator (real playing/looping video, all colors/contrast
-confirmed via computed styles — see above), (b) a direct `curl` against
-the redeployed staging `login` function succeeding, and (c) the deploy
-log explicitly confirming `Loaded environment variables from
-functions\.env.egm-experience-staging` with the new date. Staging should
-be showing the countdown + video correctly now — the user checking on
-their own phone is the actual real-device confirmation this needs
-anyway.
+**✅ RESOLVED — fully closed out, same session.** Timeline:
+1. User confirmed they wanted to see it on their phone.
+   `functions/.env.egm-experience-staging`'s `EVENT_START_OVERRIDE` was
+   changed from `2026-07-30` (past — "Day 1 live") to `2026-09-01` (the
+   real event date, future relative to today) and Cloud Functions
+   redeployed — this temporarily made staging show the pre-event
+   countdown to every visitor, not "Day 1 live" content.
+   `EVENT_END_OVERRIDE` (2026-12-31) was left unchanged, so no member
+   re-seed was needed this time (unlike section 26's fix — that one
+   specifically needed a re-seed because it changed `EVENT_END`, which
+   is what `sessionExpiresAt` is derived from at seed time; `EVENT_START`
+   has no equivalent stored-per-member field).
+2. Could not get a final live-browser visual re-check on staging itself
+   at that point — the Browser pane's external-HTTPS-navigation issue
+   (noted in earlier sessions too) came back mid-verification: `navigate`
+   and even a same-tab `location.reload()` both hung for 300s against
+   `egm-experience-staging.web.app` specifically, while a same-origin
+   `localhost:5173` tab responded instantly in the same moment,
+   confirming it was connectivity to the external site, not the tool
+   itself. Relied instead on the identical code already fully verified
+   locally via emulator, a direct `curl` against the redeployed `login`
+   function succeeding, and the deploy log confirming the new env values
+   loaded — then had the user check on their own real phone, which is
+   the verification that actually matters here.
+3. **User confirmed on their phone: "Super!! It looks amazing!!"**
+4. `EVENT_START_OVERRIDE` reverted back to `2026-07-30T00:00:00+02:00`
+   and Cloud Functions redeployed again. Confirmed via `curl` (login
+   still succeeds) and a real browser check (fresh tab, real navigation
+   — the external-navigation issue had cleared by this point — showing
+   "VALID / 1, 2, 3 September / Enter my day →", i.e. the ticket/barcode
+   view, not the countdown) that staging is genuinely back to "Day 1
+   live" for everyone. No open items remain from this round.
 
 **Files changed:** `web/src/screens/VisitPass.tsx`,
 `web/src/screens/VisitPass.module.css`,
