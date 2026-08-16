@@ -39,9 +39,6 @@ type SessionEntry = {
   dayId: string;
   time: string; // HH:MM, Europe/Amsterdam
   title: LocalizedText;
-  // Instagram-Story-style "What to expect" slides — optional, most items
-  // don't have any yet (real photos/copy land later, per item).
-  story?: StorySlide[];
   // Personalized sub-schedule, keyed by memberId — only the Day 1 "Walk the
   // Floor" item has this today. Each member walks the same stops, in their
   // own order.
@@ -52,8 +49,20 @@ type SessionEntry = {
   excludeMembers?: string[];
 };
 
+// Instagram-Story-style "What to expect" cards -- independent of sessions,
+// grouped into 3 time-gated categories per day (see
+// functions/src/config.ts's storyUnlockThresholds). Order within a
+// (dayId, category) pair is array order in agenda-draft.json.
+type StoryCardEntry = {
+  dayId: string;
+  category: "start" | "mid" | "end";
+  title: LocalizedText;
+  slides: StorySlide[];
+};
+
 const days = agendaDraft.days as DayEntry[];
 const sessions = agendaDraft.sessions as SessionEntry[];
+const storyCards = agendaDraft.storyCards as StoryCardEntry[];
 
 function dayOf(session: SessionEntry): DayEntry {
   const day = days.find((d) => d.dayId === session.dayId);
@@ -93,12 +102,19 @@ async function clearExistingSessions(db: FirebaseFirestore.Firestore) {
   if (snap.size > 0) console.log(`Cleared ${snap.size} existing session doc(s).`);
 }
 
+async function clearExistingStoryCards(db: FirebaseFirestore.Firestore) {
+  const snap = await db.collection("storyCards").get();
+  await Promise.all(snap.docs.map((d) => d.ref.delete()));
+  if (snap.size > 0) console.log(`Cleared ${snap.size} existing story card doc(s).`);
+}
+
 async function seed() {
   const db = getFirestore();
 
   console.log(agendaDraft._status);
 
   await clearExistingSessions(db);
+  await clearExistingStoryCards(db);
 
   for (const day of days) {
     await db.collection("days").doc(day.dayId).set(
@@ -131,7 +147,6 @@ async function seed() {
           title: session.title,
           startTime: Timestamp.fromDate(startTimeFor(session)),
           materials: [],
-          story: session.story ?? [],
           personalizedStops: personalizedStopsFor(session),
           excludeMembers: session.excludeMembers ?? [],
           updatedAt: FieldValue.serverTimestamp(),
@@ -139,6 +154,33 @@ async function seed() {
         { merge: true }
       );
     console.log(`Seeded ${sessionId} — ${session.time} ${session.title.en}`);
+  }
+
+  // Deterministic doc IDs (dayId + category + index within that pair) —
+  // same reasoning as sessions above.
+  const perCategoryCount = new Map<string, number>();
+  for (const card of storyCards) {
+    const key = `${card.dayId}:${card.category}`;
+    const index = perCategoryCount.get(key) ?? 0;
+    perCategoryCount.set(key, index + 1);
+    const order = index + 1;
+    const cardId = `${card.dayId}-${card.category}-${String(order).padStart(2, "0")}`;
+
+    await db
+      .collection("storyCards")
+      .doc(cardId)
+      .set(
+        {
+          dayId: card.dayId,
+          category: card.category,
+          order,
+          title: card.title,
+          slides: card.slides,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+    console.log(`Seeded ${cardId} — ${card.title.en}`);
   }
 
   console.log("Done. This is DRAFT/CONCEPT agenda content — see agenda-draft.json to update.");

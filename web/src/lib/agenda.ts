@@ -49,11 +49,25 @@ export type Session = {
   startTime: string; // ISO
   endTime?: string; // ISO
   materials: SessionMaterial[];
-  story: StorySlide[];
   personalSchedule?: PersonalStop[];
 };
 
 export type NextDayPreview = { time: string; title: LocalizedText };
+
+// Independent of sessions — the "What to expect" story viewer is now
+// organized into 3 time-gated categories per day rather than one card per
+// session. See functions/src/config.ts's storyUnlockThresholds for the
+// 05:00/11:00/16:00 unlock times this mirrors.
+export type StoryCategory = "start" | "mid" | "end";
+
+export type StoryCard = { id: string; title: LocalizedText; slides: StorySlide[] };
+
+export type StoryCategorySection = {
+  category: StoryCategory;
+  unlocksAt: string; // ISO
+  unlocked: boolean;
+  cards: StoryCard[]; // always [] while unlocked is false — never sent early
+};
 
 export type TodayResult =
   | { phase: "countdown"; eventStart: string; teaser: string | null; eventDates: string[] }
@@ -67,4 +81,5 @@ export type TodayResult =
       tomorrowTeaser: string | null;
       nextDayPreview: NextDayPreview | null;
       eventDates: string[];
+      storyCategories: StoryCategorySection[]; // always 3 entries, start/mid/end order
     };

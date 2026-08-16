@@ -1,5 +1,4 @@
 import type { ReactNode, SVGProps } from "react";
-import type { ActivityType } from "../lib/activityType";
 
 export type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -66,68 +65,6 @@ export function GamepadIcon(props: IconProps) {
       <path d="M8.3 10.2v3M6.8 11.7h3" />
       <circle cx="16" cy="10.7" r="0.8" fill="currentColor" stroke="none" />
       <circle cx="18" cy="12.7" r="0.8" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-// --- Session/activity type icons ----------------------------------------
-
-export function TravelIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M3 15.5 20 8c1-.45 1.6.5.8 1.2L15 14l.9 5.3-2.1 1-2-4.7-3 1.9.3 2.3-1.5.7-1-3-3-1 .7-1.5 2.3.3 1.9-3Z" />
-    </svg>
-  );
-}
-
-export function WelcomeIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <rect x="4.5" y="3.5" width="9" height="17" rx="1.5" />
-      <circle cx="10.8" cy="12" r="0.9" fill="currentColor" stroke="none" />
-      <path d="M15.5 8.5 19.5 12l-4 3.5" />
-      <path d="M13.5 12h6" />
-    </svg>
-  );
-}
-
-export function TourIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M12 21s6.5-6.1 6.5-11A6.5 6.5 0 0 0 5.5 10c0 4.9 6.5 11 6.5 11Z" />
-      <circle cx="12" cy="10" r="2.3" />
-    </svg>
-  );
-}
-
-export function PresentationIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <rect x="3" y="4.5" width="18" height="11" rx="2" />
-      <path d="M9 20h6M12 15.5V20" />
-      <path d="M6.5 12.5l2.7-3 2.3 2 3-3.5" />
-    </svg>
-  );
-}
-
-export function LunchIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M7 3v6a2 2 0 0 0 4 0V3" />
-      <path d="M9 9v12" />
-      <path d="M16 3c-1.5 0-2.5 1.6-2.5 4s1 4 2.5 4" />
-      <path d="M16 3v18" />
-    </svg>
-  );
-}
-
-export function MeetingIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <circle cx="9" cy="8.5" r="2.6" />
-      <circle cx="16" cy="9.5" r="2.1" />
-      <path d="M3.8 19c.4-3 2.6-5 5.2-5s4.8 2 5.2 5" />
-      <path d="M14.7 14.3c2 .2 3.6 2 3.9 4.7" />
     </svg>
   );
 }
@@ -243,16 +180,6 @@ export function MoonIcon(props: IconProps) {
     </svg>
   );
 }
-
-export const ACTIVITY_ICONS: Record<ActivityType, (props: IconProps) => ReturnType<typeof RobotIcon>> = {
-  travel: TravelIcon,
-  welcome: WelcomeIcon,
-  tour: TourIcon,
-  presentation: PresentationIcon,
-  lunch: LunchIcon,
-  meeting: MeetingIcon,
-  generic: SparkleIcon,
-};
 
 // A small wrapper that plays a gentle CSS animation around any icon — the
 // "lightweight animated SVG" alternative called out in the brief instead of

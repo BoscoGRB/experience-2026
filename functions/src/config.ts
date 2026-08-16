@@ -48,7 +48,7 @@ export function now(): number {
 
 export type DayNumber = 1 | 2 | 3;
 
-interface DayBoundary {
+export interface DayBoundary {
   dayNumber: DayNumber;
   dayId: string;
   start: Date;
@@ -83,3 +83,25 @@ export function resolveDay(now: number): DayBoundary | undefined {
 // non-agenda screens should never call getToday or otherwise depend on
 // resolveDay, so a day rollover can't interrupt something already in
 // progress there.
+
+export type StoryCategory = "start" | "mid" | "end";
+
+const STORY_CATEGORY_HOURS: Record<StoryCategory, number> = { start: 5, mid: 11, end: 16 };
+
+// Story cards unlock progressively within a single event day, independent
+// of which session (if any) they're related to. Cumulative by construction
+// rather than by special-casing: thresholds are strictly increasing, so
+// "now is past the end threshold" already implies "now is past start/mid
+// too" — the caller just checks each category against its own threshold.
+// Derived from boundary.start (always local midnight, Europe/Amsterdam —
+// true in production and in the emulator/staging override convention,
+// which always sets EVENT_START_OVERRIDE to a midnight literal) rather
+// than hardcoding 9 more literal per-day dates.
+export function storyUnlockThresholds(boundary: DayBoundary): Record<StoryCategory, number> {
+  const midnight = boundary.start.getTime();
+  return {
+    start: midnight + STORY_CATEGORY_HOURS.start * 3_600_000,
+    mid: midnight + STORY_CATEGORY_HOURS.mid * 3_600_000,
+    end: midnight + STORY_CATEGORY_HOURS.end * 3_600_000,
+  };
+}

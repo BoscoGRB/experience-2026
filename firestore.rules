@@ -51,6 +51,13 @@ service cloud.firestore {
     match /sessions/{sessionId} {
       allow read, write: if false;
     }
+    // Story cards (the Instagram-Story-style "What to expect" viewer) are
+    // independent of sessions but gated the same way — category unlock
+    // times (05:00/11:00/16:00) depend on the server's clock, so no direct
+    // client read either. Only getToday() (Admin SDK) ever reads this.
+    match /storyCards/{cardId} {
+      allow read, write: if false;
+    }
 
     // Q&A recap logs (logistics + content Issy). Written only by the Issy
     // Cloud Function after anonymizing/scoping the entry; a member may

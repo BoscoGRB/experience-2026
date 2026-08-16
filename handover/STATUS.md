@@ -30,10 +30,32 @@ old prose above is still HEAD) **except sections 26 and 28's staging
 phase flips**, which are staging-only config changes with nothing to
 commit (the changed file is gitignored by design). Local dev server and
 Firebase emulators were stopped at the end of each round. Staging
-(`egm-experience-staging`) hosting/functions were redeployed **nine**
-times total this session with these changes — **live now, and back to
-its normal "Day 1 live" state** (see below — the countdown-phase flip
-used to check section 28 was reverted once confirmed).
+(`egm-experience-staging`) hosting/functions/Firestore rules were
+redeployed **twelve** times total this session with these changes —
+**live now**.
+
+**Shipped this session, eighth round (used Plan Mode — see
+`C:\Users\Natas\.claude\plans\crispy-twirling-hummingbird.md` for the
+full design writeup):** decoupled story cards from agenda sessions
+entirely, reorganizing them into 3 time-gated categories per day (Start
+05:00 / Mid 11:00 / End 16:00, cumulative unlock, server-enforced). New
+`storyCards` Firestore collection, new unlock-threshold logic in
+`functions/src/config.ts`, Home's "What to expect" row restructured
+into 3 category sections with a locked "unlocks at HH:MM" state for
+categories not yet reached. The 3 sessions that used to carry story
+content migrated into Day 1's Start-of-day category (real photos +
+placeholders preserved); every other (day, category) got 1 placeholder
+card so the mechanism is fully exercisable everywhere, not just day 1.
+Also removed real dead code (6 icon components + `activityType.ts`)
+that this change orphaned. Hit and fixed a real gotcha mid-verification:
+`firebase emulators:start` doesn't auto-rebuild functions (that's a
+deploy-only predeploy hook), so the first test run crashed against
+stale compiled JS — rebuilding before each restart fixed it. Fully
+verified end-to-end across all 3 thresholds (individually and combined,
+proving cumulative behavior), on Day 1 and Day 2, and confirmed live on
+staging after deploying. See section 29 (new) — **not yet checked by
+the user on their own device**, since counts/content per category are
+still explicitly placeholder pending what they want authored.
 
 **Shipped this session, seventh round — ✅ confirmed by the user, fully
 closed out:** added the user-supplied looping background video to Visit
@@ -2475,6 +2497,136 @@ autoplays in installed-PWA standalone mode.
 `web/src/screens/VisitPass.module.css`,
 `web/src/components/Countdown.module.css`,
 `web/src/assets/countdown-bg-orange.mp4` (new binary asset, 6.4MB).
+
+---
+
+## 29. Story cards decoupled from agenda sessions into 3 time-gated categories (2026-08-16 session)
+
+**Ask:** story cards (the Instagram-Stories-style photo/caption viewer,
+previously one card per agenda session that happened to carry a `story`
+field) were restructured into 3 independent categories per event day —
+**Start of day** (unlocks 05:00), **Mid-day** (11:00), **End of day**
+(16:00), cumulative (by 16:00 all 3 categories are visible). Exact card
+counts per category are explicitly undecided — this session built the
+mechanism with placeholder content, real content to follow.
+
+**Two decisions confirmed with the user before implementing** (see the
+plan file this session used, `C:\Users\Natas\.claude\plans\crispy-
+twirling-hummingbird.md`, for the full writeup): (1) this **replaces**
+Home's "What to expect" row entirely — the full agenda stays reachable
+on the Day Planning tab regardless; (2) the 3 sessions that had `story`
+content before this (Day 1, 11:15–11:30: "Arrival ISS HQ NL" real
+photos + 2 placeholder-only) **migrated into Day 1's Start-of-day
+category**, keeping their original titles/content.
+
+**Data model — new `storyCards` Firestore collection**, flat top-level
+(matches `sessions`' convention: a `dayId` field, not a subcollection),
+doc ID `${dayId}-${category}-${order}` (e.g. `day-1-start-01`):
+`{dayId, category: "start"|"mid"|"end", order, title, slides, updatedAt}`.
+Security rule identical to `days`/`sessions` (`allow read, write: if
+false` — only `getToday` ever reads it, via the Admin SDK).
+
+**Server-side unlock logic** (`functions/src/config.ts`): new
+`storyUnlockThresholds(boundary)` derives each day's 05:00/11:00/16:00
+as plain ms arithmetic off `boundary.start` (always local midnight,
+Europe/Amsterdam — true in production and in the emulator/staging
+override convention) — no new hardcoded date literals, no timezone
+library. Cumulative behavior falls out for free: thresholds are strictly
+increasing, so checking each category independently against its own
+threshold already means "past end ⇒ past mid and start too", no
+special-case OR-ing needed. `DayBoundary` is now exported (was
+previously module-private) so `agenda.ts` can type against it.
+`functions/src/agenda.ts`'s `getToday` fetches today's `storyCards`,
+groups by category, sorts by `order`, and returns a fixed 3-entry
+`storyCategories` array — locked categories still report `unlocksAt`
+(so the client can show "unlocks at HH:MM") but always `cards: []`,
+same minimal-disclosure shape `nextDayPreview` already uses for
+tomorrow's teaser. `Session`/`SessionDoc` no longer carry a `story`
+field at all — grepped every reference project-wide first to confirm
+only `Home.tsx` and `serializeSession` ever read it, so the removal was
+safe.
+
+**Seed data**: extended `seedAgenda.ts` (not a new script — same
+Admin SDK init, same `"seed"` composite, same wipe-then-reseed
+idempotency pattern via a new `clearExistingStoryCards()`) and
+`agenda-draft.json` gained a top-level `"storyCards"` array. Migrated
+the 3 existing stories into `day-1/start`; added 1 placeholder card
+(`/placeholders/story-placeholder.svg` + "Coming soon" title/text,
+same convention as existing placeholder content) to every other
+(day, category) pair — `day-1/mid`, `day-1/end`, and all 3 categories
+on `day-2`/`day-3` — so the mechanism is fully testable/demoable across
+every day, not just day 1.
+
+**Client**: `web/src/lib/agenda.ts` gained `StoryCategory`, `StoryCard`,
+`StoryCategorySection` types and `TodayResult`'s `"live"` variant gained
+`storyCategories`; `Session.story` removed. `web/src/components/
+StoryViewer.tsx` needed **zero changes** — it was already fully
+decoupled from `Session` (`{slides, title, onClose}` only).
+`web/src/screens/Home.tsx`'s "What to expect" block now maps over
+`data.storyCategories` instead of `data.sessions`: locked categories
+show a quiet, non-interactive "unlocks at HH:MM" placeholder (reusing
+`.nextDayHeadsUp`'s muted/italic/dashed visual language); an unlocked
+category with zero cards (any day/category with nothing authored past
+the placeholders) is hidden entirely rather than shown as an empty
+section.
+
+**Dead-code cleanup, caused directly by this change**: `ACTIVITY_ICONS`
+(session-title-based icon inference) and its 6 backing icon components
+(`TravelIcon`/`WelcomeIcon`/`TourIcon`/`PresentationIcon`/`LunchIcon`/
+`MeetingIcon`) plus the whole `web/src/lib/activityType.ts` file were
+Home.tsx's only consumer — confirmed via grep after the restructure,
+then removed rather than left as orphaned dead code. Story cards now
+use the existing generic `SparkleIcon` as their no-photo-yet fallback
+face (same icon `ACTIVITY_ICONS.generic` already pointed to).
+
+**i18n**: 4 new keys (`storyCategoryStart`/`Mid`/`End`,
+`storyCategoryLocked` with a `{time}` placeholder) added to all 6
+language files — verified all 6 still have exactly matching key counts
+(169 each) after the edit.
+
+**Verified — real end-to-end, not just code inspection**, via the local
+emulator, restarting with a different `NOW_OVERRIDE` for each threshold
+(re-seeding after each restart, since the Firestore emulator doesn't
+persist across restarts):
+- Hit a **real crash on the first attempt** (`Cannot read properties of
+  undefined (reading 'map')` in Home.tsx) — `firebase emulators:start`
+  does **not** auto-run the functions build step (that's a
+  `predeploy` hook, `deploy`-only), so the emulator was serving stale
+  pre-change compiled JS. Fixed by explicitly `npm run build` before
+  every subsequent emulator start — worth remembering for next time
+  this trips someone up again.
+- `04:00` (before all thresholds): all 3 categories correctly locked,
+  each with the correct "unlocks at" time.
+- `06:00`: **only Start unlocked** — all 3 migrated cards render
+  correctly (confirmed via the accessibility tree: the real-photo
+  "Arrival ISS HQ NL" card has no visible label, per the by-design
+  photo-only face, but a correct `aria-label`; the 2 placeholder cards
+  show their titles). Opened both the real-photo card and a placeholder
+  card through `StoryViewer` — both work identically to before
+  (slide nav, correct title, close button).
+- `12:00`: Start+Mid unlocked, End still locked.
+- `17:00`: **all 3 unlocked simultaneously** — concrete proof of
+  cumulative behavior, not just each threshold working in isolation.
+- Day Planning tab confirmed unaffected throughout — the 3 migrated
+  sessions render as plain time+title rows, no story UI (never had any).
+- Spot-checked `DAY_NUMBER_OVERRIDE=2`: Start+Mid unlocked, End locked,
+  using day 2's own placeholder cards and its own boundary — confirms
+  the mechanism isn't accidentally day-1-specific.
+- `tsc --noEmit` clean on both `functions/` and `web/` throughout.
+- Deployed to staging (Firestore rules, functions, re-seeded agenda,
+  hosting) and re-verified live on the actual staging URL: logged in
+  for real (pincode `1101`), confirmed Home shows all 3 categories
+  unlocked (staging's simulated day is far enough past 2026-07-30 that
+  every threshold has passed) with the correct cards, and confirmed Day
+  Planning is unaffected there too. Deployed bundle hash confirmed
+  matching via `curl`.
+
+**Files changed:** `functions/src/config.ts`, `functions/src/agenda.ts`,
+`functions/scripts/seedAgenda.ts`, `functions/scripts/agenda-draft.json`,
+`firestore.rules`, `web/src/lib/agenda.ts`, `web/src/screens/Home.tsx`,
+`web/src/screens/Home.module.css`, `web/src/icons/index.tsx` (removed
+dead code), `web/src/lib/activityType.ts` (deleted), all 6
+`web/src/i18n/*.json`.
 
 ---
 

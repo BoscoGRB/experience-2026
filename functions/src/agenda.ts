@@ -1,6 +1,15 @@
 import { getFirestore, Timestamp, type DocumentSnapshot } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { DAY_BOUNDARIES, EVENT_END, EVENT_START, now as getNow, resolveDay } from "./config";
+import {
+  DAY_BOUNDARIES,
+  EVENT_END,
+  EVENT_START,
+  now as getNow,
+  resolveDay,
+  storyUnlockThresholds,
+  type DayBoundary,
+  type StoryCategory,
+} from "./config";
 
 interface SessionMaterial {
   type: "link" | "text";
@@ -10,9 +19,9 @@ interface SessionMaterial {
 }
 
 // The Instagram-Story-style "What to expect" viewer on Home. Ordered,
-// mixed-type slides per session item — image (full-bleed photo) or text
-// (short caption). Optional/defaults to [] since most items don't have
-// story content yet (real photos/copy land later, per item).
+// mixed-type slides per story card — image (full-bleed photo) or text
+// (short caption). Story cards are their own content (see StoryCardDoc),
+// independent of agenda sessions.
 export type StorySlide =
   | { type: "image"; url: string; alt?: string; caption?: { heading: string; body?: string } }
   | { type: "text"; body: string };
@@ -42,7 +51,6 @@ interface SessionDoc {
   startTime: Timestamp;
   endTime?: Timestamp;
   materials: SessionMaterial[];
-  story?: StorySlide[];
   // Used only by the Day 1 "Personalized Walk the Floor" item, where every
   // member walks the same stops in their own order — keyed by memberId so
   // the whole map can live on one shared session doc without ever being
@@ -60,6 +68,14 @@ interface SessionDoc {
   excludeMembers?: string[];
 }
 
+interface StoryCardDoc {
+  dayId: string;
+  category: StoryCategory;
+  order: number;
+  title: LocalizedText;
+  slides: StorySlide[];
+}
+
 // description/host/location/endTime are all optional — the current draft
 // agenda only has time + title (materials/location/etc. land later as
 // "story content"), so nothing here can assume they're set.
@@ -74,7 +90,6 @@ function serializeSession(id: string, data: SessionDoc, memberId: string) {
     startTime: data.startTime.toDate().toISOString(),
     endTime: data.endTime ? data.endTime.toDate().toISOString() : undefined,
     materials: data.materials ?? [],
-    story: data.story ?? [],
     personalSchedule: personalStops?.map((s) => ({
       stop: s.stop,
       startTime: s.startTime.toDate().toISOString(),
@@ -92,6 +107,36 @@ async function fetchAllDayDocs(db: FirebaseFirestore.Firestore): Promise<Documen
 
 function eventDatesFrom(dayDocs: DocumentSnapshot[]): string[] {
   return dayDocs.map((d) => (d.data()?.date as string | undefined) ?? "");
+}
+
+const CATEGORY_ORDER: StoryCategory[] = ["start", "mid", "end"];
+
+// Story cards are independent of sessions — grouped by category, sorted by
+// `order` within each, and gated by that category's unlock threshold for
+// today. A locked category still reports when it unlocks (so the client
+// can show "unlocks at HH:MM") but never its cards — same
+// minimal-disclosure shape as nextDayPreview below for tomorrow's teaser.
+async function fetchStoryCategories(db: FirebaseFirestore.Firestore, boundary: DayBoundary, nowMs: number) {
+  const snap = await db.collection("storyCards").where("dayId", "==", boundary.dayId).get();
+  const cardsByCategory = new Map<StoryCategory, Array<{ id: string; order: number; title: LocalizedText; slides: StorySlide[] }>>();
+  for (const doc of snap.docs) {
+    const data = doc.data() as StoryCardDoc;
+    const list = cardsByCategory.get(data.category) ?? [];
+    list.push({ id: doc.id, order: data.order, title: data.title, slides: data.slides ?? [] });
+    cardsByCategory.set(data.category, list);
+  }
+  for (const list of cardsByCategory.values()) list.sort((a, b) => a.order - b.order);
+
+  const thresholds = storyUnlockThresholds(boundary);
+  return CATEGORY_ORDER.map((category) => {
+    const unlocked = nowMs >= thresholds[category];
+    return {
+      category,
+      unlocksAt: new Date(thresholds[category]).toISOString(),
+      unlocked,
+      cards: unlocked ? (cardsByCategory.get(category) ?? []).map(({ id, title, slides }) => ({ id, title, slides })) : [],
+    };
+  });
 }
 
 // "In progress", not "next upcoming" — a session counts as current from its
@@ -161,6 +206,8 @@ export const getToday = onCall(async (request) => {
     .map((d) => serializeSession(d.id, d.data() as SessionDoc, request.auth!.uid))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
+  const storyCategories = await fetchStoryCategories(db, boundary, now);
+
   const nextBoundary = DAY_BOUNDARIES.find((d) => d.dayNumber === boundary.dayNumber + 1);
   const nextDayDoc = nextBoundary ? dayDocs[nextBoundary.dayNumber - 1] : null;
 
@@ -197,5 +244,6 @@ export const getToday = onCall(async (request) => {
     tomorrowTeaser: (nextDayDoc?.data()?.teaser as string | undefined) ?? null,
     nextDayPreview,
     eventDates,
+    storyCategories,
   };
 });
