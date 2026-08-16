@@ -11,6 +11,44 @@
   box-sizing: border-box;
 }
 
+/* Countdown-phase-only background video (see VisitPass.tsx -- rendered
+   only while data.phase === "countdown", so the <video> never even
+   enters the DOM, and its src is never fetched, outside that phase).
+   position: fixed rather than absolute so it always fills the actual
+   viewport regardless of .page's own height/scroll, and doesn't need
+   .page to become a positioned ancestor. */
+.bgVideo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Dark-navy tint (the brand's own dark blue, not plain black) rather
+   than a stronger flat overlay -- keeps the video's own orange grade
+   reading as a glow instead of being washed to grey, while still giving
+   every plain-text element that floats directly over it (.brand,
+   .eyebrow) enough contrast. Tuned by eye against the actual footage;
+   adjust this one value first if legibility still isn't enough on a
+   real device. */
+.bgVideoOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(3, 0, 55, 0.42);
+  pointer-events: none;
+}
+
+/* Everything else in .page (topBar, header block, card, sign-out link)
+   stacks above the fixed video + overlay. */
+.content {
+  position: relative;
+  z-index: 2;
+}
+
 .topBar {
   display: flex;
   align-items: center;
@@ -27,6 +65,13 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--color-ink-muted);
+}
+
+/* var(--color-ink-muted) is a mid-grey tuned for the light page
+   background -- too low-contrast once that background is a video, so the
+   countdown phase swaps it for a light tone instead. */
+.brandOnVideo {
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .brandDot {
@@ -102,6 +147,10 @@
   margin: 0 0 10px;
 }
 
+.eyebrowOnVideo {
+  color: rgba(255, 255, 255, 0.75);
+}
+
 /* Layered shadow for a "lifted off the page" feel: a light inset top edge
    (paper highlight) + a dark inset bottom edge (paper thickness) + a tight
    contact shadow + a large soft ambient shadow further out. */
@@ -116,6 +165,16 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.12),
     0 3px 6px rgba(3, 0, 55, 0.2),
     0 32px 55px -14px rgba(3, 0, 55, 0.4);
+}
+
+/* .card's own opaque fill would otherwise sit directly behind
+   .cardBottom and block the video from ever showing through it, no
+   matter how transparent .cardBottom itself is made -- this is what
+   actually lets the countdown section reveal the video behind it. The
+   box-shadow above still applies (it's a separate layer, not tied to
+   background opacity), so the card keeps its "lifted off the page" look. */
+.cardOnVideo {
+  background: transparent;
 }
 
 :global([data-theme="dark"]) .card {
@@ -171,6 +230,14 @@
   right: -13px;
 }
 
+/* var(--color-bg) is meant to match the page background showing through
+   the "punched hole" -- once that background is a video, a light dot
+   would look like a stray bug rather than part of the ticket, so this
+   matches .cardBottomOnVideo's tone instead. */
+.notchOnVideo {
+  background: rgba(3, 0, 55, 0.48);
+}
+
 .dashedLine {
   position: absolute;
   left: 0;
@@ -179,12 +246,24 @@
   border-top: 2px dashed rgba(3, 0, 55, 0.22);
 }
 
+.dashedLineOnVideo {
+  border-top-color: rgba(255, 255, 255, 0.28);
+}
+
 /* The whole stub section is a warm cream (Sand), deliberately distinct from
    the cardTop gradient above — that contrast is what reads as "ticket."
    Fixed regardless of theme, like cardTop. */
 .cardBottom {
   padding: 20px 22px 22px;
   background: var(--brand-sand);
+}
+
+/* Countdown-phase-only, applied together with .cardOnVideo above so the
+   video shows through. Dark-navy translucent rather than plain black to
+   stay on-brand and let the video's own orange grade read as a glow
+   through it, not get washed to grey. */
+.cardBottomOnVideo {
+  background: rgba(3, 0, 55, 0.48);
 }
 
 .dateRow {
@@ -265,20 +344,23 @@
   padding: 8px 0 4px;
 }
 
+/* This section only ever renders on top of .cardBottomOnVideo's dark
+   translucent background (see VisitPass.tsx -- .countdownHero is
+   exclusively the pre-event branch), so these colors are light,
+   unconditionally, rather than needing a second "on video" variant. */
 .countdownHeroLabel {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgba(3, 0, 55, 0.6);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .countdownHeroDates {
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 0.85rem;
-  color: var(--brand-dark-navy);
-  opacity: 0.75;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .signOutButton {

@@ -30,8 +30,27 @@ old prose above is still HEAD) **except section 26**, which is a
 staging-only config + Firestore data fix with nothing to commit (see
 that section — the changed file is gitignored by design). Local dev
 server and Firebase emulators were stopped at the end of each round.
-Staging (`egm-experience-staging`) hosting/functions were redeployed six
-times total this session with these changes — **live now**.
+Staging (`egm-experience-staging`) hosting/functions were redeployed
+seven times total this session with these changes — **live now**.
+
+**Shipped this session, seventh round — ⚠ needs a decision from the
+user before it can actually be seen:** added the user-supplied looping
+background video to Visit Pass's countdown screen (autoplay/muted/loop/
+playsInline, `object-fit: cover`, dark-navy overlay + several card/text
+color changes so existing content stays legible, video only loaded when
+`phase === "countdown"`). Thoroughly verified via real rendering —
+confirmed the video actually plays and genuinely loops (not just that
+the attributes are set), caught and fixed a real React gotcha along the
+way (the `muted` JSX prop doesn't set the literal HTML attribute, which
+iOS Safari's autoplay gate checks for). **But staging is currently
+locked into "Day 1 live" phase (section 26), so the countdown phase —
+and therefore this video — isn't reachable on the live staging URL at
+all right now.** Deployed anyway (safe, dormant until that phase is
+reachable); asked the user whether to temporarily flip staging's
+simulated date to let them actually see it. See section 28 (new) — this
+is the one item this session that's implemented and deployed but
+**not yet visually confirmed by the user**, unlike everything else
+below.
 
 **Shipped this session, sixth round — ✅ confirmed by the user, closed
 out:** a real tester found that losing in Issy the Runner sprays small
@@ -2286,6 +2305,156 @@ convention on its own, not particle-based, not raised as an issue.
   and approved great job." No longer an open item.
 
 **Files changed:** `web/src/screens/IssyRunner.tsx` only.
+
+---
+
+## 28. Looping background video on Visit Pass's countdown screen (2026-08-16 session)
+
+**Ask:** the user supplied `countdown_bg_orange.mp4` (18s, 720×1280
+portrait, H.264, no audio, already orange-color-graded) and asked for it
+as a full-screen, autoplaying, looping, muted background specifically on
+"the countdown screen" — with existing content still legible on top,
+`object-fit: cover`, and PWA-sensible loading.
+
+**Scope clarification asked up front:** this app has two distinct
+countdown views (Home's small inline countdown inside `ScreenHeader`,
+and Visit Pass's large "hero" countdown card) and neither was previously
+a dedicated full-viewport screen. Asked the user which one; they picked
+**Visit Pass** (matches this project's own code comment: `Countdown.tsx`
+calls "hero" the variant "used on Visit Pass, where the countdown is the
+whole point of the screen") and confirmed the video should sit behind
+the **entire page** (top bar, ISS banner, language switcher, the ticket
+card itself) rather than just the small countdown card section.
+
+**Implementation, `web/src/screens/VisitPass.tsx` /
+`VisitPass.module.css`:**
+- Video file copied to `web/src/assets/countdown-bg-orange.mp4`
+  (kebab-case, matching this project's asset-naming convention).
+  Imported like the existing PNG assets — Vite's default
+  `assetsInlineLimit` (4KB) means a 6.4MB file is never inlined into the
+  JS bundle; it's copied to `dist/assets/` as its own
+  content-hashed file and only referenced by URL (confirmed in the
+  actual build output: JS bundle grew by ~1KB, not 6.4MB; the video
+  shipped as a separate `countdown-bg-orange-CSzGEh7g.mp4`).
+- `<video>` + a `.bgVideoOverlay` tint div are **only rendered when
+  `data.phase === "countdown"`** — outside that phase neither element
+  enters the DOM at all, so the 6.4MB file is never fetched by members
+  who are past the countdown (the vast majority of the event window).
+  This is the "lazy load" answer to requirement 3 — no manual
+  IntersectionObserver/lazy-loading library needed, React's own
+  conditional rendering already does it. No service worker/PWA-precache
+  plugin exists in this project (`vite-plugin-pwa` etc. — checked, none
+  installed), so there was also no precache config that could have
+  eagerly downloaded it for every user; confirmed this by inspecting
+  `public/` and `package.json`.
+- `<video>`: `autoPlay muted loop playsInline preload="auto"`, `position:
+  fixed; inset: 0; object-fit: cover; z-index: 0;`, `pointer-events:
+  none`, `aria-hidden="true"` (purely decorative).
+- **Real gotcha caught during verification, not by inspection:** React's
+  `muted` JSX prop only sets the DOM *property*, never the literal HTML
+  *attribute* — confirmed live (`video.muted === true` but
+  `hasAttribute('muted') === false` on first render). iOS Safari's
+  autoplay gate is known to check for the attribute specifically, so
+  added a `useEffect` that explicitly calls
+  `video.setAttribute("muted", "")` (plus `video.muted = true` and a
+  `.play()` retry, swallowing any rejection) as a belt-and-braces fix on
+  top of the JSX props. Re-verified after the fix: all four attributes
+  (`autoplay`, `loop`, `muted`, `playsinline`) confirmed present via
+  `hasAttribute()` on the real rendered element.
+- `.bgVideoOverlay`: `rgba(3, 0, 55, 0.42)` (the brand's own dark navy,
+  not plain black) at `z-index: 1`, sitting between the video and a new
+  `.content` wrapper (`z-index: 2`) that now holds everything the page
+  used to render directly — this is what makes "content renders on top
+  of the video" true for every existing element without touching their
+  own layout.
+- **Legibility required touching more than just the overlay**, since
+  `.card`'s own opaque `background: var(--color-card-bg)` sat directly
+  behind `.cardBottom` (where the actual countdown digits live) and
+  would have fully blocked the video no matter how transparent
+  `.cardBottom` was made on its own. Added a matched set of
+  countdown-phase-only class variants, applied via
+  `${styles.x} ${isCountdown ? styles.xOnVideo : ""}`: `.cardOnVideo`
+  (background → transparent, so the video shows through),
+  `.cardBottomOnVideo` (sand → `rgba(3, 0, 55, 0.48)`, same dark-navy
+  family as the overlay), `.notchOnVideo` (the ticket's "punched hole"
+  circles, light page-bg color → the same dark navy, so they don't look
+  like a stray bug floating between now-dark sections), `.dashedLineOnVideo`
+  (dark divider → light, for contrast against the new dark
+  `.cardBottom`), `.brandOnVideo` / `.eyebrowOnVideo` (both were plain
+  text with no backdrop of their own, mid-grey → light, relying on
+  `.bgVideoOverlay` alone wasn't judged sufficient for these). `.cardTop`
+  (name + greeting) was deliberately left untouched — it already uses
+  the opaque brand gradient with white text, which reads fine
+  unconditionally regardless of what's behind it, so leaving it alone
+  avoided an unnecessary edit.
+- `Countdown.module.css`'s `"hero"` variant colors (`.number`,
+  `.unitLabel`, `.separator`) changed from dark-navy to white/light
+  **unconditionally** (not a second variant) — traced that `"hero"` is
+  exclusively used inside this one countdown-video context (grepped
+  every usage), so there's no other call site whose legibility this
+  could break.
+
+**Verified — real rendering, not just code inspection, per the user's
+explicit ask:**
+- `npx tsc --noEmit -p .` clean.
+- Started local emulators with `EVENT_START_OVERRIDE` set to a **future**
+  date specifically to reach the countdown phase (staging currently
+  can't show it at all — see the open question below), reseeded, logged
+  in for real through the UI.
+- Confirmed via the live rendered `<video>` element: `autoplay/muted/
+  loop/playsInline` all `true`, `paused: false` (actually playing, not
+  just configured to), `readyState: 4` (fully loadable), `videoWidth/
+  videoHeight: 720×1280` (matches the source exactly), `duration:
+  18.03s` (matches "18 seconds"), computed `position: fixed`,
+  `object-fit: cover`, `z-index: 0`.
+- **Confirmed the loop is real, not just configured:** sampled
+  `video.currentTime` twice a few seconds apart — `17.04s` then, after
+  waiting, `11.04s` — i.e. it played past the 18.03s end and wrapped
+  back around while still `paused: false, ended: false`. This is actual
+  observed looping playback, not an attribute check.
+- Confirmed via computed styles on the real render: `.card` background
+  `rgba(0,0,0,0)` (transparent, video shows through), `.cardBottom`
+  `rgba(3,0,55,0.48)`, `.brand` color `rgba(255,255,255,0.85)`,
+  `.eyebrow` color `rgba(255,255,255,0.75)`, `Countdown` `.number` color
+  `rgb(255,255,255)`, notch backgrounds `rgba(3,0,55,0.48)`, dashed-line
+  border `rgba(255,255,255,0.28)` — every conditional class confirmed
+  actually applied and resolving to the intended value, not just present
+  in the CSS file.
+- Built for staging; confirmed in the actual build output that the video
+  shipped as its own hashed asset file (`countdown-bg-orange-CSzGEh7g.mp4`,
+  6,399.65 kB) separate from the JS bundle. Deployed to staging hosting;
+  confirmed via `curl` that the deployed bundle hash matches the local
+  build, and that the video asset itself is reachable at its deployed
+  URL (`200 OK`, `Content-Length: 6399653`, `Content-Type: video/mp4`).
+
+**Could not verify this session (tooling limitation, consistent with
+every prior session's canvas/video work):** no actual screenshot — the
+Browser pane's screenshot action still fails ("the Browser pane is not
+displayed, so the page is not compositing frames"). Real iOS Safari/PWA
+autoplay behavior specifically (the user's stated main worry, "this can
+be finicky on iOS") can't be tested from this tooling at all — the
+`muted`-attribute fix above is a known, standard mitigation for exactly
+this class of problem, but only a real iPhone can confirm it actually
+autoplays in installed-PWA standalone mode.
+
+**⚠ Open question for the user, not yet resolved:** staging's Cloud
+Functions are currently forced into **"Day 1 live"** phase (see section
+26 — `EVENT_START_OVERRIDE=2026-07-30`, already in the past), which
+means `data.phase` is never `"countdown"` there right now, so **this
+video is not actually visible anywhere on the live staging URL yet** —
+the code is deployed and dormant, correctly, but there's currently no
+way to reach the countdown phase on staging to see it. Did not
+temporarily change staging's simulated date to force the countdown phase
+without asking first, since that would also temporarily hide the "Day 1
+live" content every other tester currently sees. Needs the user to say
+whether they want staging temporarily flipped to the pre-event countdown
+phase (and then flipped back once checked), or whether they'd rather
+verify some other way.
+
+**Files changed:** `web/src/screens/VisitPass.tsx`,
+`web/src/screens/VisitPass.module.css`,
+`web/src/components/Countdown.module.css`,
+`web/src/assets/countdown-bg-orange.mp4` (new binary asset, 6.4MB).
 
 ---
 

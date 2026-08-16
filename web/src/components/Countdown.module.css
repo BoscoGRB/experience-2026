@@ -12,12 +12,17 @@
   min-width: 56px;
 }
 
+/* "hero" is exclusively rendered on Visit Pass's countdown section,
+   which as of the countdown-background-video work sits on a dark
+   translucent card over a video (see VisitPass.module.css's
+   .cardBottomOnVideo) rather than a light background -- so these are
+   light colors unconditionally, not just for some usage of "hero". */
 .number {
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 2.75rem;
   line-height: 1;
-  color: var(--brand-dark-navy);
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
@@ -27,7 +32,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(3, 0, 55, 0.5);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .separator {
@@ -35,7 +40,7 @@
   font-weight: 700;
   font-size: 2.3rem;
   line-height: 1;
-  color: rgba(3, 0, 55, 0.3);
+  color: rgba(255, 255, 255, 0.5);
   margin-top: 2px;
 }
 
