@@ -33,16 +33,17 @@ server and Firebase emulators were stopped at the end of each round.
 Staging (`egm-experience-staging`) hosting/functions were redeployed six
 times total this session with these changes — **live now**.
 
-**Shipped this session, sixth round:** a real tester found that losing
-in Issy the Runner sprays small red dots that read as blood — removed
-the particle burst on obstacle-hit (kept the character shake/flash,
-which the user explicitly wanted kept). One-line fix, code-level
-verification is solid (traced every call site), but **could not be
-visually confirmed in this tooling session** — the Browser pane's
-`document.hidden: true` state throttles the game's `requestAnimationFrame`
-loop so heavily that a real hit never triggered in ~14 seconds of
-waiting. See section 27 (new) — needs a real play-through (device or
-otherwise-unthrottled tab) to close out visually.
+**Shipped this session, sixth round — ✅ confirmed by the user, closed
+out:** a real tester found that losing in Issy the Runner sprays small
+red dots that read as blood — removed the particle burst on
+obstacle-hit (kept the character shake/flash, which the user explicitly
+wanted kept). Could not be visually confirmed in this AI's own tooling
+(Browser pane's `document.hidden: true` throttles the game's
+`requestAnimationFrame` loop too heavily for a hit to ever trigger in
+testing), but the user has since done a real play-through and confirmed
+it: "Confirmed and approved." See section 27 for the technical detail —
+its "needs the user's own device check" note is now historical, not
+open, same pattern as sections 23–25.
 
 **Shipped this session, fifth round:** the user reported
 staging pincodes failing with "This experience has ended." — not a real
@@ -2281,10 +2282,8 @@ convention on its own, not particle-based, not raised as an issue.
   — the removed hit case and the untouched collectible case) and traced
   the shake/hitFlash logic to confirm it reads only `g.hit`/`g.hitTimer`,
   never `g.particles`.
-- **Needs the user's own device check** (or a tester's) to visually
-  confirm: hit an obstacle in a real play session, confirm the character
-  still shakes/flashes on impact, and confirm no red dots/particles
-  appear.
+- **✅ Confirmed by the user after a real play session, same day:** "Confirmed
+  and approved great job." No longer an open item.
 
 **Files changed:** `web/src/screens/IssyRunner.tsx` only.
 
