@@ -1,6 +1,39 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-16, end of session.
+**Last updated:** 2026-08-16, end of session (long session, 10 rounds —
+see the "Quick summary" below for the full list).
+
+## ⚠ End-of-session wrap-up (2026-08-16) — read this first
+
+**Clean handoff state:** `git status` clean except two pre-existing
+untracked files (`AGENTS.md`, `CLAUDE.md` — not part of any session's
+work, leave alone). `origin/main` HEAD is `44595a0`. No local dev
+server or Firebase emulators running. Staging
+(`egm-experience-staging`) is fully deployed and matches `origin/main`
+— confirmed via bundle-hash comparison after every deploy today.
+
+**The one thing genuinely waiting on the user, going into next
+session:** which real story cards belong in which category (start/mid/
+end of day) per section 29-31's new mechanism — the user said they'll
+send this "in the background." Until then, every day/category slot
+except Day 1's Start (which has the 3 migrated real+placeholder cards)
+is a single generic "Coming soon" placeholder. No code changes needed
+to add real content — just edit `functions/scripts/agenda-draft.json`'s
+`storyCards` array and re-run `npm run seed:agenda` (see section 29 for
+the exact format).
+
+**Older still-open items, unchanged by today's session** (see section
+10 for full detail, and the "Still open" line a few paragraphs below
+for the original short version): Task #6 (Issy AI content Q&A), Task #8
+(My EGM recap screen), Task #9 (language switcher visibility bug — not
+reproducing), most agenda items still need real story-slide content,
+agenda is still `DRAFT/CONCEPT`, Windows desktop PWA install still not
+reconfirmed, the 3 newer members (Peter/Maria/Maciej) still aren't
+seeded on the dev project (`sept-1e2g3m`, missing credentials), and
+their reduced-schedule `excludeMembers` list is still placeholder
+pending the user's real session list.
+
+---
 
 ⚠ **Date-labeling note, corrected 2026-08-16:** sections 23–25 below were
 originally drafted mid-session mislabeled as "2026-08-06" / "same day as
