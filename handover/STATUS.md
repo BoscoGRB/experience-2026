@@ -1,15 +1,35 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-06, end of session (fourth session this day).
+**Last updated:** 2026-08-16, end of session.
+
+⚠ **Date-labeling note, corrected 2026-08-16:** sections 23–25 below were
+originally drafted mid-session mislabeled as "2026-08-06" / "same day as
+the new-members work" — that was wrong, caught and fixed at the very end
+of the 2026-08-16 session via a real `date` check. The 3 fixes in
+sections 23–25 (login screen, visit-pass screen, ScreenHeader) all
+happened in one continuous working session on **2026-08-16**, ten days
+after the new-members/languages work (section 22, genuinely 2026-08-06).
+Section headers and in-body text for 23–25 have been corrected below; if
+anything still reads "this day" meaning 08-06 in relation to those three
+fixes, it's stale and should say 2026-08-16.
+
+**✅ All 3 fixes below (sections 23–25) are confirmed working by the user
+on their real device** — after section 25 was deployed, the user tested
+on their phone and reported "everything looks great." So the "needs the
+user's own device check to fully close out" notes inside sections 23–25
+are now historical (accurate for what this AI could verify with its own
+tooling at the time of writing), not an open item — real-device
+verification has since happened and passed for all three.
 
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
 `71430dd`). Local dev server and Firebase emulators were stopped at the
 end of this session. Staging (`egm-experience-staging`) hosting was
-redeployed four times total today with this day's changes — **live now**.
+redeployed four times total this session with these changes — **live
+now**.
 
-**Shipped in the fourth session this day (2026-08-06):** closed out the
+**Shipped this session (2026-08-16), fourth round:** closed out the
 missing-safe-area-padding pattern for good (see sections 23–24 below) —
 the user explicitly asked to proactively fix `ScreenHeader.module.css`
 (the shared chrome for every authenticated tab screen: Home, Day
@@ -25,7 +45,7 @@ for future sessions — three unrelated screens have now independently hit
 this exact bug, so a fourth is plausible if a new top-of-viewport
 component is ever added without checking the existing ones first.
 
-**Shipped in the third session this day:** fixed the same root-cause
+**Shipped this session, third round:** fixed the same root-cause
 category on a second screen — the visit-pass screen (the personal card
 shown right after login) had its top bar (brand label, theme toggle,
 language switcher) overlapping the status bar/notch, because
@@ -33,33 +53,32 @@ language switcher) overlapping the status bar/notch, because
 **real end-to-end login** through the actual UI rather than just DOM
 inspection — see section 24.
 
-**Shipped earlier the same day (second session), two rounds:**
+**Shipped this session, first and second rounds:**
 1. Fixed a real bug the user found on a real device — the PWA login
    screen, opened as an installed app before signing in, rendered pinned
    to the very top of the viewport, overlapping the status bar and
    cramming the label/input/button into one row, because `Login.tsx` had
    never had a CSS module at all.
-2. Follow-up in the same session: the user confirmed they wanted the
+2. Follow-up in the same round: the user confirmed they wanted the
    missing "ISS from the Heart" banner + "ISS · 125 Years" logo added to
    the login screen (every other screen already has it) — done, matching
    the shared header treatment used elsewhere.
 
-See section 23 for that fix, what was verified and how, the one thing that
-**could not** be verified in that session (live rendering on the actual
-staging URL, and true standalone-mode safe-area values — needs the user's
-own device check), and a real latent bug spotted but deliberately **not**
-fixed: the shared `ScreenHeader` used on every authenticated screen has no
-top-safe-area padding at all, likely the same root-cause bug affecting
-every other screen's header in standalone mode, just less visually broken.
+See section 23 for that fix, what was verified and how, and a real latent
+bug spotted at the time but deliberately **not** fixed yet in that round:
+the shared `ScreenHeader` used on every authenticated screen had no
+top-safe-area padding at all — that gap was then closed later this same
+session, see section 25 above.
 
-**From the first session this day:** 3 new EGM members (Peter/Maria/Maciej, bringing
+**From 2026-08-06 (ten days earlier, a separate day's work):** 3 new EGM
+members (Peter/Maria/Maciej, bringing
 the group to 8) + Finnish and Polish as new supported languages, with a
 placeholder reduced-schedule mechanism for the 3 new members. See section
-22 (new) for everything — two real bugs found and fixed during
+22 for everything — two real bugs found and fixed during
 verification (a Unicode regex boundary bug and a missing Polish keyword),
 fully verified against the real deployed staging backend for all 3 new
 members. **⚠ One real gap: the dev project (`sept-1e2g3m`) was NOT
-seeded with these 3 members** — no credentials available in this session
+seeded with these 3 members** — no credentials available in that session
 (only staging's service account key exists locally) — see section 22's
 "Not done" note for exactly what still needs running and by whom.
 
@@ -1790,7 +1809,7 @@ anyone tries the real member flow there, only the original 5 will work.
 
 ---
 
-## 23. Login screen pinned to top in installed-PWA standalone mode — fixed (this session)
+## 23. Login screen pinned to top in installed-PWA standalone mode — fixed (2026-08-16 session)
 
 **Bug report** (from the user, with a real-device screenshot attached,
 `IMG_0472.PNG`): opening the app as an installed PWA before signing in, the
@@ -1929,7 +1948,7 @@ deployed site via `curl`.
 
 ---
 
-## 24. Visit-pass top bar overlapping the status bar in standalone PWA mode — fixed (this session, new session, follow-up to 23)
+## 24. Visit-pass top bar overlapping the status bar in standalone PWA mode — fixed (2026-08-16 session, follow-up to 23)
 
 **Bug report** (from the user, with a real-device screenshot,
 `IMG_0476.PNG`): the screen right after login — the personal visit-pass
@@ -2011,7 +2030,7 @@ as `de03f5e`, pushed to `origin/main`, deployed to staging hosting only.
 
 ---
 
-## 25. ScreenHeader safe-area fix — the pattern's third and (for now) final occurrence, applied proactively (same day, fourth session)
+## 25. ScreenHeader safe-area fix — the pattern's third and (for now) final occurrence, applied proactively (2026-08-16 session)
 
 **What happened:** at the end of section 24, the user was asked whether to
 proactively fix `ScreenHeader`'s missing safe-area padding rather than
