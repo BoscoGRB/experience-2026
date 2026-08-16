@@ -24,12 +24,26 @@ verification has since happened and passed for all three.
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`71430dd`). Local dev server and Firebase emulators were stopped at the
-end of this session. Staging (`egm-experience-staging`) hosting was
-redeployed four times total this session with these changes — **live
-now**.
+`71430dd`) **except section 26**, which is a staging-only config +
+Firestore data fix with nothing to commit (see that section — the
+changed file is gitignored by design). Local dev server and Firebase
+emulators were stopped at the end of each round. Staging
+(`egm-experience-staging`) hosting/functions were redeployed five times
+total this session with these changes — **live now**.
 
-**Shipped this session (2026-08-16), fourth round:** closed out the
+**Shipped this session (2026-08-16), fifth round:** the user reported
+staging pincodes failing with "This experience has ended." — not a real
+bug, staging's debug `EVENT_END_OVERRIDE` (a simulated "today" so testers
+see live content) had simply expired 3 days earlier. Fixed by extending
+the override to 2026-12-31 **and** re-seeding staging members so their
+Firestore-stored `sessionExpiresAt` picks up the new date too — the
+second step turned out to be required and wasn't obvious until real-UI
+testing (a functions-only redeploy alone left logins still failing at the
+Firestore-rules layer, one step past the login call itself). See section
+26 (new) for the full two-part root cause and fix. All 7 staging
+pincodes work again as of this session.
+
+**Shipped this session, fourth round:** closed out the
 missing-safe-area-padding pattern for good (see sections 23–24 below) —
 the user explicitly asked to proactively fix `ScreenHeader.module.css`
 (the shared chrome for every authenticated tab screen: Home, Day
@@ -390,10 +404,14 @@ schedule (placeholder, see section 22):
   Generate new private key, if this one is ever lost.
 - `functions/.env.egm-experience-staging` — contains `STAGING_OVERRIDE=true`
   plus `EVENT_START_OVERRIDE`/`EVENT_END_OVERRIDE`/`DAY_NUMBER_OVERRIDE`
-  (currently forcing Day 1 live, valid through 2026-08-13). Update the
-  dates if staging needs to simulate a different day, or extend the
-  `EVENT_END_OVERRIDE` if testing continues past 2026-08-13 — after that
-  it reverts to showing "experience has ended".
+  (currently forcing Day 1 live, valid through 2026-12-31 as of the
+  2026-08-16 session — see section 26, which is what "valid through"
+  actually means in practice: both a functions redeploy **and** a
+  `seedStagingMembers.ts` re-run are required to extend it, not just
+  editing this file). Update the dates if staging needs to simulate a
+  different day, or extend `EVENT_END_OVERRIDE` again if testing
+  continues past 2026-12-31 — after that it reverts to showing
+  "experience has ended".
 - `web/.env.staging` — the staging Firebase Web SDK config (not secret,
   just parameterized per environment, consistent with `.env.local`).
 
@@ -2105,6 +2123,88 @@ a candidate for the same gap.
 **Files changed:** `web/src/components/ScreenHeader.module.css` only.
 Committed as `71430dd`, pushed to `origin/main`, deployed to staging
 hosting only (no Cloud Functions or Firestore rules changed).
+
+---
+
+## 26. Staging pincodes stopped working — expired `EVENT_END_OVERRIDE`, not a real bug (2026-08-16 session)
+
+**Report:** the user asked for staging pincodes to share with testers,
+then sent a screenshot of pincode `1101` failing with "This experience
+has ended." on the (correctly-fixed, per section 23) centered login card.
+
+**Root cause — config staleness, not a code bug:** staging's Cloud
+Functions run with a debug override
+(`functions/.env.egm-experience-staging`, gitignored) that simulates
+"today" so testers see the live Day 1 agenda instead of the real
+countdown to the actual Sept 1 event. That file's `EVENT_END_OVERRIDE`
+was `2026-08-13T18:00:00+02:00` — set during the 2026-08-06 session (see
+section 6) and never revisited. Once the real wall clock passed that
+point, `functions/src/auth.ts:33-34`'s login check
+(`if (Date.now() >= EVENT_END.getTime()) throw failed-precondition
+"This experience has ended."`) started correctly rejecting every login,
+regardless of pincode. Confirmed by the user's screenshot showing exactly
+that message.
+
+**Two-part fix — both parts were necessary, the first alone wasn't
+enough:**
+1. Edited `functions/.env.egm-experience-staging`:
+   `EVENT_END_OVERRIDE` → `2026-12-31T23:59:59+01:00` (generously past
+   the real Sept 1-3 event so this doesn't recur mid-testing).
+   `EVENT_START_OVERRIDE` (`2026-07-30`) and `DAY_NUMBER_OVERRIDE=1`
+   left unchanged. Rebuilt and redeployed
+   (`firebase deploy --only functions --project egm-experience-staging`).
+   **This alone was not sufficient** — see next point.
+2. Each member document in Firestore carries its own `sessionExpiresAt`
+   timestamp, written **once, at seed time**, from whatever `EVENT_END`
+   resolved to when `seedStagingMembers.ts` last ran (see
+   `functions/scripts/seedStagingMembers.ts:83` and
+   `firestore.rules`'s `sessionActive()` function, which reads that
+   stored field directly rather than recomputing it). Redeploying
+   functions does **not** touch already-written Firestore data, so every
+   staging member's `sessionExpiresAt` was still frozen at the old
+   2026-08-13 cutoff even after step 1. Firestore security rules then
+   denied the member-profile read right after a successful login,
+   which `web/src/lib/AuthContext.tsx` treats as a session-expired
+   signal and force-signs-out back to `/login` with the same "This
+   experience has ended" message — so step 1 alone looked like it hadn't
+   worked at all when tested through the real UI. Fixed by re-running
+   `scripts/seedStagingMembers.ts` (`{ merge: true }`, so it only updates
+   fields, doesn't wipe `progress`/`gameScores` subcollections) with the
+   new `EVENT_END_OVERRIDE` in its environment, which re-stamped all 7
+   staging members' `sessionExpiresAt` to the new date.
+   **Anyone extending `EVENT_END_OVERRIDE` on staging in the future must
+   do both steps — redeploy functions AND re-seed members — or logins
+   will keep failing even though the Cloud Functions check itself now
+   passes.**
+
+**Verified — real end-to-end, on the actual live staging URL, not the
+emulator:**
+- `curl -X POST` directly against the deployed `login` callable
+  (`https://europe-west4-egm-experience-staging.cloudfunctions.net/login`)
+  with `{"data":{"pincode":"1101"}}` — got a valid `customToken` back
+  (confirmed step 1 alone fixed the *login* check).
+- Real browser navigation to `https://egm-experience-staging.web.app/login`
+  (external HTTPS navigation worked this time, unlike prior sessions'
+  timeouts), typed pincode `1101`, submitted — **still showed "This
+  experience has ended"** after step 1 alone, which is what surfaced the
+  Firestore `sessionExpiresAt` issue (step 2) rather than it being caught
+  by code inspection.
+- After step 2 (re-seed), repeated the same real browser login — landed
+  on the Visit Pass screen as "STAGING DUMMY (EN)" with no error.
+  Navigated to `/home` — full live Day 1 agenda rendered correctly
+  (11 sessions, "Up next" card, tomorrow-teaser footer), no console
+  errors.
+
+**Files changed:** `functions/.env.egm-experience-staging` only (not
+committed — gitignored, local-only config, consistent with how this file
+has always been handled). No application code changed. Firestore data
+updated directly via the re-seed script (`staging-service-account.json`
+credentials), not via a deploy. Nothing to commit/push for this fix
+beyond this handover note.
+
+**All 7 staging pincodes now valid again** — see section 6 for the
+table (accounts and pincodes themselves are unchanged, only their
+expiry moved out).
 
 ---
 
