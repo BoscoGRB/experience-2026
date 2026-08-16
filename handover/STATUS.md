@@ -31,8 +31,22 @@ phase flips**, which are staging-only config changes with nothing to
 commit (the changed file is gitignored by design). Local dev server and
 Firebase emulators were stopped at the end of each round. Staging
 (`egm-experience-staging`) hosting/functions/Firestore rules were
-redeployed **thirteen** times total this session with these changes —
+redeployed **fourteen** times total this session with these changes —
 **live now**.
+
+**Shipped this session, tenth round — ✅ built and verified, second
+follow-up on the story-cards feature, same day:** round 9's
+"reorder watched cards to the front" turned out to be the wrong call —
+members can scroll back to a watched story, so moving it disrupted
+that. Reverted to a stable, never-reshuffled row order, and watched
+state is now shown by turning the card's blue ring light grey
+(`var(--color-border)`, the app's own neutral-grey token, correct in
+dark mode too) and stopping its pulse animation, rather than changing
+position. See section 31 (new) — verified via real computed-style
+checks (`borderColor`/`boxShadow`/`animationName`) on both local and
+staging, plus caught a CDN-propagation-lag red herring right after
+deploying (resolved itself, not a real bug — see that section for how
+it was diagnosed).
 
 **Shipped this session, ninth round — ✅ built and verified, follow-up
 to round 8 based on the user's own screenshot feedback:** the 3-category
@@ -40,7 +54,8 @@ visual layout from round 8 was reverted — no more separate Start/Mid/
 End sections in the UI, back to a single flat "What to expect" row
 (the unlock-timing *mechanism* is unchanged, this was purely a
 display-layer reversion, `functions/` untouched this round). Added new
-behavior on top: opening a story card now marks it watched
+behavior on top (**superseded by round 10 above** — cards no longer
+reorder, see section 31): opening a story card now marks it watched
 (`members/{uid}/progress/{cardId}`, reusing `SessionDetail.tsx`'s exact
 existing pattern, no rules change needed) and watched cards visually
 move to the front of the row, so the boundary between watched/unwatched
@@ -2730,6 +2745,70 @@ its relative position.
 the 4 now-dead `storyCategory*` keys added in section 29 — back to 165
 keys each, still matching across all 6). No `functions/` or
 `firestore.rules` changes this round.
+
+---
+
+## 31. Story cards: order stays stable, watched shown via grey ring instead of moving (2026-08-16 session, follow-up to 30)
+
+**Feedback on round 9/section 30, same session:** the reorder-to-the-
+left behavior was wrong — members can still scroll back through the row
+to a story they've already watched, so moving cards around actively
+worked against that. Two changes requested: (1) card order must stay
+exactly as returned by the server (start→mid→end, never reshuffled);
+(2) watched state should instead be shown by turning the card's blue
+ring light grey and stopping its pulse animation.
+
+**Change:** removed the `[...watched, ...unwatched]` partition entirely
+— `availableStoryCards` (the flattened list from section 30) is now
+rendered directly, in server order, full stop. Watched state still
+comes from the same `watchedIds` Set (unchanged — still
+`members/{uid}/progress/{cardId}`, still a live `onSnapshot`), but now
+drives a new `.expectCardWatched` class instead of sort position: sets
+`border-color: var(--color-border)` (the app's standard neutral
+grey — same token used everywhere else in the app, correctly resolves
+to a different, appropriate grey in dark mode too, not a hardcoded
+light-mode-only hex), `box-shadow: var(--shadow-card)` (reverts to the
+plain default card shadow, replacing the blue glow), and
+`animation: none` on both the card itself (stops the glow-pulse
+keyframe) and `.expectThumbFull` (stops the photo's scale-pulse) via a
+descendant selector. Placed after `.expectCardStory`/`.expectCardPhoto`
+in the stylesheet so it wins the cascade at equal selector specificity.
+
+**Verified — real computed-style checks, not just visual inspection,
+both locally and on live staging:**
+- Captured baseline computed styles (`borderColor`, `boxShadow`,
+  `animationName`) for all 5 unlocked cards before watching anything —
+  confirmed all blue, only the one real-photo card animating.
+- Watched the real-photo card specifically (the one with an active
+  pulse) — confirmed via `getComputedStyle` that `animationName`
+  flipped from `expectCardGlowPulse...` to `none`, `borderColor`
+  flipped from `rgb(0, 132, 255)` to `rgb(230, 230, 236)` (exactly
+  `--color-border`'s light-mode hex, `#e6e6ec`), and the thumbnail
+  `<img>`'s own `animationName` also flipped to `none` — and confirmed
+  **row order was completely unchanged** (same 5 labels, same
+  positions).
+- Confirmed the grey state **persists across a full page reload** (not
+  just in-memory) — same as before, this is a real Firestore write.
+- **Hit a second real "stale content" issue this round, different from
+  section 30's stale-tab one**: even a **brand-new** browser tab
+  (`tabs_create`, not a reused one) initially rendered the OLD 3-
+  category layout with the pre-deploy bundle hash, despite `curl`
+  already confirming the new bundle was live — resolved itself after
+  one `location.reload()` a few seconds later. Read as CDN edge-cache
+  propagation lag right after a Firebase Hosting deploy, not a bug in
+  the shipped code — confirmed by checking `document.scripts[].src`
+  directly against the known-correct hash after reloading. Worth
+  building in a short pause (or a reload-and-recheck step) immediately
+  after a deploy before treating a fresh tab's first render as ground
+  truth.
+- Reconfirmed on staging with a genuinely fresh member (Peter, pincode
+  `8824`, never touched by this feature before): single flat row,
+  watched a card, confirmed grey + stopped pulse + unchanged position,
+  all live on `egm-experience-staging.web.app`.
+
+**Files changed:** `web/src/screens/Home.tsx`,
+`web/src/screens/Home.module.css`. No `functions/`, `firestore.rules`,
+or i18n changes this round.
 
 ---
 
