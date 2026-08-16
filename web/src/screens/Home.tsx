@@ -18,13 +18,15 @@ export default function Home() {
   const { user, member } = useAuth();
   const lang = useLang();
   const [openStory, setOpenStory] = useState<StoryCard | null>(null);
-  // Which story cards this member has already opened, so watched ones can
-  // move to the left and the next unwatched one reads as "next up" —
-  // reuses the same members/{uid}/progress/{docId} subcollection
-  // SessionDetail.tsx already writes session-attendance docs into (see
-  // that file's markAttended); story card IDs (day-1-start-01 etc.) and
-  // session IDs (day-1-item-01 etc.) never collide, so sharing the
-  // collection is safe and avoids a firestore.rules change.
+  // Which story cards this member has already opened -- the row order
+  // stays exactly as authored (members can scroll back to a watched
+  // story), but a watched card's ring turns grey and stops pulsing so
+  // it's visually clear which one to open next. Reuses the same
+  // members/{uid}/progress/{docId} subcollection SessionDetail.tsx
+  // already writes session-attendance docs into (see that file's
+  // markAttended); story card IDs (day-1-start-01 etc.) and session IDs
+  // (day-1-item-01 etc.) never collide, so sharing the collection is
+  // safe and avoids a firestore.rules change.
   const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -80,14 +82,10 @@ export default function Home() {
   // but that grouping isn't shown in the UI at all. Locked categories
   // contribute no cards (their `cards` array is always [] until unlocked,
   // enforced server-side), so this naturally only ever lists what's
-  // actually available right now. Watched cards are stably partitioned to
-  // the front so the boundary between the watched block and the rest is
-  // itself the "here's what to watch next" signal.
+  // actually available right now. Order is exactly as returned (start,
+  // then mid, then end) and never changes based on watched-state — see
+  // watchedIds above for how "already watched" is signaled instead.
   const availableStoryCards = data.storyCategories.flatMap((section) => section.cards);
-  const orderedStoryCards = [
-    ...availableStoryCards.filter((c) => watchedIds.has(c.id)),
-    ...availableStoryCards.filter((c) => !watchedIds.has(c.id)),
-  ];
 
   return (
     <>
@@ -110,7 +108,7 @@ export default function Home() {
       >
         <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
         <div className={styles.expectRow}>
-          {orderedStoryCards.map((card) => {
+          {availableStoryCards.map((card) => {
             // If the first slide is a real photo, show it as the card's
             // preview instead of the generic sparkle icon — a stronger,
             // more concrete "there's a story here" signal, and it's the
@@ -127,6 +125,7 @@ export default function Home() {
                 ? firstSlide.url
                 : undefined;
             const title = localize(card.title, lang);
+            const watched = watchedIds.has(card.id);
             // A card with a real photo IS the photo — full-bleed, no
             // title on the face, same as an Instagram/WhatsApp story
             // preview. The ring + badge (still rendered below) are the
@@ -159,7 +158,7 @@ export default function Home() {
               <button
                 key={card.id}
                 type="button"
-                className={`${styles.expectCard} ${styles.expectCardStory} ${thumbnailUrl ? styles.expectCardPhoto : ""}`}
+                className={`${styles.expectCard} ${styles.expectCardStory} ${thumbnailUrl ? styles.expectCardPhoto : ""} ${watched ? styles.expectCardWatched : ""}`}
                 onClick={() => openCard(card)}
                 aria-label={thumbnailUrl ? title : undefined}
               >

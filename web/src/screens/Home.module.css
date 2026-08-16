@@ -151,6 +151,21 @@
   }
 }
 
+/* Card the member has already opened -- row order never changes (they can
+   still scroll back to it), but the blue "unwatched" ring + glow settle
+   to a calm grey and the pulse stops, so it reads as "seen" rather than
+   "tap me". Must come after .expectCardStory/.expectCardPhoto above in
+   source order to win the cascade at equal specificity. */
+.expectCardWatched {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-card);
+  animation: none;
+}
+
+.expectCardWatched .expectThumbFull {
+  animation: none;
+}
+
 /* Clips the pulsing image to the card's rounded corners (overflow:hidden
    here rather than on .expectCardPhoto itself, which would also clip the
    story badge — that's deliberately positioned half outside the card). */
