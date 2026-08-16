@@ -443,7 +443,11 @@ export default function IssyRunner() {
           g.hit = true;
           g.hitTimer = HIT_DURATION;
           g.streak = 0;
-          spawnParticles(g, (playerLeft + playerRight) / 2, (playerTop + playerBottom) / 2, colors.obstacleGround);
+          // Deliberately no particle burst here (unlike the collectible
+          // pickup case below) -- a burst of small dots radiating from the
+          // impact point read as blood spatter to a real tester. The
+          // screen-shake + hitFlash tint below are enough on their own to
+          // sell "you got hit".
           draw(ctx!, g, colors);
           return;
         }

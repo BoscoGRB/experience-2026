@@ -24,14 +24,27 @@ verification has since happened and passed for all three.
 ## Quick summary for whoever picks this up next
 
 Everything below is committed and pushed to `origin/main` (latest commit
-`71430dd`) **except section 26**, which is a staging-only config +
-Firestore data fix with nothing to commit (see that section — the
-changed file is gitignored by design). Local dev server and Firebase
-emulators were stopped at the end of each round. Staging
-(`egm-experience-staging`) hosting/functions were redeployed five times
-total this session with these changes — **live now**.
+to check: run `git log -1` — this doc is updated continuously through
+the session now, not just at the end, so don't assume the hash quoted in
+old prose above is still HEAD) **except section 26**, which is a
+staging-only config + Firestore data fix with nothing to commit (see
+that section — the changed file is gitignored by design). Local dev
+server and Firebase emulators were stopped at the end of each round.
+Staging (`egm-experience-staging`) hosting/functions were redeployed six
+times total this session with these changes — **live now**.
 
-**Shipped this session (2026-08-16), fifth round:** the user reported
+**Shipped this session, sixth round:** a real tester found that losing
+in Issy the Runner sprays small red dots that read as blood — removed
+the particle burst on obstacle-hit (kept the character shake/flash,
+which the user explicitly wanted kept). One-line fix, code-level
+verification is solid (traced every call site), but **could not be
+visually confirmed in this tooling session** — the Browser pane's
+`document.hidden: true` state throttles the game's `requestAnimationFrame`
+loop so heavily that a real hit never triggered in ~14 seconds of
+waiting. See section 27 (new) — needs a real play-through (device or
+otherwise-unthrottled tab) to close out visually.
+
+**Shipped this session, fifth round:** the user reported
 staging pincodes failing with "This experience has ended." — not a real
 bug, staging's debug `EVENT_END_OVERRIDE` (a simulated "today" so testers
 see live content) had simply expired 3 days earlier. Fixed by extending
@@ -2205,6 +2218,75 @@ beyond this handover note.
 **All 7 staging pincodes now valid again** — see section 6 for the
 table (accounts and pincodes themselves are unchanged, only their
 expiry moved out).
+
+---
+
+## 27. Issy the Runner — red "blood" particles on hit removed (2026-08-16 session)
+
+**Report:** a real tester found that losing in Issy the Runner (hitting
+an obstacle) spawns a burst of small red dots radiating from the
+character, which read as blood spatter — not an intended effect for
+this audience. User's explicit ask: keep the character-shake feedback,
+remove anything blood-suggestive, nothing more.
+
+**Root cause:** `web/src/screens/IssyRunner.tsx`'s collision handler
+(previously line ~446) called
+`spawnParticles(g, ..., colors.obstacleGround)` on every obstacle hit —
+7 small circles (`drawParticle` draws each via `ctx.arc` + `fill`)
+launched radially from the impact point in the obstacle's reddish-brown
+palette color (`#b3543f` light / `#d9694f` dusk), fading out over 0.45s.
+The same `spawnParticles` helper is also used for collectible pickups
+(coin/coffee/lightbulb, different color, unrelated to losing) — that
+call site was **not** touched, only the hit-collision one.
+
+**Fix:** deleted the single `spawnParticles(...)` call inside the
+obstacle-collision branch. Confirmed nothing else in that branch
+depends on it: `g.hit = true` / `g.hitTimer = HIT_DURATION` (drives both
+the screen-shake in `draw()` — `shake = g.hit ? (g.hitTimer /
+HIT_DURATION) * 5 : 0`, and the brief reddish `hitFlash` full-canvas
+tint at 0.35 max opacity) are set independently and untouched, so the
+character-shake feedback the user explicitly wanted to keep is
+unaffected. `g.particles` stays declared/used (still needed for the
+collectible-pickup path) so no dead code. One-line removal, no other
+changes.
+
+**Deliberately left alone, since the user didn't flag it:** the
+full-canvas `hitFlash` tint (a translucent rectangle, not "dots") uses
+the same reddish palette color but wasn't what the tester described
+("red dots" — plural, small, circular — matches the particle burst, not
+a screen-wide flash). Left as-is; a fairly standard "you got hit" game
+convention on its own, not particle-based, not raised as an issue.
+
+**Verified:**
+- `npx tsc --noEmit -p .` — clean.
+- Built and deployed to staging
+  (`index-BzdoaOSW.js`/`index-B2Pc58zs.css`, confirmed matching via
+  `curl` against the deployed site).
+- Logged in for real on the live staging URL (pincode `1101`) and
+  started a real run of Issy the Runner.
+- **Could not confirm the fix visually in this tooling session** — the
+  Browser pane tab reports `document.hidden: true` / `visibilityState:
+  "hidden"` even while fronted (a previously-documented limitation in
+  this project, see earlier sessions' notes on canvas/rAF work), which
+  throttles `requestAnimationFrame` so heavily that the game clock
+  barely advances in real time (the game's own frame-delta is capped at
+  50ms per rAF callback, so a throttled-to-~1fps hidden tab yields
+  roughly a 20x slowdown) — waited a combined ~14 real seconds without
+  the player ever reaching the first obstacle, so no collision was
+  triggered to observe. Screenshot capture also failed in this session
+  ("the Browser pane is not displayed, so the page is not compositing
+  frames"), same as prior sessions' canvas-related work.
+- Verification instead rests on the code change being small and
+  provably scoped: grepped every `spawnParticles` call site (exactly 2
+  — the removed hit case and the untouched collectible case) and traced
+  the shake/hitFlash logic to confirm it reads only `g.hit`/`g.hitTimer`,
+  never `g.particles`.
+- **Needs the user's own device check** (or a tester's) to visually
+  confirm: hit an obstacle in a real play session, confirm the character
+  still shakes/flashes on impact, and confirm no red dots/particles
+  appear.
+
+**Files changed:** `web/src/screens/IssyRunner.tsx` only.
 
 ---
 
