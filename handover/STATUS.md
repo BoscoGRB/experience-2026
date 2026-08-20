@@ -1,28 +1,41 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-16, end of session (long session, 10 rounds —
-see the "Quick summary" below for the full list).
+**Last updated:** 2026-08-20, end of session.
 
-## ⚠ End-of-session wrap-up (2026-08-16) — read this first
+## ⚠ End-of-session wrap-up (2026-08-20) — read this first
 
 **Clean handoff state:** `git status` clean except two pre-existing
 untracked files (`AGENTS.md`, `CLAUDE.md` — not part of any session's
-work, leave alone). `origin/main` HEAD is `44595a0`. No local dev
+work, leave alone). `origin/main` HEAD is `eca0ac7`. No local dev
 server or Firebase emulators running. Staging
 (`egm-experience-staging`) is fully deployed and matches `origin/main`
-— confirmed via bundle-hash comparison after every deploy today.
+— confirmed via bundle-hash comparison after deploying.
 
-**The one thing genuinely waiting on the user, going into next
-session:** which real story cards belong in which category (start/mid/
-end of day) per section 29-31's new mechanism — the user said they'll
-send this "in the background." Until then, every day/category slot
-except Day 1's Start (which has the 3 migrated real+placeholder cards)
-is a single generic "Coming soon" placeholder. No code changes needed
-to add real content — just edit `functions/scripts/agenda-draft.json`'s
-`storyCards` array and re-run `npm run seed:agenda` (see section 29 for
-the exact format).
+**Shipped this session (2026-08-20):** real-device testing feedback said
+app text was too small. Bumped the root font-size 16px → 18px
+(`web/src/styles/global.css`) — every font-size in the app is already
+`rem`-based (83/83, verified), so this one line scales the whole type
+scale proportionally. The follow-up visual pass this change explicitly
+called for caught 2 real overflow bugs it introduced: VisitPass's top
+bar (brand + theme toggle + 6 language pills) no longer fit on one line
+(fixed with `flex-wrap`), and Ask Issy's chat input pushed its Send
+button past the row edge (a classic flex `min-width` gotcha, fixed).
+See section 32 for full detail — **still needs the user's own device
+check for actual readability**, since this session's tooling can verify
+layout/overflow via computed styles but still can't produce a real
+screenshot.
 
-**Older still-open items, unchanged by today's session** (see section
+**The one thing genuinely waiting on the user, from the previous
+session (2026-08-16), still true today:** which real story cards belong
+in which category (start/mid/end of day) per section 29-31's mechanism
+— the user said they'll send this "in the background." Until then,
+every day/category slot except Day 1's Start (which has the 3 migrated
+real+placeholder cards) is a single generic "Coming soon" placeholder.
+No code changes needed to add real content — just edit
+`functions/scripts/agenda-draft.json`'s `storyCards` array and re-run
+`npm run seed:agenda` (see section 29 for the exact format).
+
+**Older still-open items, unchanged by recent sessions** (see section
 10 for full detail, and the "Still open" line a few paragraphs below
 for the original short version): Task #6 (Issy AI content Q&A), Task #8
 (My EGM recap screen), Task #9 (language switcher visibility bug — not
@@ -2842,6 +2855,91 @@ both locally and on live staging:**
 **Files changed:** `web/src/screens/Home.tsx`,
 `web/src/screens/Home.module.css`. No `functions/`, `firestore.rules`,
 or i18n changes this round.
+
+---
+
+## 32. App-wide base font size increased for readability + 2 overflow bugs it exposed (2026-08-20 session)
+
+**Report:** real-device testing feedback — text throughout the app is
+too small / hard to read. Explicit ask: a fixed CSS bump (not tied to
+any OS-level Dynamic Type/accessibility text-size setting — this is a
+PWA and doesn't follow those anyway), scaling proportionally through
+the whole type scale, then a visual pass to catch any overflow the
+larger text causes.
+
+**Root cause / why this was a one-line fix:** confirmed via
+`grep -rn "font-size" --include="*.css"` across the whole `web/src`
+tree that **every single font-size declaration in the app (83 of 83)**
+is already authored in `rem`, zero `px`. No `html { font-size: ... }`
+was set anywhere, so the app was running on the plain 16px browser
+default. Added `html { font-size: 18px; }` to `web/src/styles/
+global.css` — a 12.5% increase — which cascades proportionally through
+literally every heading, body string, label, and button in the app in
+one place, with no exceptions to chase down.
+
+**Verified via real rendering, not just code inspection, per the
+user's explicit instruction:** local emulator + real dummy-member login
+through the actual UI, then a screen-by-screen DOM/computed-style pass
+(`document.body.scrollWidth` vs `clientWidth`, plus per-element overflow
+scans) across all 5 screens named in the request:
+- **Home** — clean. (Two things that *looked* like overflow in the raw
+  scan turned out to be false positives on closer inspection — the
+  Instagram-style story-card badge and the VisitPass ticket-stub's
+  "punched hole" notches are both *deliberately* positioned partly
+  outside their own box already, unrelated to this change. Confirmed by
+  directly measuring title-text bounding boxes against their card boxes
+  — text itself fits in every case.)
+- **Day Planning** — clean, no changes needed.
+- **VisitPass — real bug found and fixed:** the top bar (brand label +
+  theme toggle + all 6 language pills) no longer reliably fits on one
+  line at 18px base. Added `flex-wrap: wrap` to `.topBar` in
+  `VisitPass.module.css` as a safety net — `topBarRight` drops to its
+  own line if needed, at full readable pill size, rather than shrinking
+  text, clipping, or silently overflowing. Confirmed
+  `document.body.scrollWidth === clientWidth` (no page-level scroll) on
+  both the local emulator and live staging afterward.
+- **Ask Issy — real bug found and fixed:** the chat input + Send button
+  row (`IssyLogisticsChat.module.css`, also used on Session Detail's
+  own Issy widget) — the `<input>`'s default flex `min-width: auto`
+  prevented it from shrinking enough for `flex: 1` to work as intended,
+  pushing the Send button ~5px past the row's right edge. Standard fix:
+  `min-width: 0` on `.input`, `flex-shrink: 0` on `.send` for extra
+  robustness. Confirmed via bounding-rect comparison
+  (`sendRect.right <= formRect.right`) before (false) and after (true)
+  the fix.
+- **Session Detail** — clean; reuses the same chat component just fixed
+  above, confirmed the fix carries over here too (tested with a
+  longer-title session, "Short tour ISS HQ NL — Koert Marrée
+  (Sitemanager)", to stress host/title wrapping specifically). Also
+  spot-checked the "Back to Home" link and "I attended this session"
+  button don't visually collide now that both have grown — they don't
+  (confirmed via bounding-rect: back link ends well above the button
+  starts).
+- Re-confirmed on the **live staging URL directly** (not just the local
+  emulator) after deploying: root font-size is genuinely 18px, and
+  VisitPass shows no page-level overflow there either.
+- `tsc --noEmit` clean.
+
+**Could not do:** an actual rendered screenshot — the Browser pane's
+screenshot capability still isn't available in this environment
+("the Browser pane is not displayed, so the page is not compositing
+frames"), same limitation noted in every prior session that touched
+visual/layout work. All verification above is real DOM/computed-style
+measurement against actually-rendered pages (local emulator + live
+staging), not static code reading — satisfies the spirit of "verify
+with actual rendering" as far as this tooling allows, but a real
+screenshot or the user's own device check is still the strongest
+confirmation. **Please check readability and layout on your phone** —
+that's the one thing this session's tooling genuinely can't substitute
+for.
+
+**Files changed:** `web/src/styles/global.css` (the font-size increase),
+`web/src/screens/VisitPass.module.css` (top-bar wrap fix),
+`web/src/components/IssyLogisticsChat.module.css` (chat input/button
+overflow fix). Committed as `eca0ac7`, pushed to `origin/main`, deployed
+to staging hosting only (no `functions/`/Firestore changes this round).
+Bundle hash `index-BG3kUbFj.js` / `index-BcsO0tCs.css` confirmed
+matching between local `dist/` and the deployed site via `curl`.
 
 ---
 
