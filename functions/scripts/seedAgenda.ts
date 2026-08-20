@@ -60,7 +60,41 @@ type StoryCardEntry = {
   slides: StorySlide[];
 };
 
-const days = agendaDraft.days as DayEntry[];
+// Every session/story-card time is computed from each day's own `date`
+// field below, at seed time -- unlike EVENT_START/EVENT_END (read live,
+// per-request, by functions/src/config.ts), these become fixed Firestore
+// Timestamps the moment this script runs. So a staging test on shifted
+// dates (e.g. a full 3-day run starting sooner than the real Sept 1)
+// needs the *seeded* dates shifted too, or every session would still sit
+// on its real-September date while EVENT_START/END say something else
+// entirely -- "next session" and Day Planning would never line up with
+// the actual test window. Opt-in only: reuses EVENT_START_OVERRIDE's own
+// value (same env var already used for the deployed Cloud Functions, one
+// source of truth) so Day 1's date shifts and every other day shifts the
+// same number of days relative to it -- agenda-draft.json's own dates are
+// left completely untouched for every normal seed run (dev or staging).
+function applyDateOverride(entries: DayEntry[]): DayEntry[] {
+  const override = process.env.EVENT_START_OVERRIDE;
+  if (!override) return entries;
+  const day1Date = override.slice(0, 10); // "YYYY-MM-DD"
+  const [year, month, date] = day1Date.split("-").map(Number);
+  console.log(`⚠ EVENT_START_OVERRIDE set -- seeding shifted dates starting ${day1Date}, not agenda-draft.json's authored September dates.`);
+  // Date.UTC() used purely as a calendar calculator (adding N days, with
+  // correct month/year rollover) -- never converted through a real
+  // timezone. Using .toISOString() here instead would silently shift the
+  // date back a day: CEST is UTC+2, so midnight CEST rendered as an ISO
+  // *UTC* string reads as 22:00 the *previous* day (caught this via the
+  // local emulator before it ever touched real staging data).
+  return entries.map((day) => {
+    const shifted = new Date(Date.UTC(year, month - 1, date + (day.dayNumber - 1)));
+    const yyyy = shifted.getUTCFullYear();
+    const mm = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(shifted.getUTCDate()).padStart(2, "0");
+    return { ...day, date: `${yyyy}-${mm}-${dd}` };
+  });
+}
+
+const days = applyDateOverride(agendaDraft.days as DayEntry[]);
 const sessions = agendaDraft.sessions as SessionEntry[];
 const storyCards = agendaDraft.storyCards as StoryCardEntry[];
 

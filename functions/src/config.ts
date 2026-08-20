@@ -55,14 +55,25 @@ export interface DayBoundary {
   end: Date;
 }
 
-// Explicit per-day windows rather than generic timezone math — the exact
-// 3 calendar days are known in advance, so this is simpler and more
-// auditable than reimplementing Europe/Amsterdam day-boundary conversion.
+// Day 2/3 boundaries are derived from EVENT_START (+1 day, +2 days) rather
+// than separate hardcoded literals -- both resolve to the same real dates
+// in production (Sept 1 + 1 day = Sept 2, unaffected by DST since the
+// event window never crosses a Europe/Amsterdam DST transition), but this
+// way an EVENT_START_OVERRIDE test run (e.g. a full 3-day staging test on
+// shifted August dates) gets internally-consistent day boundaries for
+// free instead of Day 1 accidentally spanning until the real September 2
+// literal. Plain ms arithmetic, not a timezone library, for the same
+// reason as everywhere else in this file -- the exact 3 calendar days are
+// known in advance and never span a DST change.
+function addDays(date: Date, days: number): Date {
+  return new Date(date.getTime() + days * 86_400_000);
+}
+
 // Day 3 ends at EVENT_END (18:00), not midnight.
 export const DAY_BOUNDARIES: DayBoundary[] = [
-  { dayNumber: 1, dayId: "day-1", start: EVENT_START, end: new Date("2026-09-02T00:00:00+02:00") },
-  { dayNumber: 2, dayId: "day-2", start: new Date("2026-09-02T00:00:00+02:00"), end: new Date("2026-09-03T00:00:00+02:00") },
-  { dayNumber: 3, dayId: "day-3", start: new Date("2026-09-03T00:00:00+02:00"), end: EVENT_END },
+  { dayNumber: 1, dayId: "day-1", start: EVENT_START, end: addDays(EVENT_START, 1) },
+  { dayNumber: 2, dayId: "day-2", start: addDays(EVENT_START, 1), end: addDays(EVENT_START, 2) },
+  { dayNumber: 3, dayId: "day-3", start: addDays(EVENT_START, 2), end: EVENT_END },
 ];
 
 // Same reasoning as EVENT_START_OVERRIDE: forces which day resolves as
