@@ -6,24 +6,45 @@
 
 **Clean handoff state:** `git status` clean except two pre-existing
 untracked files (`AGENTS.md`, `CLAUDE.md` — not part of any session's
-work, leave alone). `origin/main` HEAD is `eca0ac7`. No local dev
+work, leave alone). `origin/main` HEAD is `120d0a5`. No local dev
 server or Firebase emulators running. Staging
 (`egm-experience-staging`) is fully deployed and matches `origin/main`
-— confirmed via bundle-hash comparison after deploying.
+— confirmed via bundle-hash comparison (frontend) and deploy-log +
+live real-browser check (functions) after deploying.
 
-**Shipped this session (2026-08-20):** real-device testing feedback said
-app text was too small. Bumped the root font-size 16px → 18px
-(`web/src/styles/global.css`) — every font-size in the app is already
-`rem`-based (83/83, verified), so this one line scales the whole type
-scale proportionally. The follow-up visual pass this change explicitly
-called for caught 2 real overflow bugs it introduced: VisitPass's top
-bar (brand + theme toggle + 6 language pills) no longer fit on one line
-(fixed with `flex-wrap`), and Ask Issy's chat input pushed its Send
-button past the row edge (a classic flex `min-width` gotcha, fixed).
-See section 32 for full detail — **still needs the user's own device
-check for actual readability**, since this session's tooling can verify
-layout/overflow via computed styles but still can't produce a real
-screenshot.
+**⚠ Staging is currently mid-test, not in its usual "always-on" state
+— read section 33 before touching it.** A real, live 3-day test is
+running on staging right now: Day 1 unlocks 2026-08-21 00:00 CEST, hard
+stop (including login) 2026-08-23 18:00 CEST, on the real clock. If you
+land here between those dates, that's expected and correct — don't
+"fix" it back to the usual always-live config without checking with the
+user first, they may still be actively testing. See section 33 for the
+full setup, what was verified, and exactly how to revert once the test
+window is over (env file change alone is not enough — needs a re-seed
+too).
+
+**Shipped this session (2026-08-20), two rounds:**
+1. Real-device testing feedback said app text was too small. Bumped the
+   root font-size 16px → 18px (`web/src/styles/global.css`) — every
+   font-size in the app is already `rem`-based (83/83, verified), so
+   this one line scales the whole type scale proportionally. The
+   follow-up visual pass this change explicitly called for caught 2
+   real overflow bugs it introduced: VisitPass's top bar (brand + theme
+   toggle + 6 language pills) no longer fit on one line (fixed with
+   `flex-wrap`), and Ask Issy's chat input pushed its Send button past
+   the row edge (a classic flex `min-width` gotcha, fixed). See section
+   32 — **still needs the user's own device check for actual
+   readability**, this session's tooling can verify layout/overflow via
+   computed styles but still can't produce a real screenshot.
+2. Set up the full 3-day real-time staging test described above. Found
+   and fixed two real gaps that would have silently broken it (day
+   boundaries and seeded session times were both disconnected from the
+   `EVENT_START_OVERRIDE` mechanism — see section 33), caught a real
+   timezone bug in the fix itself via local-emulator dry-run before it
+   touched real data, then deployed + re-seeded staging for real and
+   confirmed via an actual real-clock login that the countdown and
+   event dates are genuinely correct (not mocked). Login credentials
+   for the test are listed at the end of section 33.
 
 **The one thing genuinely waiting on the user, from the previous
 session (2026-08-16), still true today:** which real story cards belong
@@ -2940,6 +2961,142 @@ overflow fix). Committed as `eca0ac7`, pushed to `origin/main`, deployed
 to staging hosting only (no `functions/`/Firestore changes this round).
 Bundle hash `index-BG3kUbFj.js` / `index-BcsO0tCs.css` confirmed
 matching between local `dist/` and the deployed site via `curl`.
+
+---
+
+## 33. Full 3-day real-time staging test, shifted to Aug 21–23 (2026-08-20 session)
+
+**Request:** run a full 3-day test on staging that behaves exactly like
+production, just shifted 3 weeks earlier and starting immediately — Day
+1 unlocks 2026-08-21 00:00 CEST, hard stop (including login) 2026-08-23
+18:00 CEST, same 3-day structure and 18:00 cutoff as real production
+(Sept 1 → Sept 3), running on the **real clock**, not a forced/mocked
+one.
+
+**Two real gaps found and fixed before this could actually work** (not
+just an env-var change — see commit `120d0a5`):
+1. `functions/src/config.ts`'s `DAY_BOUNDARIES` hardcoded the day-2/
+   day-3 splits as literal September dates, completely disconnected
+   from `EVENT_START_OVERRIDE`. Every previous staging test used
+   `DAY_NUMBER_OVERRIDE` to force a specific day, which bypasses
+   `resolveDay()`'s date arithmetic entirely — this was the *first*
+   time that arithmetic needed to actually be correct for a shifted
+   `EVENT_START`, and it wasn't. Fixed: day boundaries now derive from
+   `EVENT_START` via `addDays()`, identical output for the real
+   production dates (verified no regression).
+2. `functions/scripts/seedAgenda.ts` bakes every session's `startTime`
+   into Firestore **at seed time** from `agenda-draft.json`'s hardcoded
+   per-day `"date"` fields (`"2026-09-01"` etc.) — entirely separate
+   from `EVENT_START`/`EVENT_END`, which are read live per-request. Left
+   alone, every session would have stayed dated in real September while
+   the unlock window said August — "next session"/Day Planning would
+   never have lined up with the actual test window. Added an opt-in
+   `applyDateOverride()`: when `EVENT_START_OVERRIDE` is set on the seed
+   command, every seeded day's date shifts by the same number of days
+   relative to it. `agenda-draft.json` itself is untouched — this only
+   ever fires when the env var is explicitly passed.
+
+**A real bug caught during local-emulator dry-run testing, before it
+ever touched real staging data:** the first version of
+`applyDateOverride()` computed the shifted date via
+`new Date(...).toISOString().slice(0,10)` — silently wrong, since CEST
+is UTC+2 and `.toISOString()` always renders UTC, so midnight CEST on
+Aug 21 came out as `"2026-08-20"`. Caught by seeding into the **local
+Firestore emulator** first (never real staging data) and directly
+reading back the seeded `days` collection — day-1 showed `2026-08-20`
+instead of `2026-08-21`. Fixed with pure calendar-date arithmetic via
+`Date.UTC()`/`getUTCFullYear()` etc., never converting through a real
+timezone. Re-verified against the emulator afterward: `day-1 →
+2026-08-21`, `day-2 → 2026-08-22`, `day-3 → 2026-08-23`, and the
+existing HH:MM-within-a-day parsing (unaffected by this bug, confirmed
+separately) still landed correctly (`11:15 CEST → 09:15 UTC` ✓).
+
+**Deployed and re-seeded for real, in this order:**
+1. `functions/.env.egm-experience-staging` updated:
+   `EVENT_START_OVERRIDE=2026-08-21T00:00:00+02:00`,
+   `EVENT_END_OVERRIDE=2026-08-23T18:00:00+02:00`, and —
+   deliberately — **`DAY_NUMBER_OVERRIDE` and `NOW_OVERRIDE` removed**
+   (both were present from earlier sessions' testing). Forcing either
+   one bypasses the real date arithmetic this test specifically needs
+   exercised.
+2. `firebase deploy --only functions --project egm-experience-staging`
+   — confirmed via the deploy log loading the updated env file.
+3. Re-seeded staging for real (`FIREBASE_PROJECT_ID=egm-experience-
+   staging`, `staging-service-account.json` credentials, same
+   `EVENT_START_OVERRIDE`/`EVENT_END_OVERRIDE` passed on the command
+   line): `npm run seed:agenda` (days/sessions/storyCards now dated
+   Aug 21–23) and `npm run seed:staging-members` (all 7 staging
+   members' `sessionExpiresAt` updated to the new `EVENT_END` — same
+   reasoning/necessity as section 26's pincode-expiry fix earlier this
+   project's history: `EVENT_END` changing always requires this
+   re-seed, or Firestore rules reject logins/reads with the *old*
+   stored expiry regardless of what the live config now says).
+
+**Verified against the real deployed staging project, on the real
+clock, not the emulator:**
+- Direct `curl` against the deployed `login` Cloud Function — pincode
+  `1101` succeeds (real time was ~19:50 CEST Aug 20, well before the
+  Aug 23 18:00 cutoff, so this alone doesn't prove much beyond "it
+  didn't break" — see the real login below for the actual proof).
+- **Real browser login through the actual UI** on
+  `https://egm-experience-staging.web.app` (not a shortcut/API call):
+  landed on the Visit Pass countdown view showing **"WE START IN...
+  0D:03H:34M:40S"** and **"21, 22, 23 August"** — both genuinely
+  computed from the real wall clock against the new override (not
+  mocked), and the event dates are correctly the shifted ones, not the
+  real September dates. This is the concrete, real-time confirmation
+  the user explicitly asked for.
+- **Production safety — verified via mechanism, not direct Firestore
+  inspection** (no credentials exist locally for `sept-1e2g3m`'s live
+  Firestore — only `staging-service-account.json` exists, same
+  documented gap as every prior session): `STAGING_OVERRIDE` is only
+  ever loaded by Firebase Functions v2 when the deploy target is the
+  exact project ID `egm-experience-staging` (confirmed in this
+  session's own deploy log), and no command this session ever deployed
+  to or seeded `sept-1e2g3m` with real (non-emulator) Firestore access
+  — the only thing touching that project ID at all was the local-
+  emulator dry-run, which `FIRESTORE_EMULATOR_HOST` redirects away from
+  the real cloud project entirely. Strong mechanism-level guarantee,
+  not an eyeballed one — flagging the distinction honestly rather than
+  overclaiming a direct check that wasn't actually possible.
+
+**What this session's tooling could NOT verify** (same category of gap
+as every prior session): the actual Day 1→2→3 unlock transitions and
+the Aug 23 18:00 hard stop happen in real time, after this session
+ends — nothing to observe yet. The user's own 3-day test *is* that
+verification; nothing further to do here unless something looks wrong
+partway through.
+
+**Login credentials for the test**, all currently valid — pincodes
+unchanged from section 6, only their underlying `sessionExpiresAt`
+(now Aug 23 18:00) and the agenda dates behind them changed:
+
+| Account | Language | Pincode | Full link |
+|---|---|---|---|
+| English dummy | en | `1101` | https://egm-experience-staging.web.app/login?t=3_EGQ9blPa4e-sMzuPIRiaEs |
+| Dutch dummy | nl | `1102` | https://egm-experience-staging.web.app/login?t=Po1I63HGUU87wQnxcmePNFQF |
+| Danish dummy | da | `1103` | https://egm-experience-staging.web.app/login?t=hNzqpUar90EvHHc1aeqQcu_V |
+| Norwegian dummy | no | `1104` | https://egm-experience-staging.web.app/login?t=eVFHEIyLrZU27dsYN8eTTZHz |
+| Peter | da | `8824` | https://egm-experience-staging.web.app/login?t=gotUzlqtSi1vF3jRDDHYzVco |
+| Maria | fi | `9216` | https://egm-experience-staging.web.app/login?t=4BMAJvkToywNLREZyHlGWJ7w |
+| Maciej | pl | `4136` | https://egm-experience-staging.web.app/login?t=c-MkYo3zYi0LpivPULk5rZ-a |
+
+**Files changed:** `functions/src/config.ts`, `functions/scripts/
+seedAgenda.ts` (both committed as `120d0a5`, pushed to `origin/main`),
+`functions/.env.egm-experience-staging` (gitignored, staging-only —
+not committed by design, same as every prior override change). Cloud
+Functions redeployed to staging; Firestore agenda + members re-seeded.
+No `web/` changes this round — nothing to build/deploy on the hosting
+side.
+
+**When the test window ends (2026-08-23 18:00 CEST or whenever the
+user is done with it):** revert `functions/.env.egm-experience-
+staging` back to a "Day 1 live, far-future end date" configuration
+(same pattern as section 26 — e.g. `EVENT_START_OVERRIDE` in the past,
+`EVENT_END_OVERRIDE` months out) so staging goes back to being
+generally usable for ad-hoc testing afterward, and re-seed agenda +
+members again once reverted. Don't forget the re-seed step — the env
+file alone isn't enough, per the two-gap fix above.
 
 ---
 
