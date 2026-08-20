@@ -74,6 +74,13 @@
 
 .input {
   flex: 1;
+  /* Flex items default to min-width:auto, and an <input>'s own
+     intrinsic/content-based minimum can be wider than the actual space
+     available -- without this, flex:1 can't shrink it enough and the
+     Send button gets pushed past the row's edge. Only surfaced once the
+     larger base font size (2026-08 readability bump) widened both the
+     input's placeholder text and the Send button. */
+  min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   padding: 10px 16px;
@@ -88,6 +95,7 @@
 }
 
 .send {
+  flex-shrink: 0;
   background: var(--color-chat-chip);
   color: var(--color-button-text);
   border: none;

@@ -10,6 +10,21 @@
   box-sizing: border-box;
 }
 
+/* Every font-size in this app is authored in rem (confirmed: all 83
+   font-size declarations across every .module.css file use rem, zero
+   px), so this single root value is the one place that scales the
+   entire type scale -- headings, body, labels, buttons -- proportionally
+   at once. A fixed px value, not a %, so it's anchored to this app's own
+   design rather than the browser's configured default; deliberately not
+   using any OS/accessibility text-size API (env(), -webkit-text-size-
+   adjust, iOS Dynamic Type) -- this is a PWA and doesn't follow those by
+   default anyway, and the brief calls for one deliberate app-wide bump,
+   not a user-adjustable one. 16px browser default -> 18px, a 12.5%
+   increase across the board. */
+html {
+  font-size: 18px;
+}
+
 /* min-height (not height) so a screen taller than the viewport can still
    grow and scroll normally — a fixed height here is a classic cause of
    "page won't scroll, content cut off" on mobile browsers. dvh accounts

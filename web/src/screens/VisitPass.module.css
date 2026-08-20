@@ -49,10 +49,18 @@
   z-index: 2;
 }
 
+/* flex-wrap as a safety net for the larger base font size (2026-08
+   readability bump) -- the brand label + theme toggle + all 6 language
+   pills no longer reliably fit on one line at every viewport width.
+   Wrapping (topBarRight drops to its own line) keeps every pill at full,
+   readable size rather than shrinking text or clipping/scrolling to force
+   a single row. */
 .topBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  row-gap: 8px;
   margin-bottom: 14px;
 }
 
