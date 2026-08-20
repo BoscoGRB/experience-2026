@@ -45,6 +45,29 @@ too).
    confirmed via an actual real-clock login that the countdown and
    event dates are genuinely correct (not mocked). Login credentials
    for the test are listed at the end of section 33.
+3. **Investigated, not a bug:** the user reported staging didn't
+   require login at all. Reproduced it, then proved it was a leftover
+   persisted Firebase Auth session (this app never calls
+   `setPersistence()`, so it uses Firebase's default indefinite
+   browser-local persistence — same as almost any website's "remember
+   me") rather than an access-control bypass: explicitly signed out on
+   the same browser profile and confirmed navigating to `/` correctly
+   bounced to `/login` and required a pincode again. No code change —
+   confirmed this is the same code path in production too (`firebase.ts`/
+   `AuthContext.tsx` have zero environment branching for this), without
+   needing to touch any of the 5 real members' actual credentials to
+   prove it. If a fresh-login-every-time behavior is ever wanted instead,
+   that would need an explicit `setPersistence()` change — not done,
+   wasn't asked for once explained.
+
+**User's stated plan for after the 3-day test window closes** (also
+saved to this AI's cross-session memory, so a future session should
+already have this context without being told again): story-card content
+per category, Ask Issy (the actual AI content Q&A — Task #6 below, not
+yet built, only the deterministic logistics keyword-matcher exists
+today), some small agenda/programme timing changes, **then push to
+production**. Worth treating the next round of work with extra care on
+verification given how close that puts it to go-live.
 
 **The one thing genuinely waiting on the user, from the previous
 session (2026-08-16), still true today:** which real story cards belong
