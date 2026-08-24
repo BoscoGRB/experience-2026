@@ -921,32 +921,6 @@
       "dayId": "day-1",
       "category": "start",
       "title": {
-        "en": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)",
-        "nl": "Korte rondleiding ISS HQ NL — Koert Marrée (Sitemanager)",
-        "da": "Kort rundvisning ISS HQ NL — Koert Marrée (Sitemanager)",
-        "no": "Kort omvisning ISS HQ NL — Koert Marrée (Sitemanager)"
-      },
-      "slides": [
-        {
-          "type": "image",
-          "url": "/placeholders/story-placeholder.svg",
-          "alt": "Placeholder photo"
-        },
-        {
-          "type": "text",
-          "body": "Story content coming soon — this slide will carry a real photo and caption for this moment."
-        },
-        {
-          "type": "image",
-          "url": "/placeholders/story-placeholder.svg",
-          "alt": "Placeholder photo"
-        }
-      ]
-    },
-    {
-      "dayId": "day-1",
-      "category": "start",
-      "title": {
         "en": "Meet the CLT",
         "nl": "Maak kennis met het CLT",
         "da": "Mød CLT",
