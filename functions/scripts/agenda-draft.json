@@ -1023,6 +1023,82 @@
           }
         }
       ]
+    },
+    {
+      "dayId": "day-1",
+      "category": "end",
+      "title": {
+        "en": "Discover Utrecht",
+        "nl": "Ontdek Utrecht",
+        "da": "Oplev Utrecht",
+        "no": "Oppdag Utrecht"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/01-cover-discover-utrecht.jpg",
+          "alt": "Discover Utrecht — Local gems, sights & stories"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/02-dom-tower.jpg",
+          "alt": "The Dom Tower of Utrecht",
+          "caption": {
+            "heading": "UUUUUU!",
+            "body": "That's what the people of Utrecht shout when they spot the Dom Tower."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/03-canal.jpg",
+          "alt": "A canal in Utrecht"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/04-karel-v.jpg",
+          "alt": "Hotel Karel V in Utrecht",
+          "caption": {
+            "heading": "Karel V",
+            "body": "Once home to monks, now home to great food and even better company. 650 years and counting."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/05-wilhelminapark.jpg",
+          "alt": "Wilhelminapark in Utrecht",
+          "caption": {
+            "heading": "Wilhelminapark",
+            "body": "Beautiful Wilhelmina Park, named after our queen."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/06-fountain.jpg",
+          "alt": "The fountain in Wilhelminapark"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/07-wilhelmina-statue.jpg",
+          "alt": "The statue of Queen Wilhelmina in the park"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/08-cocktails.jpg",
+          "alt": "A tower of cocktails and small bites",
+          "caption": {
+            "heading": "Not quite ready to call it a night?"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-utrecht/09-ruby-rose.jpg",
+          "alt": "Inside Ruby Rose, a cocktail bar in Utrecht",
+          "caption": {
+            "heading": "Ruby Rose",
+            "body": "Visit one of the best cocktail bars in Utrecht."
+          }
+        }
+      ]
     }
   ]
 }
