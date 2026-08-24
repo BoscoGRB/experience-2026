@@ -10,8 +10,8 @@ last numbered section below; that's expected, not a mistake).
 **Today's full todo list, in the agreed order** (the user's own list,
 sequenced together after discussing dependencies — see section 35 for
 the full reasoning on why this order):
-1. ⬜ Remove Ask Issy — not started yet, still next up
-2. ⬜ Update the calendars/agenda for every member
+1. ✅ **Remove Ask Issy** — done, see section 37
+2. ⬜ Update the calendars/agenda for every member — next up
 3. ✅ **Change story-card functionality** — done, see section 35
    (cards now accumulate across all 3 days instead of vanishing at the
    day rollover, plus auto-scroll-to-today; a card's first slide is now
@@ -30,24 +30,31 @@ the full reasoning on why this order):
 10. ⬜ Create member login + "add to home screen" instructions (after
     production is live, so they reference the real URL/pincodes)
 
+**Bonus, not on the original list — see section 36:** found and fixed
+a real bug while committing item 1 — `functions/.gitignore` was
+silently excluding real source files (`functions/src/lib/hash.ts`,
+`rateLimit.ts`) from git entirely, meaning a genuinely fresh clone of
+this repo would never have built. Fixed given today's production push
+is coming up. Worth remembering as a "discovered during building" item
+if the user asks about item 10 on their list (any other open points).
+
 **Execution note:** item 3 (story-card functionality) ended up done
 before item 1 (remove Ask Issy), even though 1 was agreed as the first
 step — trust the ✅/⬜ marks above and the section numbers below for
 what's actually done, not the original list order.
 
-**Clean handoff state as of section 35 (last section landed):**
+**Clean handoff state as of section 37 (last section landed):**
 `git status` clean except two pre-existing untracked files (`AGENTS.md`,
 `CLAUDE.md` — not part of any session's work, leave alone). `origin/main`
-HEAD is `5e927d4`. No local dev server or Firebase emulators running.
+HEAD is `2867331`. No local dev server or Firebase emulators running.
 Staging fully deployed and matches `origin/main` (bundle-hash
-confirmed) — **note for whoever continues this**: this exact session
-hit a real stale-cached-JS-bundle issue on the *test browser* right
-after deploying (see section 35's last verification bullet) — if a
-just-deployed change doesn't seem to be live when checking staging,
-check the browser's actual loaded bundle hash (`document.scripts`)
-against the latest deploy before concluding something's wrong; a
-`?_cb=N` query string on the URL forced a fresh load when a
-plain reload didn't.
+confirmed) — **note for whoever continues this**: this session hit a
+real stale-cached-JS-bundle issue on the *test browser* right after
+deploying, **twice** (sections 35 and 37) — if a just-deployed change
+doesn't seem to be live when checking staging, check the browser's
+actual loaded bundle hash (`document.scripts`) against the latest
+deploy before concluding something's wrong; a `?_cb=N` query string on
+the URL forced a fresh load when a plain reload didn't.
 
 **Earlier this same day:** the 3-day staging test window closed on
 schedule (Aug 23 18:00 CEST) and staging was reverted back to its
@@ -3305,6 +3312,111 @@ the finished structure instead of being reshuffled afterward.
 **Files changed:** `functions/src/agenda.ts`, `web/src/lib/agenda.ts`,
 `web/src/screens/Home.tsx`. Committed as `5e927d4`, pushed to
 `origin/main`, deployed to staging (hosting + functions).
+
+---
+
+## 36. ⚠ Real bug found: `functions/src/lib/` was never committed to git at all (2026-08-24 session)
+
+**Not part of today's requested list — discovered incidentally while
+committing item 3 (Ask Issy removal) below, and fixed immediately given
+its severity and direct relevance to today's planned production push.**
+
+`functions/.gitignore` had a bare `lib/` pattern (line 1), intended only
+for the TypeScript build output (`functions/lib/`, per `tsconfig.json`'s
+`outDir: "lib"`). In `.gitignore` syntax, a pattern with no leading `/`
+matches at **any depth**, not just the gitignore's own directory — so
+it was *also* silently matching `functions/src/lib/`, a real
+hand-written source subdirectory. Confirmed via `git ls-files` that
+**`functions/src/lib/hash.ts`** (scrypt-based pincode/token hashing —
+used by both `seedMembers.ts` at seed time and `auth.ts`'s `login`
+function at request time) and **`rateLimit.ts`** (the login rate
+limiter) had **never once been committed**, despite being actively
+imported and successfully deployed in every session's work up to now —
+they only "worked" because every machine that ever built/deployed this
+repo happened to already have them sitting on disk locally, never
+because they were actually in version control.
+
+**Real-world impact this could have caused:** a genuinely fresh
+`git clone` of this repo — which is exactly what migrating to ISS's own
+GitHub environment (per `CLAUDE.md`) or onboarding anyone new would
+involve — would fail to build `functions/` at all
+(`auth.ts` imports `./lib/hash` and `./lib/rateLimit`, both missing).
+This would have been a nasty, confusing surprise to hit *during* a
+production push, not before it.
+
+**Fix:** anchored the pattern to `/lib/` (leading slash), so it only
+matches `functions/lib/` at the `functions/` root — confirmed via
+`git check-ignore -v` that the build output is still correctly ignored
+and `functions/src/lib/` no longer is — then added the two
+previously-untracked files. No behavior change; this is purely a
+version-control gap being closed, not a runtime fix.
+
+**Also checked, found clean:** the root `.gitignore` uses fully
+-anchored paths throughout (`functions/lib/`, `web/dist/`, etc. — not
+bare directory names), so it doesn't have this same class of bug. A
+full `git ls-files` vs. on-disk-file diff across `functions/src/` and
+`web/src/` turned up no other unexpectedly-untracked source files.
+
+**Files changed:** `functions/.gitignore`,
+`functions/src/lib/hash.ts` (newly tracked), `functions/src/lib/
+rateLimit.ts` (newly tracked). Committed as `680a4d2`, pushed to
+`origin/main`.
+
+---
+
+## 37. Ask Issy removed (2026-08-24 session, item 1 of today's list, done after item 3)
+
+**Scope decided carefully first** — "Issy" is this app's mascot/brand
+character and appears in several *unrelated* places that were
+deliberately left alone: `IssyRunner.tsx` (the "Issy the Runner"
+mini-game, a completely separate feature), and a few internal
+localStorage key names (`issyTheme`, `issyLanguageOverride`,
+`issy2048HighScore`) that just happen to use "issy" as a naming
+prefix. Only the actual **Ask Issy chat feature** (a deterministic
+keyword-matcher over the agenda — Task #6, the *real* AI content Q&A,
+was always "not started," never built) was removed.
+
+**Deleted entirely:** `web/src/screens/AskIssy.tsx` (the tab screen),
+`web/src/screens/IssyPlaceholder.tsx` (the `/session/:id/issy`
+sub-screen), `web/src/components/IssyLogisticsChat.tsx` + `.module.css`
+(the chat widget, shared between AskIssy and Session Detail),
+`web/src/lib/issyLogistics.ts` (the keyword-matching logic).
+
+**Edited:** removed the bottom-nav tab and both routes
+(`web/src/App.tsx`, `components/BottomNav.tsx`) and the now-unused
+`RobotIcon` (`icons/index.tsx`); removed Session Detail's "Ask Issy"
+link and embedded chat widget (`screens/SessionDetail.tsx` +
+`.module.css`) — simplified the completed/not-completed branch to just
+hide the "Mark attended" button once marked, no replacement action in
+its place; removed all 18 Ask-Issy-related i18n keys from **all 6**
+language files (scripted the removal with a small Node script so every
+file got the exact same 18 keys removed, verified via `git diff` — 18
+lines out per file, nothing else touched, no accidental reordering);
+updated 3 stale comments elsewhere that referenced Ask Issy as one of
+the bottom tabs (`ScreenHeader.tsx`, `TodayContext.tsx`,
+`functions/src/lib/rateLimit.ts` — the last one's stale reference was
+to the never-built AI Q&A function, doubly moot now).
+
+**Verified via real rendering, not just code inspection**, on both the
+local emulator and redeployed staging: bottom nav shows exactly 3 tabs
+(Home, Day Planning, Games); navigating to `/issy` directly redirects
+gracefully to `/` (the catch-all route); Session Detail shows neither
+the "Ask Issy" link nor the chat widget; clicking "Mark attended"
+correctly makes the button disappear cleanly with nothing replacing it.
+`tsc --noEmit` clean on both `functions/` and `web/`. Staging bundle
+size dropped ~12KB (770.97KB → 759.04KB gzipped-source), a sanity
+signal matching real code removal. **Same stale-cached-bundle gotcha
+from section 35 hit again** when checking the redeployed staging site
+— resolved the same way, a `?_cb=N` cache-busting query string.
+
+**Files changed:** see the commit for the full list (18 files: 5
+deleted, 6 i18n files, `App.tsx`, `BottomNav.tsx`, `ScreenHeader.tsx`,
+`TodayContext.tsx`, `icons/index.tsx`, `SessionDetail.tsx` + `.module.css`).
+Committed as `2867331`, pushed to `origin/main`, deployed to staging
+(hosting + functions — functions redeployed even though nothing in
+`functions/src/` changed *behaviorally* this round, just to keep
+staging's deployed functions bit-for-bit in sync with `origin/main`
+after section 36's gitignore fix touched tracked function source).
 
 ---
 
