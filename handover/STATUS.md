@@ -1,32 +1,57 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-24, end of session.
+**Last updated:** 2026-08-24, mid-session (this doc is kept continuously
+current as work lands, not just at the end of a session, in case a
+session gets cut off mid-work — so this top section may be ahead of the
+last numbered section below; that's expected, not a mistake).
 
-## ⚠ End-of-session wrap-up (2026-08-24) — read this first
+## ⚠ Session in progress (2026-08-24) — read this first
 
-**Clean handoff state:** `git status` clean except two pre-existing
-untracked files (`AGENTS.md`, `CLAUDE.md` — not part of any session's
-work, leave alone). `origin/main` HEAD is `c58aeb5` (no code changes
-this session — see below, only staging config/data). No local dev
-server or Firebase emulators running.
+**Today's full todo list, in the agreed order** (the user's own list,
+sequenced together after discussing dependencies — see section 35 for
+the full reasoning on why this order):
+1. ⬜ Remove Ask Issy — not started yet, still next up
+2. ⬜ Update the calendars/agenda for every member
+3. ✅ **Change story-card functionality** — done, see section 35
+   (cards now accumulate across all 3 days instead of vanishing at the
+   day rollover, plus auto-scroll-to-today; a card's first slide is now
+   cover-only, excluded from the browsable story).
+4. ⬜ Add real story-card content (per category, per day)
+5. ⬜ Build the "goodbye / see you soon" end-of-experience screen
+6. ⬜ Extend the session ending by 2 days (production `EVENT_END`:
+   Sept 3 18:00 → Sept 5 18:00 — access-window only, confirmed with the
+   user this does **not** mean adding new agenda days)
+7. ⬜ Pre-production cleanup (remove DUMMY test members, verify all 8
+   real members' language fields, plus whatever else surfaces)
+8. ⬜ Create the Dutch monitoring account (one shared account, seeded on
+   production once it's live, confirmed with the user)
+9. ⬜ **Push to production** — last, only once everything above is
+   built/verified on staging, with explicit go-ahead before executing
+10. ⬜ Create member login + "add to home screen" instructions (after
+    production is live, so they reference the real URL/pincodes)
 
-**✅ The 3-day staging test window closed on schedule (Aug 23 18:00
-CEST) and staging has been reverted back to its normal always-on "Day 1
-live" ad-hoc-testing config** — this session's only work. Confirmed via
-a real login through the actual deployed UI: Visit Pass shows "VALID /
-1, 2, 3 September" (real production dates, not the shifted August test
-ones) and Home shows Day 1's agenda + story cards, exactly matching
-pre-test behavior. `functions/.env.egm-experience-staging` (gitignored,
-not committed) is back to `EVENT_START_OVERRIDE` in the past +
-`EVENT_END_OVERRIDE` far out (2026-12-31) + `DAY_NUMBER_OVERRIDE=1` —
-the same pattern used before the 3-day test, and necessary again now
-that day boundaries derive from `EVENT_START` (section 33): without
-`DAY_NUMBER_OVERRIDE`, a July `EVENT_START` + December `EVENT_END`
-would resolve to Day 3 once enough real days pass, not Day 1. Firestore
-was re-seeded to match (agenda dates back to real September, all 7
-staging members' `sessionExpiresAt` updated to the new far-future
-`EVENT_END`) — same two-step "env change + re-seed" requirement flagged
-in section 33, followed exactly.
+**Execution note:** item 3 (story-card functionality) ended up done
+before item 1 (remove Ask Issy), even though 1 was agreed as the first
+step — trust the ✅/⬜ marks above and the section numbers below for
+what's actually done, not the original list order.
+
+**Clean handoff state as of section 35 (last section landed):**
+`git status` clean except two pre-existing untracked files (`AGENTS.md`,
+`CLAUDE.md` — not part of any session's work, leave alone). `origin/main`
+HEAD is `5e927d4`. No local dev server or Firebase emulators running.
+Staging fully deployed and matches `origin/main` (bundle-hash
+confirmed) — **note for whoever continues this**: this exact session
+hit a real stale-cached-JS-bundle issue on the *test browser* right
+after deploying (see section 35's last verification bullet) — if a
+just-deployed change doesn't seem to be live when checking staging,
+check the browser's actual loaded bundle hash (`document.scripts`)
+against the latest deploy before concluding something's wrong; a
+`?_cb=N` query string on the URL forced a fresh load when a
+plain reload didn't.
+
+**Earlier this same day:** the 3-day staging test window closed on
+schedule (Aug 23 18:00 CEST) and staging was reverted back to its
+normal always-on "Day 1 live" ad-hoc-testing config — see section 34.
 
 **Shipped 2026-08-20 session, two rounds:**
 1. Real-device testing feedback said app text was too small. Bumped the
@@ -3175,6 +3200,111 @@ test behavior exactly.
 (gitignored, not committed — same as every prior override change).
 Nothing in `origin/main` changed this session; only staging's live
 config + Firestore data.
+
+---
+
+## 35. Story cards: accumulate across all days + first slide becomes cover-only (2026-08-24 session, first of a longer todo list — see the quick summary)
+
+**Context:** the 3-day test (sections 33-34) went well, and the user
+came back with a longer list for today: update calendars, remove Ask
+Issy, add a Dutch monitoring account, add/change story cards, a
+goodbye screen, extend the session end by 2 days, push to production,
+and member instructions. Agreed an order (recorded in the quick
+summary above); this section is the first item actually shipped —
+changing the story-card *functionality* before real content gets
+authored on top of it (a later item on the list), so content lands on
+the finished structure instead of being reshuffled afterward.
+
+**Two changes, both requested with real specificity by the user
+(quoted intent captured here since it's easy to mis-scope):**
+
+1. *"Now the cards disappeared at the end of the day. But I want them
+   to remain in the screen, so at the end of the 3 days you see the
+   whole stretch of stories... the cards should scroll to the front
+   automatically, based on the time event."* — `getToday`'s
+   `storyCategories` was scoped to *today's* `dayId` only
+   (`functions/src/agenda.ts`'s `fetchStoryCategories`), so a day
+   rollover made yesterday's cards vanish from the response entirely.
+   Changed to fetch every day from 1 up to and including today
+   (`DAY_BOUNDARIES.slice(0, boundary.dayNumber)`, never future days —
+   same "stays genuinely inaccessible" rule `nextDayPreview` already
+   follows) and gate **each day's own cards by that day's own
+   thresholds** (`storyUnlockThresholds(thatDaysBoundary)`, not
+   today's) — a past day's own thresholds are always already fully
+   passed by construction, so its cards come back unlocked with no
+   special-casing. Response shape: `storyCategories` entries gained a
+   `dayNumber` field and can now have up to 9 entries (3 categories ×
+   up to 3 days) instead of always exactly 3.
+
+   Client (`web/src/screens/Home.tsx`): flattens all days' cards into
+   the same single row as before (no visual day/category grouping,
+   unchanged from section 30's decision), and auto-scrolls on load to
+   where *today's* cards start (`todayStartIndex`, found via the
+   `dayNumber` tag now carried alongside each flattened card) via
+   `scrollIntoView({ inline: "start" })` — so a returning member lands
+   on what's new today rather than having to manually scroll past a
+   growing multi-day backlog. **Real hooks-rules bug caught and fixed
+   before shipping**: the scroll effect and the values it depends on
+   were initially placed *after* the component's early returns
+   (loading/error/countdown-phase) — a conditionally-called hook,
+   which breaks if the phase ever changes without an unmount. Moved
+   the whole computation above every early return, guarded with
+   `data?.phase === "live" ? ... : []` /`... : -1` instead of skipping
+   the hook call itself.
+
+2. *"The first card will only be the banner, but not part of the
+   story. So if you click on it, you won't see this picture."* — a
+   card's first slide, when it's a real (non-placeholder) photo, is
+   already reused as the card's own cover thumbnail on the row (see
+   `coverSlideUrl` — pre-existing logic, just factored out into a
+   shared helper this round). It was also being shown as the *first
+   slide inside the viewer* when opened, i.e. double-duty as both cover
+   and content. Added `viewerSlidesFor(card)`: when a card has a real
+   cover, the viewer opens on `card.slides.slice(1)` — the cover is
+   excluded from the array entirely (not just skipped via an initial
+   index), so swiping/tapping backward can't reach it either. Cards
+   without a real photo cover are completely unaffected (nothing to
+   exclude — `coverSlideUrl` returns `undefined`, `viewerSlidesFor`
+   returns the full slide list unchanged). Falls back to the full slide
+   list if excluding the cover would ever leave zero slides (a card
+   authored with *only* a cover photo and nothing else) — `StoryViewer`
+   renders nothing for an empty array, so this avoids a tap that
+   silently does nothing.
+
+**Verified end-to-end, not just by reading the code:**
+- Local emulator, forced to Day 2 (`DAY_NUMBER_OVERRIDE=2`,
+  `NOW_OVERRIDE` late evening so every threshold on both days had
+  passed): real login, confirmed **8 cards** render in one row (Day 1's
+  5 + Day 2's 3 — not just Day 2's 3), confirmed via each card's
+  `offsetLeft` that the row's `scrollLeft` after auto-scroll (802px)
+  lands almost exactly on index 5's offset (816px, the first Day-2
+  card) — the small gap is scroll-snap/padding rounding, not an error.
+  Opened the one real-photo card ("Arrival ISS HQ NL", which turned
+  out to have **4** slides, not the 3 remembered from earlier
+  sessions — corrected via a direct Firestore read rather than trusting
+  memory) and confirmed the viewer opens on the 2nd photo
+  (`02-team-fade.jpg`) with 3 progress dots (matching 4 minus the
+  excluded cover), and that tapping "previous" while already on the
+  first visible slide stays there — the cover is never reachable.
+- Redeployed to staging (both `hosting` and `functions`, since this
+  touches both), confirmed via bundle-hash `curl` comparison the
+  deploy matched. **Real gotcha hit during this exact check**: the
+  Browser pane's persistent Chromium profile was still running a
+  *stale cached JS bundle* from an earlier deploy this session, even
+  in a brand-new tab — confirmed by reading `document.scripts` and
+  seeing the old hash. A plain reload wasn't enough; a `?_cb=N`
+  cache-busting query string on the URL was what actually forced the
+  new bundle to load. Re-ran the cover-slide check against the
+  genuinely-new bundle afterward and got the same correct result as
+  the emulator. Worth remembering for any future staging check in this
+  same browser session: if something looks unexpectedly like "before
+  the fix," check `document.scripts`' hash against the just-deployed
+  one before concluding the deploy didn't work.
+- `tsc --noEmit` clean on both `functions/` and `web/`.
+
+**Files changed:** `functions/src/agenda.ts`, `web/src/lib/agenda.ts`,
+`web/src/screens/Home.tsx`. Committed as `5e927d4`, pushed to
+`origin/main`, deployed to staging (hosting + functions).
 
 ---
 
