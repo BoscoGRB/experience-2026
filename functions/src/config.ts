@@ -33,10 +33,19 @@ export const EVENT_START =
 // this instant. Stored on every member doc as `sessionExpiresAt` so both
 // Cloud Functions and Firestore rules can enforce it without duplicating
 // the literal date in firestore.rules.
+//
+// Deliberately 2 days past the real event end (Sept 3 18:00) — an
+// access-window extension only, confirmed with the user. Day 3 itself
+// isn't extended or duplicated: DAY_BOUNDARIES below still derives Day
+// 3's *content* window from EVENT_START (Sept 1 + 2 days = Sept 3), but
+// its boundary explicitly ends at EVENT_END rather than the following
+// midnight (see that comment), so Day 3 simply stays "today" — full
+// agenda, every story card across all 3 days — all the way through
+// Sept 5 18:00 instead of rolling over/expiring at the end of Sept 3.
 export const EVENT_END =
   overridesAllowed && process.env.EVENT_END_OVERRIDE
     ? new Date(process.env.EVENT_END_OVERRIDE)
-    : new Date("2026-09-03T18:00:00+02:00");
+    : new Date("2026-09-05T18:00:00+02:00");
 
 // Same reasoning as EVENT_START_OVERRIDE: simulates a specific moment in
 // time (e.g. "13:20 on Day 1") without needing the real wall clock to
