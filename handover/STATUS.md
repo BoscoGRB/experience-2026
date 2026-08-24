@@ -1,8 +1,134 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-24, end of session (user explicitly ending
-here, continuing in a new session — this is a real close-out, not a
-mid-work checkpoint).
+**Last updated:** 2026-08-25, mid-session (updated continuously as work
+happens per standing instruction — check `git log -1` for the actual
+current HEAD, don't assume this timestamp is the end of the session).
+
+## 2026-08-25 session — story content, goodbye screen, EVENT_END extension
+
+Continuing directly from 2026-08-24's close-out below. Progress against
+that session's todo list (items renumbered 4-6 below are now done):
+
+- **Item 4 (story-card content) — Day 1 and Day 2 fully done, Day 3
+  started.** Built from real user-supplied photos + AI-generated banner
+  graphics, all verified end-to-end on staging (real click-through,
+  Firestore data checks, and deployed-asset fetch checks — screenshot
+  tooling was non-functional all session, same known limitation as
+  prior sessions, see section 8).
+  - **Day 1 (6 cards):** Welcome to ISS HQ NL (`day-1-item-02`, 5
+    slides), Update (`day-1-update`, banner-only/non-clickable), Meet
+    the CLT (`day-1-clt`, 3 slides), Townhall Time! (`day-1-townhall`,
+    5 slides), Meet the Champions (`day-1-champions`, first "mid"
+    category card, 4 slides), Discover Utrecht (`day-1-utrecht`, first
+    "end" category card, 8 slides).
+  - **Day 2 (5 cards):** Want to see us in action? (`day-1-heineken-
+    arrival` — note folder name says day-1, content is day-2, harmless
+    but a naming inconsistency if anyone greps for it later, 10
+    slides, no captions per the user), Lunch (`day-2-lunch`, 3 slides),
+    Deepdive Commercial (`day-2-deepdive-commercial`, banner-only),
+    Deepdive Smart FM (`day-2-deepdive-smart-fm`, banner-only),
+    Discover Amsterdam (`day-2-amsterdam`, first Day 2 "end" card, 8
+    slides).
+  - **Day 3: only the opening banner so far** ("We hope you had a
+    great time!", `day-3-great-time`, banner-only) — **the user said
+    they'll add the rest of Day 3's photos "the day before" the real
+    event.** When that happens: same pattern as everything above (drop
+    photos in a new folder under `functions/scripts/agenda-draft.json`
+    → `web/public/stories/day-3-.../`, rebuild+deploy hosting, re-seed
+    agenda). Re-seeding is safe for already-watched progress as long as
+    new cards are *appended*, never inserted/reordered among existing
+    entries — see the new `isBannerOnly` mechanism note below for why
+    order matters here.
+  - **Real bug found and fixed mid-session:** the AI-generated banner
+    graphics (Update, Meet the CLT, Townhall Time!, Meet the Champions,
+    Discover Utrecht, Discover Amsterdam, Deepdive Commercial, Deepdive
+    Smart FM, Want to see us in action?, Lunch) all have a light-gray
+    page margin baked into the source PNG around their own rounded-card
+    design — at the small "What to expect" thumbnail size, the row's
+    `object-fit: cover` barely cropped that margin away, so these cards
+    showed mostly pale gray instead of a vivid full-bleed photo like the
+    real-photo cards next to them. Fixed by running every one of these
+    banner images through `sharp().trim({threshold: 20})` before
+    resizing — **this is now the standard step for any future AI-
+    generated banner graphic**, not just a one-off fix. Real photos
+    (not AI-generated templates) never need this.
+  - **New mechanism added:** a story card authored with exactly one
+    slide (just the cover, nothing else) now renders as a plain
+    non-interactive `<div>` instead of a tappable `<button>` — no ring,
+    no play badge, no glow pulse, no viewer opens on tap. See
+    `isBannerOnly()` in `web/src/screens/Home.tsx` and the matching
+    `.expectCardBannerOnly` CSS in `Home.module.css`. Used for Update,
+    Deepdive Commercial, Deepdive Smart FM, and the Day 3 opening
+    banner. This is now the pattern for any future "section-divider"
+    banner card with no story behind it — just author it with a single
+    slide, no new field needed.
+  - Two real user-caught mistakes worth remembering for next time: (1)
+    a wrong-target edit (an orange-shade treatment meant for one card
+    got applied to a different pre-existing card) was reverted cleanly
+    once flagged — always confirm which literal card a "story N" refers
+    to against the user's own numbering, not positional guessing; (2)
+    "remove all the placeholder stories" needed two follow-up rounds
+    because a card with a real title but still-placeholder slides, and
+    a card that was a content-duplicate of another, both still counted
+    as "placeholder" in the user's eyes even though neither matched a
+    naive `title === "Coming soon"` filter.
+- **Item 5 (goodbye screen) — done.** Once `EVENT_END` has passed, the
+  login screen (`web/src/screens/Login.tsx`) now shows a dedicated
+  goodbye message instead of the pincode form or a generic inline error
+  — no login field at all, covers both a fresh login attempt after the
+  event ended and an already-active session expiring mid-use (the
+  mid-use case renders in the member's own stored language, captured
+  via a ref in `AuthContext.tsx` just before sign-out clears `member`).
+  New `goodbyeMessage` i18n key in all 6 language dictionaries: "We hope
+  you've had a great time and experienced service from the heart."
+  Verified via the local Firebase emulator with `EVENT_END_OVERRIDE` in
+  the past (both the pincode-attempt and magic-link paths). A visual
+  preview was also built and sent to the user (real header assets +
+  exact CSS, before/after side by side) since screenshot tooling wasn't
+  working — see `AuthContext.tsx`'s `sessionExpired`/`expiredLanguage`
+  and `Login.tsx`'s `ended` state if this needs touching again.
+- **Item 6 (extend EVENT_END 2 days) — done.** Production default (no
+  override) changed `2026-09-03T18:00:00+02:00` →
+  `2026-09-05T18:00:00+02:00` in `functions/src/config.ts`. Access-
+  window extension only, confirmed with the user — Day 3's actual
+  content/date is unchanged, `DAY_BOUNDARIES` still derives it from
+  `EVENT_START`, but Day 3's boundary already ends at `EVENT_END`
+  rather than the following midnight, so Day 3 now just stays "today"
+  (full agenda, every story card) all the way through the new cutoff.
+  Verified via the local emulator (`NOW_OVERRIDE` simulating Sept 4,
+  which was past the *old* cutoff): login succeeds, Home resolves to
+  Day 3, all 12 story cards across Days 1-3 present. Note:
+  `functions/src/auth.ts`'s login-time `EVENT_END` gate uses raw
+  `Date.now()`, not the `NOW_OVERRIDE`-aware `now()` helper — that's
+  existing, unchanged, and correct behavior (confirmed by reading the
+  source), just a gotcha if a future session tries to use
+  `NOW_OVERRIDE` to test the login gate itself instead of `EVENT_END_
+  OVERRIDE`. **Not yet deployed anywhere** — this is a source-code-only
+  change until production exists (see the open naming question below);
+  staging is unaffected since its own `.env` override
+  (`EVENT_END_OVERRIDE=2026-12-31...`) takes precedence over this
+  literal. Whenever production is eventually seeded, `seedMembers.ts`
+  will automatically pick up the new date (it imports `EVENT_END`
+  directly from `config.ts`, no separate literal to keep in sync).
+
+**Also this session:** staging's `DAY_NUMBER_OVERRIDE` was temporarily
+flipped 1 → 3 (functions redeployed) so the user could manually test all
+of Day 3's cards plus confirm the cumulative row still shows every Day
+1/2 card — **still set to 3 as of this update, not yet reverted**. Flip
+back to 1 (or remove the line) in
+`functions/.env.egm-experience-staging` + redeploy functions once the
+user confirms they're done testing Day 3, if normal ad-hoc Day-1 testing
+is wanted again. No member re-seed needed for that flip either way
+(`sessionExpiresAt` is keyed off `EVENT_END` alone).
+
+**Still open, unchanged from 2026-08-24 (see below for full detail):**
+the `sept-1e2g3m` production-naming question (item 9 depends on this),
+items 7/8/9/10 not started, dev-project re-seed still blocked on
+credentials, Peter/Maria/Maciej Walk-the-Floor sanity check, native-
+speaker translation review of everything machine-translated this month
+(now including today's new story captions and the goodbye message).
+
+---
 
 ## ⚠ End-of-session wrap-up (2026-08-24), long multi-item day — read this first
 
@@ -37,11 +163,17 @@ the full reasoning on why this order):
    (cards now accumulate across all 3 days instead of vanishing at the
    day rollover, plus auto-scroll-to-today; a card's first slide is now
    cover-only, excluded from the browsable story).
-4. ⬜ Add real story-card content (per category, per day) — next up
-5. ⬜ Build the "goodbye / see you soon" end-of-experience screen
-6. ⬜ Extend the session ending by 2 days (production `EVENT_END`:
+4. 🟡 Add real story-card content (per category, per day) — Day 1 (6
+   cards) and Day 2 (5 cards) done 2026-08-25; Day 3 has only its
+   opening banner, rest coming from the user "the day before" the
+   event — see the 2026-08-25 section above
+5. ✅ Build the "goodbye / see you soon" end-of-experience screen —
+   done 2026-08-25, see above
+6. ✅ Extend the session ending by 2 days (production `EVENT_END`:
    Sept 3 18:00 → Sept 5 18:00 — access-window only, confirmed with the
-   user this does **not** mean adding new agenda days)
+   user this does **not** mean adding new agenda days) — done
+   2026-08-25, see above (not yet deployed anywhere, source-only until
+   production exists)
 7. ⬜ Pre-production cleanup (remove DUMMY test members, verify all 8
    real members' language fields, plus whatever else surfaces)
 8. ⬜ Create the Dutch monitoring account (one shared account, seeded on
