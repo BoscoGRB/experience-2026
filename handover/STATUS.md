@@ -1,10 +1,11 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-25, mid-session (updated continuously as work
-happens per standing instruction — check `git log -1` for the actual
-current HEAD, don't assume this timestamp is the end of the session).
+**Last updated:** 2026-08-25, end of session (user explicitly ending
+here — "let's do that tomorrow" — this is a real close-out, not a
+mid-work checkpoint. Continuing tomorrow with pre-production cleanup,
+see the todo list a few sections down).
 
-## 2026-08-25 session — story content, goodbye screen, EVENT_END extension
+## 2026-08-25 session — story content, goodbye screen, EVENT_END extension, production key
 
 Continuing directly from 2026-08-24's close-out below. Progress against
 that session's todo list (items renumbered 4-6 below are now done):
@@ -121,23 +122,80 @@ user confirms they're done testing Day 3, if normal ad-hoc Day-1 testing
 is wanted again. No member re-seed needed for that flip either way
 (`sessionExpiresAt` is keyed off `EVENT_END` alone).
 
+**Production-naming question RESOLVED** — the user confirmed
+`sept-1e2g3m` will be the real production project (not a fresh,
+deliberately-named one). This was the single biggest open item carried
+from 2026-08-24 (see that section below); it no longer blocks item 9.
+
+**Production service account key generated and in place.** The user
+downloaded it from Firebase Console (Project Settings → Service
+Accounts → Generate new private key) and it's saved as
+`functions/production-service-account.json` — confirmed valid
+(`type: service_account`, `project_id: sept-1e2g3m`,
+`client_email: firebase-adminsdk-fbsvc@sept-1e2g3m.iam.gserviceaccount.com`)
+and confirmed gitignored (`git check-ignore` matches the existing
+`*service-account*.json` rule, same pattern as
+`functions/staging-service-account.json`). **Never printed or logged
+its private key contents at any point.**
+
+**Real finding while poking at that key (read-only, nothing changed):**
+the Cloud Functions API has **never been enabled or used on
+`sept-1e2g3m`** — confirmed directly via a `SERVICE_DISABLED` error from
+Google when querying the deployed `login` function (which doesn't
+exist). This project has real Firestore data (the 8 members, seeded in
+earlier sessions) but has never actually had functions deployed to it.
+Practical implication: the actual production push will be a genuine
+*first* deploy to this project, not a redeploy — expect the same
+one-time setup staging needed the first time (see section 6): several
+Google Cloud APIs auto-enabling during `firebase deploy --only
+functions`, and quite possibly the same "Service Account Token Creator"
+IAM role gotcha (custom-token minting silently fails with a misleading
+"invalid pincode" until that role is granted on the default compute
+service account — `641405073977-compute@developer.gserviceaccount.com`
+is sept-1e2g3m's project number/default-compute-SA pairing, confirmed,
+though whether it already has the role or not could **not** be
+confirmed — the production key's permissions are scoped to Firebase
+Admin SDK operations, not broad enough to read IAM policies or list
+enabled APIs). **Not a blocker, nothing to fix now** — just don't be
+surprised if the first real production login attempt needs that one
+manual IAM console step, exactly like staging did.
+
+**Time estimate given to the user for the remaining path to
+production** (their own question, answered directly, not a promise):
+pre-production cleanup ~15-30 min, the Dutch monitoring account needs
+scoping with the user first then is quick to build, the actual push
+(deploy + re-seed + first-deploy setup + real end-to-end verification
+since this touches real people) is the biggest piece at ~1-2 hours,
+login/install instructions ~15-30 min once production is live — roughly
+**2-4 hours of active work total**, assuming no new surprises. Explicit
+go-ahead from the user is still required before the push itself
+executes, regardless of how ready everything else is.
+
 **Still open, unchanged from 2026-08-24 (see below for full detail):**
-the `sept-1e2g3m` production-naming question (item 9 depends on this),
-items 7/8/9/10 not started, dev-project re-seed still blocked on
-credentials, Peter/Maria/Maciej Walk-the-Floor sanity check, native-
-speaker translation review of everything machine-translated this month
-(now including today's new story captions and the goodbye message).
+items 7/8/9/10 not started, dev-project re-seed of the Day 1-3 story
+content (only reached staging so far, `sept-1e2g3m`'s Firestore doesn't
+have today's new cards yet — this is now effectively folded into item
+9's production push rather than a separate step), Peter/Maria/Maciej
+Walk-the-Floor sanity check, native-speaker translation review of
+everything machine-translated this month (now including today's new
+story captions and the goodbye message).
+
+**Next session starts with:** pre-production cleanup (item 7) — remove
+`DUMMY_MEMBERS` from `functions/scripts/seedMembers.ts`, verify all 8
+real members' `language` fields are correct, then the Dutch monitoring
+account (item 8, needs the user to specify what it should be able to
+see/do first).
 
 ---
 
 ## ⚠ End-of-session wrap-up (2026-08-24), long multi-item day — read this first
 
-**⚠ Single most important open item for next session, read before
-touching item 9 (push to production):** is `sept-1e2g3m` actually meant
-to become the production project, or should a fresh, deliberately-named
-project be the real production target instead? The user doesn't like
-`sept-1e2g3m`'s name and this was explicitly discussed but **not
-decided** — see section 40. Don't assume either way; ask first.
+**⚠ RESOLVED 2026-08-25, see the section above:** this was originally
+flagged here as the single most important open item — whether
+`sept-1e2g3m` or a fresh, deliberately-named project should be
+production. The user confirmed `sept-1e2g3m` on 2026-08-25. Section 40
+below is kept as-is for the historical discussion, but is no longer an
+open question.
 
 **Today's full todo list, in the agreed order** (the user's own list,
 sequenced together after discussing dependencies — see section 35 for
