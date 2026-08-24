@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -24,8 +25,16 @@ type AuthState = {
   // Set when the member doc becomes unreadable while signed in — the
   // Firestore rule's sessionActive() check just denied a read past
   // EVENT_END. Survives the resulting sign-out so the login screen can
-  // show it.
-  expiredMessage: string | null;
+  // show the goodbye state instead of the pincode form.
+  sessionExpired: boolean;
+  // The member's language at the moment their session expired, captured
+  // via memberRef below since `member` itself is already cleared to null
+  // by the time Login.tsx reads this (the sign-out that follows clears
+  // it). Lets the goodbye message render in the member's own language
+  // instead of silently falling back to English. Null for a fresh login
+  // attempt after EVENT_END, where no member was ever loaded to begin
+  // with — that case has no language to recover.
+  expiredLanguage: Language | null;
   signOut: () => Promise<void>;
 };
 
@@ -35,7 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [member, setMember] = useState<MemberProfile | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
-  const [expiredMessage, setExpiredMessage] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [expiredLanguage, setExpiredLanguage] = useState<Language | null>(null);
+  const memberRef = useRef<MemberProfile | null>(null);
+  memberRef.current = member;
 
   useEffect(() => {
     return onAuthStateChanged(auth, (u) => {
@@ -74,7 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         (snap) => {
           if (cancelled) return;
           if (!snap.exists()) {
-            setExpiredMessage("This experience has ended.");
+            setExpiredLanguage(memberRef.current?.language ?? null);
+            setSessionExpired(true);
             firebaseSignOut(auth);
             return;
           }
@@ -90,7 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }, 500);
             return;
           }
-          setExpiredMessage("This experience has ended.");
+          setExpiredLanguage(memberRef.current?.language ?? null);
+          setSessionExpired(true);
           firebaseSignOut(auth);
         }
       );
@@ -108,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, member, status, expiredMessage, signOut }}>
+    <AuthContext.Provider value={{ user, member, status, sessionExpired, expiredLanguage, signOut }}>
       {children}
     </AuthContext.Provider>
   );

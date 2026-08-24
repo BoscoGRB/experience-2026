@@ -4,6 +4,8 @@ import { httpsCallable, type FunctionsError } from "firebase/functions";
 import { signInWithCustomToken } from "firebase/auth";
 import { auth, functions } from "../firebase";
 import { useAuth } from "../lib/AuthContext";
+import { useLang } from "../lib/useLang";
+import { t } from "../i18n";
 import heartBanner from "../assets/iss-heart-banner.png";
 import issLogo from "../assets/iss-125-logo.png";
 import styles from "./Login.module.css";
@@ -11,22 +13,38 @@ import styles from "./Login.module.css";
 type LoginPayload = { token?: string; pincode?: string };
 type LoginResult = { customToken: string };
 
+// "Ended" (past EVENT_END) is handled as a distinct screen state, not just
+// another error string — see the `ended` render branch below. Every other
+// login failure keeps the existing form-plus-inline-error treatment.
 function errorMessage(err: unknown): string {
   const code = (err as FunctionsError)?.code;
-  if (code === "functions/failed-precondition") return "This experience has ended.";
   if (code === "functions/resource-exhausted") return "Too many attempts. Please try again later.";
   return "That link or pincode isn't valid.";
+}
+
+function isEndedError(err: unknown): boolean {
+  return (err as FunctionsError)?.code === "functions/failed-precondition";
 }
 
 export default function Login() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { expiredMessage } = useAuth();
+  const { sessionExpired, expiredLanguage } = useAuth();
+  const lang = useLang();
   const [pincode, setPincode] = useState("");
-  const [error, setError] = useState<string | null>(expiredMessage);
+  const [error, setError] = useState<string | null>(null);
+  const [endedFromAttempt, setEndedFromAttempt] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const urlToken = searchParams.get("t");
+  // Covers both ways this screen can learn the experience is over: a
+  // fresh login attempt rejected server-side (endedFromAttempt), or a
+  // session that was already active and just expired (sessionExpired,
+  // from AuthContext). expiredLanguage recovers the member's language for
+  // the second case specifically — see AuthContext for why the first case
+  // has no language to recover.
+  const ended = sessionExpired || endedFromAttempt;
+  const goodbyeLang = expiredLanguage ?? lang;
 
   async function attemptLogin(payload: LoginPayload) {
     setSubmitting(true);
@@ -37,7 +55,11 @@ export default function Login() {
       await signInWithCustomToken(auth, data.customToken);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(errorMessage(err));
+      if (isEndedError(err)) {
+        setEndedFromAttempt(true);
+      } else {
+        setError(errorMessage(err));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -58,6 +80,22 @@ export default function Login() {
       <img src={heartBanner} alt="ISS from the Heart" className={styles.banner} />
     </div>
   );
+
+  // Takes priority over both the token and pincode branches below -- once
+  // the experience has ended there's nothing left to sign in to, so no
+  // login field of any kind should be offered, just the goodbye message.
+  if (ended) {
+    return (
+      <main className={styles.page}>
+        {header}
+        <div className={styles.content}>
+          <div className={styles.card}>
+            <p className={styles.goodbye}>{t(goodbyeLang, "goodbyeMessage")}</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (urlToken) {
     return (
