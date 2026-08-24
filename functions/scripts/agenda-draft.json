@@ -1205,6 +1205,23 @@
           "alt": "Deepdive Commercial"
         }
       ]
+    },
+    {
+      "dayId": "day-2",
+      "category": "mid",
+      "title": {
+        "en": "Deepdive Smart FM",
+        "nl": "Deepdive Smart FM",
+        "da": "Deepdive Smart FM",
+        "no": "Deepdive Smart FM"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-2-deepdive-smart-fm/01-cover-deepdive-smart-fm.jpg",
+          "alt": "Deepdive Smart FM"
+        }
+      ]
     }
   ]
 }
