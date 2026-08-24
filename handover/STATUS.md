@@ -1,11 +1,17 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-24, mid-session (this doc is kept continuously
-current as work lands, not just at the end of a session, in case a
-session gets cut off mid-work — so this top section may be ahead of the
-last numbered section below; that's expected, not a mistake).
+**Last updated:** 2026-08-24, end of session (user explicitly ending
+here, continuing in a new session — this is a real close-out, not a
+mid-work checkpoint).
 
-## ⚠ Session in progress (2026-08-24) — read this first
+## ⚠ End-of-session wrap-up (2026-08-24), long multi-item day — read this first
+
+**⚠ Single most important open item for next session, read before
+touching item 9 (push to production):** is `sept-1e2g3m` actually meant
+to become the production project, or should a fresh, deliberately-named
+project be the real production target instead? The user doesn't like
+`sept-1e2g3m`'s name and this was explicitly discussed but **not
+decided** — see section 40. Don't assume either way; ask first.
 
 **Today's full todo list, in the agreed order** (the user's own list,
 sequenced together after discussing dependencies — see section 35 for
@@ -15,17 +21,18 @@ the full reasoning on why this order):
    sections 38 (Day 1 + Day 2 timing/wording changes, Day 3 fully
    rebuilt) and 39 (real Walk the Floor personalized schedule for all
    8 members, including a generated fill-in for Peter/Maria/Maciej).
-   **Still needs the user's answer**: should Peter/Maria/Maciej skip
-   any of Day 3's new EGM Meeting blocks? (Unrelated to Walk the
-   Floor, which they now DO participate in per section 39 — this is
-   specifically about the 3 EGM Meeting blocks on the rebuilt Day 3.)
-   And **still needs someone with dev-project credentials** to run
-   `npm run seed:agenda` against `sept-1e2g3m` — this AI only reached
-   staging, per the same recurring credential gap noted throughout
-   this doc. Also worth a native-speaker translation check and a
-   sanity check on the AI-generated Peter/Maria/Maciej Walk the Floor
-   rotation (room capacity, trainee availability, etc.) before the
-   real event.
+   **Day 3 exclusion question RESOLVED**: user confirmed "No" —
+   Peter/Maria/Maciej do **not** skip any of Day 3's 3 EGM Meeting
+   blocks, which matches what was already seeded (no `excludeMembers`
+   was set on any of them, confirmed via a direct check before the
+   user answered) — **no code/data change was needed**, this was
+   already correct by not guessing earlier.
+   **Still open — see section 40**: dev-project (`sept-1e2g3m`)
+   re-seed still blocked on credentials (user is generating a service
+   account key now, not yet provided). Also still worth a native-
+   speaker translation check and a sanity check on the AI-generated
+   Peter/Maria/Maciej Walk the Floor rotation (room capacity, trainee
+   availability, etc.) before the real event — unchanged from before.
 3. ✅ **Change story-card functionality** — done, see section 35
    (cards now accumulate across all 3 days instead of vanishing at the
    day rollover, plus auto-scroll-to-today; a card's first slide is now
@@ -58,11 +65,12 @@ before item 1 (remove Ask Issy), even though 1 was agreed as the first
 step — trust the ✅/⬜ marks above and the section numbers below for
 what's actually done, not the original list order.
 
-**Clean handoff state as of section 39 (last section landed):**
-`git status` clean except two pre-existing untracked files (`AGENTS.md`,
-`CLAUDE.md` — not part of any session's work, leave alone). `origin/main`
-HEAD is `a662af5`. No local dev server or Firebase emulators running.
-Staging fully deployed and matches `origin/main` (bundle-hash
+**Clean handoff state as of section 40 (last section landed, discussion-
+only, no files changed):** `git status` clean except two pre-existing
+untracked files (`AGENTS.md`, `CLAUDE.md` — not part of any session's
+work, leave alone). `origin/main` HEAD is `a662af5` (section 40 added no
+commit, pure conversation). No local dev server or Firebase emulators
+running. Staging fully deployed and matches `origin/main` (bundle-hash
 confirmed) — **note for whoever continues this**: this session hit a
 real stale-cached-JS-bundle issue on the *test browser* right after
 deploying, **twice** (sections 35 and 37) — if a just-deployed change
@@ -70,6 +78,13 @@ doesn't seem to be live when checking staging, check the browser's
 actual loaded bundle hash (`document.scripts`) against the latest
 deploy before concluding something's wrong; a `?_cb=N` query string on
 the URL forced a fresh load when a plain reload didn't.
+
+**Expect a service account key for `sept-1e2g3m` to arrive from the
+user soon** (they said they'd generate one, per section 40) — once it
+does, the very first thing to do with it is re-run `npm run seed:agenda`
+(and, if member data ever changes too, `npm run seed`) against
+`sept-1e2g3m` to bring the real dev project's Firestore up to date with
+everything in sections 38-39 that only reached staging so far.
 
 **Earlier this same day:** the 3-day staging test window closed on
 schedule (Aug 23 18:00 CEST) and staging was reverted back to its
@@ -3574,6 +3589,47 @@ staging and re-confirmed the identical result there via
 Committed as `a662af5`, pushed to `origin/main`. Staging re-seeded.
 Same dev-project credential gap as section 38 still applies — this
 update also hasn't reached `sept-1e2g3m` yet.
+
+---
+
+## 40. Two open questions from conversation, no code change (2026-08-24 session)
+
+**No files changed this section** — pure discussion/decisions, recorded
+here because both directly affect the upcoming production push (item 9).
+
+**1. Peter's staging login shared with the user**, so they can
+independently check the AI-generated Walk the Floor rotation from
+section 39 themselves: pincode `8824`, or
+`https://egm-experience-staging.web.app/login?t=gotUzlqtSi1vF3jRDDHYzVco`.
+Same credential documented in section 6 — nothing new, just handed to
+the user directly on request.
+
+**2. ⚠ Firebase project naming — real open decision, unresolved,
+directly relevant to the production push.** The user doesn't like the
+name `sept-1e2g3m` and asked about renaming it. Explained: a Firebase/
+GCP **Project ID is permanent, cannot be renamed** once created — hard
+platform limitation. The **display name** (cosmetic, Firebase console
+only) *can* be changed freely with zero code impact. A genuinely
+different ID would require creating a **brand-new project** and
+migrating everything to it (Firestore data, Cloud Functions, Hosting,
+manually enabling Firestore/Auth — 2 console clicks, same as staging's
+setup in section 6 — new service account key, updating `.firebaserc`
+and the app's project-ID fallback string) — comparable in scope to how
+`egm-experience-staging` was originally built from scratch.
+
+**Flagged explicitly to the user, not yet decided**: since `sept-1e2g3m`
+was originally just "the dev project" (per `CLAUDE.md`'s own framing)
+and is a real candidate to just *become* production by default once
+item 9 happens, **now is the moment to decide** whether that's actually
+wanted, or whether a fresh, deliberately-named project should be stood
+up as the real production target instead — deciding this *after*
+pushing to production would be far more painful (a second full data/
+Auth/Functions migration). **The user is currently generating a new
+service account key for `sept-1e2g3m` anyway** (to unblock section 38/
+39's re-seed), which is useful regardless of which way this decision
+goes — but the underlying "which project becomes production" question
+is still open. Whoever picks this up: **ask before assuming
+`sept-1e2g3m` is the production target** when item 9 comes up.
 
 ---
 
