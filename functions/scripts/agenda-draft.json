@@ -1222,6 +1222,73 @@
           "alt": "Deepdive Smart FM"
         }
       ]
+    },
+    {
+      "dayId": "day-2",
+      "category": "end",
+      "title": {
+        "en": "Discover Amsterdam",
+        "nl": "Ontdek Amsterdam",
+        "da": "Oplev Amsterdam",
+        "no": "Oppdag Amsterdam"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/01-cover-discover-amsterdam.jpg",
+          "alt": "Discover Amsterdam"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/02-i-amsterdam.jpg",
+          "alt": "The I amsterdam sign in front of the Rijksmuseum"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/03-canal-bridge.jpg",
+          "alt": "A canal bridge in Amsterdam",
+          "caption": {
+            "heading": "Beautiful Amsterdam"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/04-tulips.jpg",
+          "alt": "Tulips floating in front of the Rijksmuseum"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/05-festival.jpg",
+          "alt": "A festival crowd in Amsterdam",
+          "caption": {
+            "heading": "The place where we celebrate"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/06-ajax-logo.jpg",
+          "alt": "The AFC Ajax club crest",
+          "caption": {
+            "heading": "The city of Ajax"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/07-ajax-126-years.jpg",
+          "alt": "Ajax fans celebrating the club's 126th anniversary",
+          "caption": {
+            "heading": "Did you know that Ajax is one year older than ISS?"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-amsterdam/08-canal-tower.jpg",
+          "alt": "A tree-lined Amsterdam canal with a church tower",
+          "caption": {
+            "heading": "Enjoy this beautiful city"
+          }
+        }
+      ]
     }
   ]
 }
