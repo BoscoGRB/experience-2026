@@ -1099,6 +1099,68 @@
           }
         }
       ]
+    },
+    {
+      "dayId": "day-2",
+      "category": "start",
+      "title": {
+        "en": "Want to see us in action?",
+        "nl": "Wil je ons in actie zien?",
+        "da": "Vil du se os i aktion?",
+        "no": "Vil du se oss i aksjon?"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/01-cover-heineken-aftrap.jpg",
+          "alt": "Want to see us in action? — Heineken x ISS, great partnership, better experiences"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/02-team-a.jpg",
+          "alt": "The ISS Heineken facility team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/03-team-b.jpg",
+          "alt": "The ISS Heineken facility team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/04-team-c.jpg",
+          "alt": "The ISS Heineken facility team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/05-group-a.jpg",
+          "alt": "The full ISS Heineken team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/06-group-b.jpg",
+          "alt": "The full ISS Heineken team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/07-group-c.jpg",
+          "alt": "The ISS Heineken team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/08-cleaning-tank.jpg",
+          "alt": "ISS colleagues cleaning a brewing tank"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/09-briefing.jpg",
+          "alt": "ISS colleagues on a briefing at the Heineken site"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-heineken-arrival/10-cleaning-floor.jpg",
+          "alt": "ISS colleagues cleaning the brewery floor"
+        }
+      ]
     }
   ]
 }
