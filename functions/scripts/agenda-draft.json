@@ -1188,6 +1188,23 @@
           "alt": "A chef serving pasta bolognese at Alley's Food & Drinks"
         }
       ]
+    },
+    {
+      "dayId": "day-2",
+      "category": "mid",
+      "title": {
+        "en": "Deepdive Commercial",
+        "nl": "Deepdive Commercial",
+        "da": "Deepdive Commercial",
+        "no": "Deepdive Commercial"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-2-deepdive-commercial/01-cover-deepdive-commercial.jpg",
+          "alt": "Deepdive Commercial"
+        }
+      ]
     }
   ]
 }
