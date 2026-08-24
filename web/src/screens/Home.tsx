@@ -36,6 +36,15 @@ function viewerSlidesFor(card: StoryCard): StoryCard["slides"] {
   return rest.length > 0 ? rest : card.slides;
 }
 
+// A card authored with only a cover slide and nothing else is a pure
+// banner (e.g. a section divider between two real stories) — there's no
+// story behind it, so it shouldn't invite a tap. viewerSlidesFor's
+// single-slide fallback exists for the *unintentional* case of a story
+// that only ever got a cover; this is the deliberate one.
+function isBannerOnly(card: StoryCard): boolean {
+  return card.slides.length === 1 && !!coverSlideUrl(card);
+}
+
 export default function Home() {
   const { data, loading, error, refresh } = useToday();
   const { user, member } = useAuth();
@@ -204,6 +213,16 @@ export default function Home() {
                 <div className={styles.expectTitle}>{title}</div>
               </>
             );
+            // A pure-banner card (single cover slide, nothing behind it)
+            // renders as a plain div — no button semantics, no onClick, no
+            // "tap me" ring/badge, since there's no story to open.
+            if (isBannerOnly(card)) {
+              return (
+                <div key={card.id} className={`${styles.expectCard} ${styles.expectCardPhoto} ${styles.expectCardBannerOnly}`}>
+                  {cardContent}
+                </div>
+              );
+            }
             return (
               <button
                 key={card.id}

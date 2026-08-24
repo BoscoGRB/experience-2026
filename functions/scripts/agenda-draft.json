@@ -890,6 +890,23 @@
       "dayId": "day-1",
       "category": "start",
       "title": {
+        "en": "Update",
+        "nl": "Update",
+        "da": "Update",
+        "no": "Update"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-1-update/01-cover-update.jpg",
+          "alt": "Update — Latest priorities, progress & direction"
+        }
+      ]
+    },
+    {
+      "dayId": "day-1",
+      "category": "start",
+      "title": {
         "en": "Meet the CLT",
         "nl": "Maak kennis met het CLT",
         "da": "Mød CLT",

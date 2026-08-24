@@ -162,6 +162,19 @@
   animation: none;
 }
 
+/* A pure-banner card (see isBannerOnly in Home.tsx) isn't tappable, so it
+   shouldn't carry the "there's a story here" glow pulse either — plain
+   card shadow, no animation, same as a watched card but without needing
+   watched-state to get there. */
+.expectCardBannerOnly {
+  box-shadow: var(--shadow-card);
+  animation: none;
+}
+
+.expectCardBannerOnly .expectThumbFull {
+  animation: none;
+}
+
 .expectCardWatched .expectThumbFull {
   animation: none;
 }
