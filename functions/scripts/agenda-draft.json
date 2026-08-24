@@ -1289,6 +1289,23 @@
           }
         }
       ]
+    },
+    {
+      "dayId": "day-3",
+      "category": "start",
+      "title": {
+        "en": "We hope you had a great time!",
+        "nl": "We hopen dat je een geweldige tijd hebt gehad!",
+        "da": "Vi håber, du har haft det fantastisk!",
+        "no": "Vi håper du har hatt det fantastisk!"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/01-cover-great-time.jpg",
+          "alt": "We hope you had a great time!"
+        }
+      ]
     }
   ]
 }
