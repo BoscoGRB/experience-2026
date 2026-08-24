@@ -67,15 +67,3 @@
 .primaryButton:disabled {
   opacity: 0.6;
 }
-
-.askIssyLink {
-  display: inline-block;
-  background: var(--color-chat-chip);
-  color: var(--color-button-text);
-  border-radius: var(--radius-pill);
-  padding: 12px 24px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  text-decoration: none;
-  margin-bottom: 24px;
-}

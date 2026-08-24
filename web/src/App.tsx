@@ -9,7 +9,6 @@ import Login from "./screens/Login";
 import VisitPass from "./screens/VisitPass";
 import Home from "./screens/Home";
 import DayPlanning from "./screens/DayPlanning";
-import AskIssy from "./screens/AskIssy";
 import Games from "./screens/Games";
 import GamePlaceholder from "./screens/GamePlaceholder";
 import IssyRunner from "./screens/IssyRunner";
@@ -18,7 +17,6 @@ import Sudoku from "./screens/Sudoku";
 import WordSearch from "./screens/WordSearch";
 import Meditation from "./screens/Meditation";
 import SessionDetail from "./screens/SessionDetail";
-import IssyPlaceholder from "./screens/IssyPlaceholder";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useAuth();
@@ -56,7 +54,6 @@ export default function App() {
                 />
                 <Route path="/home" element={<Tab><Home /></Tab>} />
                 <Route path="/day-planning" element={<Tab><DayPlanning /></Tab>} />
-                <Route path="/issy" element={<Tab><AskIssy /></Tab>} />
                 <Route path="/games" element={<Tab><Games /></Tab>} />
                 <Route path="/games/runner" element={<Tab><IssyRunner /></Tab>} />
                 <Route path="/games/2048" element={<Tab><Game2048 /></Tab>} />
@@ -65,7 +62,6 @@ export default function App() {
                 <Route path="/games/meditation" element={<Tab><Meditation /></Tab>} />
                 <Route path="/games/:gameId" element={<Tab><GamePlaceholder /></Tab>} />
                 <Route path="/session/:sessionId" element={<Tab><SessionDetail /></Tab>} />
-                <Route path="/session/:sessionId/issy" element={<Tab><IssyPlaceholder /></Tab>} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </TodayProvider>

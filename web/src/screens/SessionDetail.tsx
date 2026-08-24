@@ -7,14 +7,13 @@ import { useToday } from "../lib/TodayContext";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
 import { localize } from "../lib/agenda";
-import IssyLogisticsChat from "../components/IssyLogisticsChat";
 import ScreenHeader from "../components/ScreenHeader";
 import styles from "./SessionDetail.module.css";
 
 export default function SessionDetail() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const { user } = useAuth();
-  const { data, loading, getSession, refresh } = useToday();
+  const { loading, getSession, refresh } = useToday();
   const lang = useLang();
   const [completed, setCompleted] = useState(false);
   const [marking, setMarking] = useState(false);
@@ -113,18 +112,10 @@ export default function SessionDetail() {
         </section>
       )}
 
-      {completed ? (
-        <Link to={`/session/${session.id}/issy`} className={styles.askIssyLink}>
-          {t(lang, "askIssy")}
-        </Link>
-      ) : (
+      {!completed && (
         <button className={styles.primaryButton} onClick={markAttended} disabled={marking}>
           {marking ? t(lang, "marking") : t(lang, "markAttended")}
         </button>
-      )}
-
-      {data?.phase === "live" && (
-        <IssyLogisticsChat sessions={data.sessions} tomorrowTeaser={data.tomorrowTeaser} />
       )}
     </ScreenHeader>
   );

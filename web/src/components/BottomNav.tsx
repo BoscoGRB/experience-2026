@@ -1,13 +1,12 @@
 import { NavLink } from "react-router-dom";
 import { useLang } from "../lib/useLang";
 import { t } from "../i18n";
-import { HouseIcon, CalendarIcon, RobotIcon, GamepadIcon, type IconProps } from "../icons";
+import { HouseIcon, CalendarIcon, GamepadIcon, type IconProps } from "../icons";
 import styles from "./BottomNav.module.css";
 
 const TABS: Array<{ to: string; key: string; Icon: (props: IconProps) => JSX.Element }> = [
   { to: "/home", key: "navHome", Icon: HouseIcon },
   { to: "/day-planning", key: "navDayPlanning", Icon: CalendarIcon },
-  { to: "/issy", key: "navAskIssy", Icon: RobotIcon },
   { to: "/games", key: "navGames", Icon: GamepadIcon },
 ];
 

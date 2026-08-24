@@ -43,21 +43,6 @@ export function CalendarIcon(props: IconProps) {
   );
 }
 
-export function RobotIcon(props: IconProps) {
-  return (
-    <svg {...base(props)}>
-      <path d="M12 3v2.5" />
-      <circle cx="12" cy="2.4" r="0.9" fill="currentColor" stroke="none" />
-      <rect x="5" y="5.5" width="14" height="10" rx="3.5" />
-      <circle cx="9.2" cy="10.3" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="14.8" cy="10.3" r="1.2" fill="currentColor" stroke="none" />
-      <path d="M9.5 13h5" />
-      <path d="M8.5 18.5v-2.7M15.5 18.5v-2.7" />
-      <path d="M8.5 20.5h7" />
-    </svg>
-  );
-}
-
 export function GamepadIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

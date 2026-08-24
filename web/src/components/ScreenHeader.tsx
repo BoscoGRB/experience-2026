@@ -17,10 +17,10 @@ export default function ScreenHeader({
   title,
   subtitle,
   floatingCard,
-  // Opt-in per screen rather than always-on: the four bottom-tab screens
-  // (Home, Day planning, Ask Issy, Games) carry the switcher; sub-screens
-  // reached from them (session detail, individual games) deliberately
-  // don't, to keep their headers focused on the task at hand.
+  // Opt-in per screen rather than always-on: the three bottom-tab screens
+  // (Home, Day planning, Games) carry the switcher; sub-screens reached
+  // from them (session detail, individual games) deliberately don't, to
+  // keep their headers focused on the task at hand.
   showLanguageSwitcher = false,
   children,
 }: {
