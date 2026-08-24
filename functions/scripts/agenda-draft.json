@@ -846,6 +846,11 @@
         },
         {
           "type": "image",
+          "url": "/stories/day-1-item-02/01-cover-welcome.jpg",
+          "alt": "The ISS HQ NL team welcoming visitors under a WELCOME sign"
+        },
+        {
+          "type": "image",
           "url": "/stories/day-1-item-02/02-gift.jpg",
           "alt": "A heart-shaped ISS From the Heart tin with a personalized name",
           "caption": {
