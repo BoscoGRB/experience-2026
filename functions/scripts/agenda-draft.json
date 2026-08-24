@@ -916,6 +916,55 @@
           }
         }
       ]
+    },
+    {
+      "dayId": "day-1",
+      "category": "start",
+      "title": {
+        "en": "Townhall Time!",
+        "nl": "Townhall Time!",
+        "da": "Townhall Time!",
+        "no": "Townhall Time!"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-1-townhall/01-cover-townhall-time.jpg",
+          "alt": "Townhall Time! — Big updates. Shared vision. Stronger together."
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-townhall/02-first-townhall.jpg",
+          "alt": "The first ISS Netherlands Townhall",
+          "caption": {
+            "heading": "Our first Townhall",
+            "body": "Did you know we had our first Townhall almost a year ago, on September 22?"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-townhall/03-audience.jpg",
+          "alt": "Colleagues in the audience at the Townhall",
+          "caption": {
+            "heading": "Celebrate & share",
+            "body": "We share moments to celebrate and share knowledge."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-townhall/04-andre-anniversary.jpg",
+          "alt": "André receiving a gift from his daughters at the Townhall",
+          "caption": {
+            "heading": "40 years at ISS",
+            "body": "We also celebrate the beautiful moments together — like our colleague André's 40th work anniversary during the Townhall, with his daughters in the room to share it with him."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-townhall/05-andre-hug.jpg",
+          "alt": "André hugging his daughters in front of his photo on the big screen"
+        }
+      ]
     }
   ]
 }
