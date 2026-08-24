@@ -11,12 +11,19 @@ last numbered section below; that's expected, not a mistake).
 sequenced together after discussing dependencies — see section 35 for
 the full reasoning on why this order):
 1. ✅ **Remove Ask Issy** — done, see section 37
-2. ⬜ Update the calendars/agenda for every member — next up
+2. ✅ **Update the calendars/agenda for every member** — done, see
+   section 38 (Day 1 + Day 2 timing/wording changes, Day 3 fully
+   rebuilt). **Still needs the user's answer**: should Peter/Maria/
+   Maciej skip any of Day 3's new EGM Meeting blocks? And **still
+   needs someone with dev-project credentials** to run
+   `npm run seed:agenda` against `sept-1e2g3m` — this AI only reached
+   staging, per the same recurring credential gap noted throughout
+   this doc.
 3. ✅ **Change story-card functionality** — done, see section 35
    (cards now accumulate across all 3 days instead of vanishing at the
    day rollover, plus auto-scroll-to-today; a card's first slide is now
    cover-only, excluded from the browsable story).
-4. ⬜ Add real story-card content (per category, per day)
+4. ⬜ Add real story-card content (per category, per day) — next up
 5. ⬜ Build the "goodbye / see you soon" end-of-experience screen
 6. ⬜ Extend the session ending by 2 days (production `EVENT_END`:
    Sept 3 18:00 → Sept 5 18:00 — access-window only, confirmed with the
@@ -36,17 +43,18 @@ silently excluding real source files (`functions/src/lib/hash.ts`,
 `rateLimit.ts`) from git entirely, meaning a genuinely fresh clone of
 this repo would never have built. Fixed given today's production push
 is coming up. Worth remembering as a "discovered during building" item
-if the user asks about item 10 on their list (any other open points).
+under item 7 (pre-production cleanup / "any other open points"), not
+item 10 — corrected here after an earlier mis-reference.
 
 **Execution note:** item 3 (story-card functionality) ended up done
 before item 1 (remove Ask Issy), even though 1 was agreed as the first
 step — trust the ✅/⬜ marks above and the section numbers below for
 what's actually done, not the original list order.
 
-**Clean handoff state as of section 37 (last section landed):**
+**Clean handoff state as of section 38 (last section landed):**
 `git status` clean except two pre-existing untracked files (`AGENTS.md`,
 `CLAUDE.md` — not part of any session's work, leave alone). `origin/main`
-HEAD is `2867331`. No local dev server or Firebase emulators running.
+HEAD is `2f627dd`. No local dev server or Firebase emulators running.
 Staging fully deployed and matches `origin/main` (bundle-hash
 confirmed) — **note for whoever continues this**: this session hit a
 real stale-cached-JS-bundle issue on the *test browser* right after
@@ -3417,6 +3425,86 @@ Committed as `2867331`, pushed to `origin/main`, deployed to staging
 `functions/src/` changed *behaviorally* this round, just to keep
 staging's deployed functions bit-for-bit in sync with `origin/main`
 after section 36's gitignore fix touched tracked function source).
+
+---
+
+## 38. Real EGM member schedule updates applied — Days 1, 2, 3 (2026-08-24 session, item 2 of today's list)
+
+**Received as plain text in chat** (day-by-day "current → change to"
+listings, not a file) — asked the user up front how they wanted to send
+it and got a direct answer live in the conversation; worked from that
+rather than requesting a specific file format.
+
+**Day 1:** "Meet the management trainees" (16:30) dropped entirely.
+Walk the Floor now has a short break (15:50) then continues (16:05) in
+that slot instead — both new items carry the **same** `excludeMembers`
+as the Walk the Floor item itself (Peter/Maria/Maciej), since they're
+part of the same activity block. Reworded the hotel-return (17:15) and
+dinner (18:30) items, added a new "meet in the lobby" item (18:15)
+before dinner. **The Walk the Floor's own per-member `personalizedStops`
+were deliberately left completely untouched** — the user explicitly
+confirmed those are already correct ("we have the right overview"),
+confirmed via a scripted before/after diff that they're byte-identical.
+
+**Day 2:** retitled the 15:30 and 17:00 items only (no time changes) —
+"Dutch activity in Amsterdam" instead of the bicycle tour, and the
+drinks venue now named (café de Smalle). The 18:00 dinner item was
+already word-for-word identical to what the user sent, so left as-is
+rather than touched for no reason.
+
+**Day 3 — full rebuild, per the user's explicit "change entirely":**
+10 items instead of 9, new times, new order, more specific venue detail
+(boardroom 3rd floor, restaurant names), and a new closing item (meeting
+Walter Seib at Schiphol). **Deliberately dropped rather than guessed:**
+the old day-3 structure had one placeholder `excludeMembers` (on the old
+"12:45 EGM Meeting" block, part of the still-placeholder reduced
+schedule from section 22) — since the whole day was rebuilt, carrying
+that forward onto one of the *new* EGM Meeting blocks would have been
+guessing which one, not a real decision. The new day-3 items have **no**
+`excludeMembers` at all for now — **flagged as an open question below,
+not silently resolved.**
+
+**Translation caveat, explicit in `_status` and repeated here:** every
+new/reworded title's nl/da/no text is this AI's own machine translation
+of the user's English input, not reviewed by a native speaker. Worth a
+real check before the actual event, especially Day 3's entirely-new
+Dutch/Danish/Norwegian content.
+
+**Verified via real rendering, not just the JSON:** local emulator,
+real login, `DAY_NUMBER_OVERRIDE` forced through 1 and 3 in turn (2
+checked via the seed script's own output plus the earlier code diff,
+lower risk since it was title-only) — confirmed via the actual Day
+Planning and Home screens that all three days render in the correct
+order with the correct text, no console errors beyond the same benign
+Firestore long-polling noise seen in every prior session. Also scripted
+a full before/after diff confirming `days`, `storyCards`, the Walk the
+Floor's `personalizedStops`, and every session **not** mentioned in the
+user's changes are byte-identical to before — only the intended fields
+changed, nothing collateral. Re-seeded staging (`npm run seed:agenda`
+against `egm-experience-staging`) and re-confirmed Day 1 live on the
+actual deployed site.
+
+**Still needs the user's answer — not resolved this round:** should
+Peter/Maria/Maciej (the reduced-schedule members) skip any of Day 3's
+3 new EGM Meeting blocks (08:30 / 11:10 / 13:00)? The old placeholder
+exclusion was dropped rather than carried forward onto a guess (see
+above) — needs a real decision, same category as the still-open
+"reduced schedule is a placeholder" item from section 22/10.
+
+**⚠ Reminder — same credential gap noted repeatedly in this doc:** this
+update only reached `agenda-draft.json` (source of truth) and staging.
+The **dev project (`sept-1e2g3m`), where the 5 real EGM members'
+actual credentials live**, still needs `npm run seed:agenda` run
+against it too — no local credentials exist for that project (only
+`staging-service-account.json`), so this AI cannot do that seed step
+itself. Needs the user to run it, or a future session with dev
+credentials. Relevant before anyone checks the real member accounts
+against this updated schedule.
+
+**Files changed:** `functions/scripts/agenda-draft.json` only.
+Committed as `2f627dd`, pushed to `origin/main`. No `web/` or
+`functions/src/` changes this round — nothing to build/deploy on the
+hosting or functions side, just the Firestore re-seed on staging.
 
 ---
 
