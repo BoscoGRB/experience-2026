@@ -982,6 +982,47 @@
           "alt": "André hugging his daughters in front of his photo on the big screen"
         }
       ]
+    },
+    {
+      "dayId": "day-1",
+      "category": "mid",
+      "title": {
+        "en": "Meet the Champions",
+        "nl": "Maak kennis met de Champions",
+        "da": "Mød Champions",
+        "no": "Møt Champions"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-1-champions/01-cover-meet-the-champions.jpg",
+          "alt": "Meet the Champions — During our walk the floor, you'll meet our amazing ISS Champions"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-champions/02-team-pc.jpg",
+          "alt": "The P&C team",
+          "caption": {
+            "heading": "Meet the P&C team"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-champions/03-team-finance-it.jpg",
+          "alt": "The Finance & IT team",
+          "caption": {
+            "heading": "Meet the Finance & IT team"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-champions/04-team-it.jpg",
+          "alt": "The IT team",
+          "caption": {
+            "heading": "Meet the IT team"
+          }
+        }
+      ]
     }
   ]
 }
