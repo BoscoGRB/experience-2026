@@ -841,8 +841,16 @@
       "slides": [
         {
           "type": "image",
-          "url": "/stories/day-1-item-01/01-cover-warm.jpg",
+          "url": "/stories/day-1-item-01/00-banner-welcome.jpg",
           "alt": "The ISS HQ NL team welcoming visitors at De Meern"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-item-01/00-banner-welcome.jpg",
+          "alt": "The ISS HQ NL team welcoming visitors at De Meern",
+          "caption": {
+            "heading": "Welcome to ISS Netherlands"
+          }
         },
         {
           "type": "image",
