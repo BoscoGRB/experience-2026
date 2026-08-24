@@ -1161,6 +1161,33 @@
           "alt": "ISS colleagues cleaning the brewery floor"
         }
       ]
+    },
+    {
+      "dayId": "day-2",
+      "category": "mid",
+      "title": {
+        "en": "Lunch",
+        "nl": "Lunch",
+        "da": "Frokost",
+        "no": "Lunsj"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-2-lunch/01-cover-lunch.jpg",
+          "alt": "Lunch — Heineken x ISS, one partnership, great moments"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-lunch/02-sandwich-bar.jpg",
+          "alt": "The Alley's Food & Drinks sandwich bar"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-2-lunch/03-pasta-bolognese.jpg",
+          "alt": "A chef serving pasta bolognese at Alley's Food & Drinks"
+        }
+      ]
     }
   ]
 }
