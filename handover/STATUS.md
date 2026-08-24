@@ -1,29 +1,34 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-20, end of session.
+**Last updated:** 2026-08-24, end of session.
 
-## ⚠ End-of-session wrap-up (2026-08-20) — read this first
+## ⚠ End-of-session wrap-up (2026-08-24) — read this first
 
 **Clean handoff state:** `git status` clean except two pre-existing
 untracked files (`AGENTS.md`, `CLAUDE.md` — not part of any session's
-work, leave alone). `origin/main` HEAD is `120d0a5`. No local dev
-server or Firebase emulators running. Staging
-(`egm-experience-staging`) is fully deployed and matches `origin/main`
-— confirmed via bundle-hash comparison (frontend) and deploy-log +
-live real-browser check (functions) after deploying.
+work, leave alone). `origin/main` HEAD is `c58aeb5` (no code changes
+this session — see below, only staging config/data). No local dev
+server or Firebase emulators running.
 
-**⚠ Staging is currently mid-test, not in its usual "always-on" state
-— read section 33 before touching it.** A real, live 3-day test is
-running on staging right now: Day 1 unlocks 2026-08-21 00:00 CEST, hard
-stop (including login) 2026-08-23 18:00 CEST, on the real clock. If you
-land here between those dates, that's expected and correct — don't
-"fix" it back to the usual always-live config without checking with the
-user first, they may still be actively testing. See section 33 for the
-full setup, what was verified, and exactly how to revert once the test
-window is over (env file change alone is not enough — needs a re-seed
-too).
+**✅ The 3-day staging test window closed on schedule (Aug 23 18:00
+CEST) and staging has been reverted back to its normal always-on "Day 1
+live" ad-hoc-testing config** — this session's only work. Confirmed via
+a real login through the actual deployed UI: Visit Pass shows "VALID /
+1, 2, 3 September" (real production dates, not the shifted August test
+ones) and Home shows Day 1's agenda + story cards, exactly matching
+pre-test behavior. `functions/.env.egm-experience-staging` (gitignored,
+not committed) is back to `EVENT_START_OVERRIDE` in the past +
+`EVENT_END_OVERRIDE` far out (2026-12-31) + `DAY_NUMBER_OVERRIDE=1` —
+the same pattern used before the 3-day test, and necessary again now
+that day boundaries derive from `EVENT_START` (section 33): without
+`DAY_NUMBER_OVERRIDE`, a July `EVENT_START` + December `EVENT_END`
+would resolve to Day 3 once enough real days pass, not Day 1. Firestore
+was re-seeded to match (agenda dates back to real September, all 7
+staging members' `sessionExpiresAt` updated to the new far-future
+`EVENT_END`) — same two-step "env change + re-seed" requirement flagged
+in section 33, followed exactly.
 
-**Shipped this session (2026-08-20), two rounds:**
+**Shipped 2026-08-20 session, two rounds:**
 1. Real-device testing feedback said app text was too small. Bumped the
    root font-size 16px → 18px (`web/src/styles/global.css`) — every
    font-size in the app is already `rem`-based (83/83, verified), so
@@ -3120,6 +3125,56 @@ staging` back to a "Day 1 live, far-future end date" configuration
 generally usable for ad-hoc testing afterward, and re-seed agenda +
 members again once reverted. Don't forget the re-seed step — the env
 file alone isn't enough, per the two-gap fix above.
+
+**✅ Done — see section 34.**
+
+---
+
+## 34. Staging reverted to always-on "Day 1 live" after the 3-day test window closed (2026-08-24 session)
+
+**Context:** new session, real clock read 2026-08-24 16:22 CEST on
+start — past the test's Aug 23 18:00 hard stop, so the 3-day test
+(section 33) had already ended on its own. User confirmed they were
+done with it and asked to revert staging back so testing could
+continue normally.
+
+**Reverted, exactly per section 33's own closing note:**
+1. `functions/.env.egm-experience-staging` (gitignored) set back to
+   `EVENT_START_OVERRIDE=2026-07-30T00:00:00+02:00`,
+   `EVENT_END_OVERRIDE=2026-12-31T23:59:59+01:00`,
+   `DAY_NUMBER_OVERRIDE=1` — same values/pattern as every pre-3-day-test
+   session. **`DAY_NUMBER_OVERRIDE` matters more than it used to**: with
+   section 33's day-boundary fix (`DAY_BOUNDARIES` now derives Day 2/3
+   from `EVENT_START` instead of hardcoded literals), leaving it unset
+   here would eventually resolve to Day 3 once enough real days pass
+   since the July `EVENT_START` — forcing Day 1 explicitly is what
+   makes this an intentionally-static "always Day 1" testing config
+   rather than a second real-time simulation.
+2. `firebase deploy --only functions --project egm-experience-staging`.
+3. Re-seeded agenda **without** `EVENT_START_OVERRIDE` on the seed
+   command (unlike section 33's setup) — this un-shifts
+   `applyDateOverride()`'s effect entirely, so `agenda-draft.json`'s own
+   real September dates apply again, not the August test dates.
+4. Re-seeded staging members (`STAGING_OVERRIDE=true`,
+   `EVENT_END_OVERRIDE=2026-12-31T23:59:59+01:00` on the command) so
+   every member's stored `sessionExpiresAt` matches the new far-future
+   `EVENT_END` — same necessity as every previous `EVENT_END` change
+   this project has made (sections 26, 33).
+
+**Verified via a real login through the actual deployed UI** (not just
+a curl/API check): pincode `1101` → Visit Pass shows "VALID / 1, 2, 3
+September" (confirms real dates restored, ticket view rather than
+countdown or "experience has ended") → Home shows Day 1's full agenda
+("Up Next: Arrival ISS HQ NL, 11:15", the full session list) and the
+story-cards row (Start category's 3 real+placeholder cards, Mid/End
+"Coming soon" — all unlocked, since the Jul 30 base date is far enough
+in the past that every story threshold has passed). Matches pre-3-day-
+test behavior exactly.
+
+**Files changed:** `functions/.env.egm-experience-staging` only
+(gitignored, not committed — same as every prior override change).
+Nothing in `origin/main` changed this session; only staging's live
+config + Firestore data.
 
 ---
 
