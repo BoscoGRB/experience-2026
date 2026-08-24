@@ -122,172 +122,412 @@
         "member-kasper": [
           {
             "start": "14:15",
-            "end": "14:30",
-            "stop": "P&C / Legal"
+            "end": "14:35",
+            "stop": "Recording for the Placemakers"
           },
           {
-            "start": "14:35",
-            "end": "14:50",
-            "stop": "Operational Performance"
-          },
-          {
-            "start": "14:55",
-            "end": "15:10",
+            "start": "14:40",
+            "end": "15:00",
             "stop": "Commercial"
           },
           {
-            "start": "15:15",
-            "end": "15:30",
-            "stop": "IT"
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "Operational Performance"
           },
           {
-            "start": "15:35",
+            "start": "15:30",
             "end": "15:50",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
             "stop": "Finance / I&M"
           },
           {
-            "start": "15:55",
-            "end": "16:16",
-            "stop": "Recording for Placemakers"
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "IT"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "Management Trainees/Talent"
           }
         ],
         "member-mads": [
           {
             "start": "14:15",
-            "end": "14:30",
-            "stop": "Operational Performance"
-          },
-          {
-            "start": "14:35",
-            "end": "14:50",
-            "stop": "P&C / Legal"
-          },
-          {
-            "start": "14:55",
-            "end": "15:10",
+            "end": "14:35",
             "stop": "IT"
           },
           {
-            "start": "15:15",
-            "end": "15:30",
-            "stop": "Recording for Placemakers"
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Management Trainees/Talent"
           },
           {
-            "start": "15:35",
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "15:30",
             "end": "15:50",
             "stop": "Commercial"
           },
           {
-            "start": "15:55",
-            "end": "16:16",
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "Operational Performance"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
             "stop": "Finance / I&M"
           }
         ],
         "member-troels": [
           {
             "start": "14:15",
-            "end": "14:30",
-            "stop": "Commercial"
-          },
-          {
-            "start": "14:35",
-            "end": "14:50",
-            "stop": "Recording for Placemakers"
-          },
-          {
-            "start": "14:55",
-            "end": "15:10",
+            "end": "14:35",
             "stop": "P&C / Legal"
           },
           {
-            "start": "15:15",
-            "end": "15:30",
+            "start": "14:40",
+            "end": "15:00",
             "stop": "Finance / I&M"
           },
           {
-            "start": "15:35",
-            "end": "15:50",
+            "start": "15:05",
+            "end": "15:25",
             "stop": "IT"
           },
           {
-            "start": "15:55",
-            "end": "16:16",
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Commercial"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
             "stop": "Operational Performance"
           }
         ],
         "member-carl-frederik": [
           {
             "start": "14:15",
-            "end": "14:30",
-            "stop": "Recording for Placemakers"
-          },
-          {
-            "start": "14:35",
-            "end": "14:50",
-            "stop": "IT"
-          },
-          {
-            "start": "14:55",
-            "end": "15:10",
-            "stop": "Finance / I&M"
-          },
-          {
-            "start": "15:15",
-            "end": "15:30",
-            "stop": "P&C / Legal"
-          },
-          {
-            "start": "15:35",
-            "end": "15:50",
+            "end": "14:35",
             "stop": "Operational Performance"
           },
           {
-            "start": "15:55",
-            "end": "16:16",
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "IT"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
             "stop": "Commercial"
           }
         ],
         "member-liz": [
           {
             "start": "14:15",
-            "end": "14:30",
-            "stop": "IT"
-          },
-          {
-            "start": "14:35",
-            "end": "14:50",
+            "end": "14:35",
             "stop": "Finance / I&M"
           },
           {
-            "start": "14:55",
-            "end": "15:10",
-            "stop": "Operational Performance"
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "IT"
           },
           {
-            "start": "15:15",
-            "end": "15:30",
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
             "stop": "Commercial"
           },
           {
-            "start": "15:35",
-            "end": "15:50",
-            "stop": "Recording for Placemakers"
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Operational Performance"
           },
           {
-            "start": "15:55",
-            "end": "16:16",
+            "start": "16:55",
+            "end": "17:15",
             "stop": "P&C / Legal"
+          }
+        ],
+        "member-peter": [
+          {
+            "start": "14:15",
+            "end": "14:35",
+            "stop": "Commercial"
+          },
+          {
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Operational Performance"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "IT"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "Recording for the Placemakers"
+          }
+        ],
+        "member-maria": [
+          {
+            "start": "14:15",
+            "end": "14:35",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "Commercial"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Operational Performance"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "IT"
+          }
+        ],
+        "member-maciej": [
+          {
+            "start": "14:15",
+            "end": "14:35",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Commercial"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "IT"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "Operational Performance"
+          }
+        ],
+        "staging-peter": [
+          {
+            "start": "14:15",
+            "end": "14:35",
+            "stop": "Commercial"
+          },
+          {
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Operational Performance"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "IT"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "Recording for the Placemakers"
+          }
+        ],
+        "staging-maria": [
+          {
+            "start": "14:15",
+            "end": "14:35",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "Commercial"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Operational Performance"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "IT"
+          }
+        ],
+        "staging-maciej": [
+          {
+            "start": "14:15",
+            "end": "14:35",
+            "stop": "P&C / Legal"
+          },
+          {
+            "start": "14:40",
+            "end": "15:00",
+            "stop": "Commercial"
+          },
+          {
+            "start": "15:05",
+            "end": "15:25",
+            "stop": "IT"
+          },
+          {
+            "start": "15:30",
+            "end": "15:50",
+            "stop": "Management Trainees/Talent"
+          },
+          {
+            "start": "16:05",
+            "end": "16:25",
+            "stop": "Recording for the Placemakers"
+          },
+          {
+            "start": "16:30",
+            "end": "16:50",
+            "stop": "Finance / I&M"
+          },
+          {
+            "start": "16:55",
+            "end": "17:15",
+            "stop": "Operational Performance"
           }
         ]
       },
-      "excludeMembers": [
-        "member-peter",
-        "member-maria",
-        "member-maciej",
-        "staging-peter",
-        "staging-maria",
-        "staging-maciej"
-      ]
+      "excludeMembers": []
     },
     {
       "dayId": "day-1",
@@ -298,14 +538,7 @@
         "da": "Kort pause",
         "no": "Kort pause"
       },
-      "excludeMembers": [
-        "member-peter",
-        "member-maria",
-        "member-maciej",
-        "staging-peter",
-        "staging-maria",
-        "staging-maciej"
-      ]
+      "excludeMembers": []
     },
     {
       "dayId": "day-1",
@@ -316,14 +549,7 @@
         "da": "Fortsæt personlig Walk the Floor",
         "no": "Fortsett personlig Walk the Floor"
       },
-      "excludeMembers": [
-        "member-peter",
-        "member-maria",
-        "member-maciej",
-        "staging-peter",
-        "staging-maria",
-        "staging-maciej"
-      ]
+      "excludeMembers": []
     },
     {
       "dayId": "day-1",
