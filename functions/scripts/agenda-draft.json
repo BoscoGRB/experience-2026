@@ -945,6 +945,28 @@
     },
     {
       "dayId": "day-1",
+      "category": "start",
+      "title": {
+        "en": "Meet the CLT",
+        "nl": "Maak kennis met het CLT",
+        "da": "Mød CLT",
+        "no": "Møt CLT"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-1-clt/01-cover-meet-the-clt.jpg",
+          "alt": "Meet the CLT — ISS boardroom"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-clt/02-clt-team.jpg",
+          "alt": "The ISS Netherlands Country Leadership Team"
+        }
+      ]
+    },
+    {
+      "dayId": "day-1",
       "category": "mid",
       "title": {
         "en": "Coming soon",
