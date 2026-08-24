@@ -962,6 +962,15 @@
           "type": "image",
           "url": "/stories/day-1-clt/02-clt-team.jpg",
           "alt": "The ISS Netherlands Country Leadership Team"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-clt/03-lunch-baudewijn.jpg",
+          "alt": "Chef Baudewijn preparing lunch in the kitchen",
+          "caption": {
+            "heading": "Meet Baudewijn",
+            "body": "You will receive a nicely prepared lunch from the amazing Baudewijn and his team."
+          }
         }
       ]
     },
