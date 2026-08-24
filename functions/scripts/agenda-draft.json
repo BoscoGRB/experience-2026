@@ -869,20 +869,51 @@
       "dayId": "day-1",
       "category": "start",
       "title": {
-        "en": "Welcome — ISS HQ NL Facility Team",
-        "nl": "Welkom — ISS HQ NL Facility Team",
-        "da": "Velkomst — ISS HQ NL Facility Team",
-        "no": "Velkomst — ISS HQ NL Facility Team"
+        "en": "Welcome to ISS HQ NL",
+        "nl": "Welkom bij ISS HQ NL",
+        "da": "Velkommen til ISS HQ NL",
+        "no": "Velkommen til ISS HQ NL"
       },
       "slides": [
         {
-          "type": "text",
-          "body": "Story content coming soon — this slide will carry a real photo and caption for this moment."
+          "type": "image",
+          "url": "/stories/day-1-item-02/01-cover-welcome.jpg",
+          "alt": "The ISS HQ NL team welcoming visitors under a WELCOME sign"
         },
         {
           "type": "image",
-          "url": "/placeholders/story-placeholder.svg",
-          "alt": "Placeholder photo"
+          "url": "/stories/day-1-item-02/02-gift.jpg",
+          "alt": "A heart-shaped ISS From the Heart tin with a personalized name",
+          "caption": {
+            "heading": "A little something for you",
+            "body": "We hope you received our small welcome gift."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-item-02/03-hostess-marian.jpg",
+          "alt": "Marian, your host for the morning",
+          "caption": {
+            "heading": "Meet Marian",
+            "body": "This morning, you were welcomed by our lovely hostess, Marian."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-item-02/04-checkin.jpg",
+          "alt": "Checking in at the reception desk",
+          "caption": {
+            "heading": "Checking in",
+            "body": "We register all our guests — this way we're able to give you a warm welcome and keep everyone safe."
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-item-02/05-celebration.jpg",
+          "alt": "The ISS team celebrating together",
+          "caption": {
+            "heading": "Let the fun begin!"
+          }
         }
       ]
     },
