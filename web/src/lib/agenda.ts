@@ -63,6 +63,7 @@ export type StoryCategory = "start" | "mid" | "end";
 export type StoryCard = { id: string; title: LocalizedText; slides: StorySlide[] };
 
 export type StoryCategorySection = {
+  dayNumber: 1 | 2 | 3;
   category: StoryCategory;
   unlocksAt: string; // ISO
   unlocked: boolean;
@@ -81,5 +82,7 @@ export type TodayResult =
       tomorrowTeaser: string | null;
       nextDayPreview: NextDayPreview | null;
       eventDates: string[];
-      storyCategories: StoryCategorySection[]; // always 3 entries, start/mid/end order
+      // Accumulates every day up to and including today (not just today) --
+      // 3 entries per day, chronological (day, then start/mid/end) order.
+      storyCategories: StoryCategorySection[];
     };

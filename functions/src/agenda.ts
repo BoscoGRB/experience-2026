@@ -111,31 +111,47 @@ function eventDatesFrom(dayDocs: DocumentSnapshot[]): string[] {
 
 const CATEGORY_ORDER: StoryCategory[] = ["start", "mid", "end"];
 
-// Story cards are independent of sessions — grouped by category, sorted by
-// `order` within each, and gated by that category's unlock threshold for
-// today. A locked category still reports when it unlocks (so the client
-// can show "unlocks at HH:MM") but never its cards — same
-// minimal-disclosure shape as nextDayPreview below for tomorrow's teaser.
-async function fetchStoryCategories(db: FirebaseFirestore.Firestore, boundary: DayBoundary, nowMs: number) {
-  const snap = await db.collection("storyCards").where("dayId", "==", boundary.dayId).get();
-  const cardsByCategory = new Map<StoryCategory, Array<{ id: string; order: number; title: LocalizedText; slides: StorySlide[] }>>();
+// Story cards accumulate across the whole event rather than being scoped to
+// "today" alone — a member on Day 2 should still see Day 1's stories, not
+// have them vanish at the day rollover, so by the end of Day 3 the row is
+// the full 3-day stretch. Never fetches days *after* today (boundaries is
+// always DAY_BOUNDARIES.slice(0, todayDayNumber)) -- future content stays
+// genuinely inaccessible, same rule as nextDayPreview below. Each day's
+// cards are gated by *that day's own* unlock thresholds (not today's) —
+// a past day's thresholds are always already fully passed by construction
+// (its own "end" threshold was hours before the next day even started), so
+// every one of its cards comes back unlocked with no special-casing needed.
+// Returned flat, in chronological (day, then category) order — the client
+// renders one continuous row, not grouped by day/category.
+async function fetchStoryCategories(db: FirebaseFirestore.Firestore, boundaries: DayBoundary[], nowMs: number) {
+  const dayIds = boundaries.map((b) => b.dayId);
+  const snap = await db.collection("storyCards").where("dayId", "in", dayIds).get();
+  const cardsByDayCategory = new Map<
+    string,
+    Array<{ id: string; order: number; title: LocalizedText; slides: StorySlide[] }>
+  >();
   for (const doc of snap.docs) {
     const data = doc.data() as StoryCardDoc;
-    const list = cardsByCategory.get(data.category) ?? [];
+    const key = `${data.dayId}:${data.category}`;
+    const list = cardsByDayCategory.get(key) ?? [];
     list.push({ id: doc.id, order: data.order, title: data.title, slides: data.slides ?? [] });
-    cardsByCategory.set(data.category, list);
+    cardsByDayCategory.set(key, list);
   }
-  for (const list of cardsByCategory.values()) list.sort((a, b) => a.order - b.order);
+  for (const list of cardsByDayCategory.values()) list.sort((a, b) => a.order - b.order);
 
-  const thresholds = storyUnlockThresholds(boundary);
-  return CATEGORY_ORDER.map((category) => {
-    const unlocked = nowMs >= thresholds[category];
-    return {
-      category,
-      unlocksAt: new Date(thresholds[category]).toISOString(),
-      unlocked,
-      cards: unlocked ? (cardsByCategory.get(category) ?? []).map(({ id, title, slides }) => ({ id, title, slides })) : [],
-    };
+  return boundaries.flatMap((boundary) => {
+    const thresholds = storyUnlockThresholds(boundary);
+    return CATEGORY_ORDER.map((category) => {
+      const unlocked = nowMs >= thresholds[category];
+      const cards = cardsByDayCategory.get(`${boundary.dayId}:${category}`) ?? [];
+      return {
+        dayNumber: boundary.dayNumber,
+        category,
+        unlocksAt: new Date(thresholds[category]).toISOString(),
+        unlocked,
+        cards: unlocked ? cards.map(({ id, title, slides }) => ({ id, title, slides })) : [],
+      };
+    });
   });
 }
 
@@ -206,7 +222,8 @@ export const getToday = onCall(async (request) => {
     .map((d) => serializeSession(d.id, d.data() as SessionDoc, request.auth!.uid))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
-  const storyCategories = await fetchStoryCategories(db, boundary, now);
+  const boundariesSoFar = DAY_BOUNDARIES.slice(0, boundary.dayNumber);
+  const storyCategories = await fetchStoryCategories(db, boundariesSoFar, now);
 
   const nextBoundary = DAY_BOUNDARIES.find((d) => d.dayNumber === boundary.dayNumber + 1);
   const nextDayDoc = nextBoundary ? dayDocs[nextBoundary.dayNumber - 1] : null;

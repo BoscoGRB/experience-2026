@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { collection, doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../firebase";
@@ -13,11 +13,35 @@ import ScreenHeader from "../components/ScreenHeader";
 import StoryViewer from "../components/StoryViewer";
 import styles from "./Home.module.css";
 
+// A real (non-placeholder) first slide doubles as the card's own cover
+// thumbnail on the row -- it's the "banner", not the first page of the
+// story. Shared by the card face (which slide to show as the preview) and
+// the viewer (which slide to open on / exclude entirely), so both agree on
+// what counts as a cover. Cards without a real photo first slide have
+// nothing acting as a cover, so nothing is excluded for them.
+function coverSlideUrl(card: StoryCard): string | undefined {
+  const first = card.slides[0];
+  return first?.type === "image" && !first.url.startsWith("/placeholders/") ? first.url : undefined;
+}
+
+// The cover slide is never itself part of the browsable story -- opening
+// the viewer starts right past it, and since it's excluded from the array
+// entirely (not just an initial index), swiping backward can't reach it
+// either. Falls back to the full slide list if a card ever has *only* a
+// cover slide and nothing else, so a tap still opens something instead of
+// silently doing nothing (StoryViewer renders null for an empty array).
+function viewerSlidesFor(card: StoryCard): StoryCard["slides"] {
+  if (!coverSlideUrl(card)) return card.slides;
+  const rest = card.slides.slice(1);
+  return rest.length > 0 ? rest : card.slides;
+}
+
 export default function Home() {
   const { data, loading, error, refresh } = useToday();
   const { user, member } = useAuth();
   const lang = useLang();
   const [openStory, setOpenStory] = useState<StoryCard | null>(null);
+  const storyRowRef = useRef<HTMLDivElement>(null);
   // Which story cards this member has already opened -- the row order
   // stays exactly as authored (members can scroll back to a watched
   // story), but a watched card's ring turns grey and stops pulsing so
@@ -35,6 +59,30 @@ export default function Home() {
       setWatchedIds(new Set(snap.docs.map((d) => d.id)));
     });
   }, [user]);
+
+  // Computed here, unconditionally, rather than inside the "live"-phase
+  // render branch below -- a hook (the scroll effect right after this)
+  // can't be called only on some renders (e.g. skipped on the countdown-
+  // phase return), so both it and the values it depends on have to sit
+  // above every early return. `data?.phase === "live"` guards the case
+  // where there's nothing to compute yet (loading, countdown, no data).
+  const storyCardsWithDay =
+    data?.phase === "live"
+      ? data.storyCategories.flatMap((section) => section.cards.map((card) => ({ card, dayNumber: section.dayNumber })))
+      : [];
+  // Where today's own cards start in the row -- used to auto-scroll past
+  // prior days' history on load, so a returning member lands on what's new
+  // today instead of having to scroll through the whole multi-day stretch
+  // first. -1 (nothing from today yet) or 0 (today's cards are already at
+  // the very front, e.g. Day 1) both mean "nothing to scroll past".
+  const todayStartIndex =
+    data?.phase === "live" ? storyCardsWithDay.findIndex((c) => c.dayNumber === data.dayNumber) : -1;
+
+  useEffect(() => {
+    if (todayStartIndex <= 0) return;
+    const target = storyRowRef.current?.children[todayStartIndex] as HTMLElement | undefined;
+    target?.scrollIntoView({ inline: "start", block: "nearest" });
+  }, [todayStartIndex]);
 
   function openCard(card: StoryCard) {
     setOpenStory(card);
@@ -77,15 +125,19 @@ export default function Home() {
   const now = Date.now();
   const nextSession = data.sessions.find((s) => new Date(s.startTime).getTime() > now);
 
-  // Single flat row, not grouped by category — start/mid/end still gate
-  // *when* a card becomes available server-side (functions/src/config.ts),
-  // but that grouping isn't shown in the UI at all. Locked categories
-  // contribute no cards (their `cards` array is always [] until unlocked,
-  // enforced server-side), so this naturally only ever lists what's
-  // actually available right now. Order is exactly as returned (start,
-  // then mid, then end) and never changes based on watched-state — see
-  // watchedIds above for how "already watched" is signaled instead.
-  const availableStoryCards = data.storyCategories.flatMap((section) => section.cards);
+  // Single flat row, not grouped by day/category — start/mid/end still
+  // gate *when* a card becomes available server-side
+  // (functions/src/config.ts), but that grouping isn't shown in the UI at
+  // all. The server now accumulates every day up to and including today
+  // (not just today), so this row keeps growing across the whole event
+  // instead of losing yesterday's cards at the day rollover. Locked
+  // categories contribute no cards (their `cards` array is always [] until
+  // unlocked, enforced server-side). Order is exactly as returned
+  // (day ascending, then start/mid/end) and never changes based on
+  // watched-state — see watchedIds above for how "already watched" is
+  // signaled instead. (storyCardsWithDay/todayStartIndex are computed
+  // above, before the early returns, since the scroll effect needs them.)
+  const availableStoryCards = storyCardsWithDay.map((c) => c.card);
 
   return (
     <>
@@ -107,7 +159,7 @@ export default function Home() {
         }
       >
         <h2 className={styles.sectionTitle}>{t(lang, "whatToExpect")}</h2>
-        <div className={styles.expectRow}>
+        <div className={styles.expectRow} ref={storyRowRef}>
           {availableStoryCards.map((card) => {
             // If the first slide is a real photo, show it as the card's
             // preview instead of the generic sparkle icon — a stronger,
@@ -118,12 +170,10 @@ export default function Home() {
             // content, or the placeholder SVG itself — a portrait graphic
             // meant for the full-screen story viewer, cropped into this
             // small landscape-ish thumbnail box it'd show an oddly cropped
-            // sliver, not read as "photo coming soon").
-            const firstSlide = card.slides[0];
-            const thumbnailUrl =
-              firstSlide?.type === "image" && !firstSlide.url.startsWith("/placeholders/")
-                ? firstSlide.url
-                : undefined;
+            // sliver, not read as "photo coming soon"). Same slide the
+            // viewer treats as a cover-only banner below, not real story
+            // content — see coverSlideUrl.
+            const thumbnailUrl = coverSlideUrl(card);
             const title = localize(card.title, lang);
             const watched = watchedIds.has(card.id);
             // A card with a real photo IS the photo — full-bleed, no
@@ -196,7 +246,7 @@ export default function Home() {
 
       {openStory && (
         <StoryViewer
-          slides={openStory.slides}
+          slides={viewerSlidesFor(openStory)}
           title={localize(openStory.title, lang)}
           onClose={() => setOpenStory(null)}
         />
