@@ -833,42 +833,6 @@
       "dayId": "day-1",
       "category": "start",
       "title": {
-        "en": "Arrival ISS HQ NL",
-        "nl": "Aankomst ISS HQ NL",
-        "da": "Ankomst ISS HQ NL",
-        "no": "Ankomst ISS HQ NL"
-      },
-      "slides": [
-        {
-          "type": "image",
-          "url": "/stories/day-1-item-01/01-cover-warm.jpg",
-          "alt": "The ISS HQ NL team welcoming visitors at De Meern"
-        },
-        {
-          "type": "image",
-          "url": "/stories/day-1-item-01/02-team-fade.jpg",
-          "alt": "Meet the De Meern team"
-        },
-        {
-          "type": "image",
-          "url": "/stories/day-1-item-01/03-truck-vivid.jpg",
-          "alt": "The coffee truck outside ISS HQ NL"
-        },
-        {
-          "type": "image",
-          "url": "/stories/day-1-item-01/04-pizza-vivid.jpg",
-          "alt": "Sharing food with the ISS HQ NL team",
-          "caption": {
-            "heading": "Arrival at De Meern",
-            "body": "The ISS Netherlands headquarters — and a warm welcome to start the week."
-          }
-        }
-      ]
-    },
-    {
-      "dayId": "day-1",
-      "category": "start",
-      "title": {
         "en": "Welcome to ISS HQ NL",
         "nl": "Welkom bij ISS HQ NL",
         "da": "Velkommen til ISS HQ NL",
