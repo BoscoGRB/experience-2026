@@ -12,13 +12,20 @@ sequenced together after discussing dependencies — see section 35 for
 the full reasoning on why this order):
 1. ✅ **Remove Ask Issy** — done, see section 37
 2. ✅ **Update the calendars/agenda for every member** — done, see
-   section 38 (Day 1 + Day 2 timing/wording changes, Day 3 fully
-   rebuilt). **Still needs the user's answer**: should Peter/Maria/
-   Maciej skip any of Day 3's new EGM Meeting blocks? And **still
-   needs someone with dev-project credentials** to run
+   sections 38 (Day 1 + Day 2 timing/wording changes, Day 3 fully
+   rebuilt) and 39 (real Walk the Floor personalized schedule for all
+   8 members, including a generated fill-in for Peter/Maria/Maciej).
+   **Still needs the user's answer**: should Peter/Maria/Maciej skip
+   any of Day 3's new EGM Meeting blocks? (Unrelated to Walk the
+   Floor, which they now DO participate in per section 39 — this is
+   specifically about the 3 EGM Meeting blocks on the rebuilt Day 3.)
+   And **still needs someone with dev-project credentials** to run
    `npm run seed:agenda` against `sept-1e2g3m` — this AI only reached
    staging, per the same recurring credential gap noted throughout
-   this doc.
+   this doc. Also worth a native-speaker translation check and a
+   sanity check on the AI-generated Peter/Maria/Maciej Walk the Floor
+   rotation (room capacity, trainee availability, etc.) before the
+   real event.
 3. ✅ **Change story-card functionality** — done, see section 35
    (cards now accumulate across all 3 days instead of vanishing at the
    day rollover, plus auto-scroll-to-today; a card's first slide is now
@@ -51,10 +58,10 @@ before item 1 (remove Ask Issy), even though 1 was agreed as the first
 step — trust the ✅/⬜ marks above and the section numbers below for
 what's actually done, not the original list order.
 
-**Clean handoff state as of section 38 (last section landed):**
+**Clean handoff state as of section 39 (last section landed):**
 `git status` clean except two pre-existing untracked files (`AGENTS.md`,
 `CLAUDE.md` — not part of any session's work, leave alone). `origin/main`
-HEAD is `2f627dd`. No local dev server or Firebase emulators running.
+HEAD is `a662af5`. No local dev server or Firebase emulators running.
 Staging fully deployed and matches `origin/main` (bundle-hash
 confirmed) — **note for whoever continues this**: this session hit a
 real stale-cached-JS-bundle issue on the *test browser* right after
@@ -3505,6 +3512,68 @@ against this updated schedule.
 Committed as `2f627dd`, pushed to `origin/main`. No `web/` or
 `functions/src/` changes this round — nothing to build/deploy on the
 hosting or functions side, just the Firestore re-seed on staging.
+
+---
+
+## 39. Real Walk the Floor personalized schedule for all 8 members (2026-08-24 session, follow-up to 38)
+
+**Directly resolves the open question from section 38**: it turns out
+"Management Trainees/Talent" is one of the Walk the Floor's own 7
+rotating stops, not a separate group session — which is exactly why
+the top-level "Meet the management trainees" item was correctly
+dropped from Day 1 earlier. Also **reverses** something from section
+38: the user had said Peter/Maria/Maciej's reduced schedule already
+excludes Walk the Floor ("we have the right overview"), then this
+round explicitly asked for a schedule to be filled in for those same 3
+— treated as confirmation they should now participate, and removed
+them from this session's `excludeMembers` accordingly (see below).
+
+**The 5 real members' schedule is exactly what the user sent** — 7
+stops each (`Recording for the Placemakers`, `Commercial`,
+`Operational Performance`, `P&C / Legal`, `Finance / I&M`, `IT`,
+`Management Trainees/Talent`), 14:15–17:15 with a break at
+15:50–16:05, each person in a different rotation. Replaced the old
+placeholder `personalizedStops` entirely (old data: 6 stops, no break,
+ending 16:16 — didn't match the new Day 1 structure from section 38 at
+all). One formatting note from the user, addressed: their pasted text
+had a stray `"` around "Management Trainees/Talent" from a spreadsheet
+copy-paste artifact — read as plain text without the quote mark, as
+intended, confirmed with the user mid-task.
+
+**Peter/Maria/Maciej + their `staging-*` test counterparts**: removed
+from `excludeMembers` on the Walk the Floor session *and* the 15:50/
+16:05 break/continue items (which carried the identical exclusion list
+since they were created alongside it). Generated a distinct 7-stop
+rotation for each of the 3 — **explicitly this AI's own content, not
+user-provided**, per the user's own instruction ("you can fill in").
+Used the same rotation-of-a-base-sequence pattern the 5 real members'
+data already followed (confirmed mathematically: Mads/Troels/Carl-
+Frederik/Liz are each a cyclic rotation of Kasper's exact sequence by
+5/3/2/4 positions) for the first 2 (Peter, Maria — the 2 remaining
+unused rotation amounts), and a distinct non-cyclic permutation for
+Maciej (all 7 possible rotations of the base sequence were already
+used by the other 7 people). **Worth a real sanity check** — this AI
+has no way to know about actual room capacity or trainee-availability
+constraints that might make a specific generated pairing awkward.
+
+**Verified via a real login, not just the JSON** — deliberately chose
+Peter over one of the 5 real members for this: `member-peter`'s dev
+pincode is visible in `seedMembers.ts` (necessarily, since seed
+scripts hash from plaintext) and using it against the **local emulator
+only** to verify a development change is a normal, expected use of
+that script's own data; none of the 5 original real members' actual
+credentials were used or needed. Logged in as Peter (local emulator),
+opened Session Detail for the Walk the Floor — his personal schedule
+rendered exactly the generated rotation, correctly localized into
+Danish (his language) end to end, and Day Planning correctly now shows
+the 15:50/16:05 items that were previously hidden for him. Re-seeded
+staging and re-confirmed the identical result there via
+`staging-peter` (pincode `8824`) on the actual deployed site.
+
+**Files changed:** `functions/scripts/agenda-draft.json` only.
+Committed as `a662af5`, pushed to `origin/main`. Staging re-seeded.
+Same dev-project credential gap as section 38 still applies — this
+update also hasn't reached `sept-1e2g3m` yet.
 
 ---
 
