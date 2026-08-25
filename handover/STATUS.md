@@ -1,7 +1,106 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-25, still going (multiple resumes the same
-calendar day — check `git log -1` for the real current HEAD).
+**Last updated:** 2026-08-25, end of session (deliberately closing
+here, in the middle of a very long day, to start the production push
+in a **fresh session with full context budget** rather than cramming
+it into an already-long one — the user's own call, and the right one
+for something this high-stakes).
+
+## ⚠⚠ NEXT SESSION: START HERE — production push runbook
+
+**Green light received 2026-08-25:** native-speaker translation review
+explicitly **not required** (user's decision — don't re-raise it as a
+blocker). Day 3's remaining story content arrives **Sept 2** from the
+user — doesn't block the push, gets added afterward the same way every
+other day's content has been added all session (edit
+`agenda-draft.json`, rebuild+deploy hosting if new images, re-seed
+agenda) — that's a normal content update against a live project, not
+a redeploy. **The user has said to start the production push.**
+
+**Everything below is prepped and ready, nothing more to set up:**
+- `functions/production-service-account.json` — real key for
+  `sept-1e2g3m`, gitignored, confirmed valid.
+- Hosting site **`egm-experience-2026`** reserved under `sept-1e2g3m`
+  (so the URL never shows the ugly project ID) — `firebase.json`'s
+  `hosting` is now an **array** with `"production"`/`"staging"`
+  targets; **deploy commands need the target suffix now**:
+  `firebase deploy --only hosting:production --project sept-1e2g3m`.
+  Plain `--only hosting` no longer resolves to a single site.
+- **`web/.env.production`** created this session (gitignored) with the
+  real Firebase Web SDK config for `sept-1e2g3m` — needed a Web app to
+  be registered first (none existed; this project has genuinely never
+  been used for this app before, same story as Cloud Functions below).
+  Build production with `npx vite build --mode production` from
+  `web/` (loads this file automatically via Vite's mode convention).
+- Member-change source code (DUMMY removal, `TeamNL` monitoring
+  account) is ready in `functions/scripts/seedMembers.ts` — **not yet
+  applied to the live project**, deliberately held until now.
+
+**⚠ Known gotcha, expect it:** Cloud Functions has **never been
+deployed to `sept-1e2g3m`** (confirmed via a `SERVICE_DISABLED` error
+earlier this session) — this will be a genuine first deploy. Expect
+Google to auto-enable a few APIs during the functions deploy, and
+possibly the same "Service Account Token Creator" IAM gotcha staging
+hit (custom-token minting silently fails, client shows a misleading
+"invalid pincode" — fix is granting that role, in the IAM console, to
+the default compute service account:
+`641405073977-compute@developer.gserviceaccount.com`). Don't panic if
+login fails the first time — this exact failure mode, and its fix, are
+already documented in detail in section 6 below.
+
+**Recommended order for the actual push (check with the user before
+each irreversible step, per this project's own standing instructions —
+particularly before deleting the dummy accounts and before ever
+sharing real credentials/the real link with the 8 attendees):**
+
+1. **Apply member changes for real.** The 6 old DUMMY accounts
+   (`member-01`...`member-06`) are still live in `sept-1e2g3m` right
+   now — `seedMembers.ts` only adds/updates, it does **not** delete.
+   Actually remove them: delete their `members/{id}` Firestore docs
+   *and* their Firebase Auth users (`auth.deleteUser(id)` for each) —
+   write a small one-off script for this, don't rely on the seed
+   script alone. Then run the updated `npm run seed:members` (from
+   `functions/`, with `GOOGLE_APPLICATION_CREDENTIALS=./production-service-account.json
+   FIREBASE_PROJECT_ID=sept-1e2g3m`) to seed the 8 real members +
+   `TeamNL` fresh.
+2. **Seed the agenda.** `sept-1e2g3m`'s Firestore does **not** have
+   any of this session's new content (Day 1-3 story cards, fi/pl
+   titles, the Walk the Floor change, the EVENT_END extension) — only
+   staging does. Run `npm run seed:agenda` against production with the
+   same env vars as step 1.
+3. **Build + deploy hosting.** `cd web && npx vite build --mode
+   production`, then from repo root:
+   `npx firebase-tools deploy --only hosting:production --project sept-1e2g3m`.
+4. **Deploy Firestore rules.**
+   `npx firebase-tools deploy --only firestore:rules --project sept-1e2g3m`
+   (no target needed for rules, just hosting).
+5. **Deploy functions — the real first deploy.**
+   `npx firebase-tools deploy --only functions --project sept-1e2g3m`.
+   Watch for API-enablement prompts/errors and handle them (either the
+   CLI auto-enables, or follow the activation link it gives you).
+6. **Verify a real login before telling anyone.** The
+   `egm-experience-2026.web.app` URL isn't discoverable by anyone who
+   isn't given it — deploying it is not the same as going live. Log in
+   with a real member's actual pincode (or generate one throwaway test
+   login) and confirm the full flow: login → Visit Pass → Home → Day
+   Planning → a story card → sign out. If login fails, see the IAM
+   gotcha above. Also worth a quick check: `noindex` header present,
+   HTTPS/HSTS automatic (both should just work, same as staging).
+7. **Only after all of that passes** does this become "item 10" —
+   writing real member login / "add to home screen" instructions,
+   which itself needs the user's explicit go-ahead before anyone
+   outside this project actually receives a link or pincode.
+
+**Also still true, not blockers, just remember them:** Peter/Maria/
+Maciej's Walk-the-Floor rotation content itself (the *stops* the other
+5 members see, not the P/M/M simplification) was never sanity-checked
+against real room capacity — low risk now since P/M/M no longer see
+a rotation at all, but the other 5's rotation is still AI-arranged,
+never validated. `fi`/`pl` **story caption** translations (as opposed
+to agenda session titles, which are now done) were never explicitly
+requested — only session titles were in scope this pass.
+
+---
 
 ## 2026-08-25 session, continued yet further — Walk the Floor simplified, fi/pl agenda titles, several quick decisions
 
