@@ -3,6 +3,56 @@
 **Last updated:** 2026-08-25, still going (multiple resumes the same
 calendar day — check `git log -1` for the real current HEAD).
 
+## 2026-08-25 session, continued yet further — Walk the Floor simplified, fi/pl agenda titles, several quick decisions
+
+**Peter/Maria/Maciej's Day 1 Walk the Floor changed, per the user:**
+they no longer see the personalized 7-stop rotation at all. Excluded
+(both `member-*` dev IDs and `staging-*` IDs) from the 14:15
+"Personalized Walk the Floor", the 15:50 "Short break", and the 16:05
+"Continue" entries; instead see one new plain session, **"Walk the
+floor"** at 14:15, excluded for everyone else (the 5 real members +
+the 4 generic staging dummies). No explicit end time is set — this app
+never shows end times for top-level sessions, only start times
+(sessions are sorted by `startTime` and array position doesn't matter)
+— so it implicitly ends at 17:15 when "To hotel" starts next, exactly
+the same pattern every other session in this app already uses.
+Verified via the local emulator with real logins as Maria (fi), Maciej
+(pl), and Kasper (da, unaffected control) — Maria/Maciej each see
+exactly one "Walk the floor" block with no personalized breakdown,
+Kasper's full 3-part flow is untouched.
+
+**Finnish and Polish agenda title translations added — all 37 session
+titles + the 3 day titles**, closing the fi/pl gap that previously
+fell back to English (agenda content, not the app's static UI
+dictionaries, which were already fully translated into all 6
+languages). Same machine-translation caveat as the existing nl/da/no:
+not verified by a native speaker. Verified rendering correctly (no
+encoding issues) for both Maria (fi) and Maciej (pl) locally, and for
+Maria on live staging (Day 3, since staging's "today" is still pinned
+there — no in-app way to browse Day 1 as history from Day Planning
+was found, so Day 1's specific fi/pl text wasn't re-checked live on
+staging, only locally, which is sufficient).
+
+**Staging re-seeded** with both changes (`day-1-item-11 — 14:15 Walk
+the floor` now exists there too). **`sept-1e2g3m`/production
+untouched** — same "hold until the full push" stance as everything
+else this session.
+
+**Several quick decisions/answers this round, no code needed:**
+- **"My EGM recap" screen** — resolved. It's not a separate screen;
+  it's meant to be the last story card on Day 3. Not a gap, just
+  content the user hasn't sent yet (same bucket as the rest of Day 3's
+  story content).
+- **Repo staying on personal GitHub** — confirmed, no migration to an
+  ISS-owned org needed.
+- **"Can we test in production before real people see it?"** —
+  answered: yes. A Firebase Hosting URL isn't discoverable unless
+  shared; the plan is to deploy quietly to `egm-experience-2026` and
+  verify a real login end-to-end ourselves before ever sharing that
+  link with the 8 real attendees.
+
+---
+
 ## 2026-08-25 session, continued further — custom Hosting site (⚠ deploy commands changed)
 
 **The user doesn't like `sept-1e2g3m` showing up in the app's URL** once
