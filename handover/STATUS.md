@@ -126,13 +126,25 @@ technical work is complete.** Full detail:
   (`Strict-Transport-Security: max-age=31556926; includeSubDomains;
   preload`), both automatic as expected.
 
-**Resume at step 7** of the runbook immediately below — writing real
-member login / "add to home screen" instructions. This is the last
-step, and per this project's standing rule needs the user's explicit
-go-ahead before anyone outside this project actually receives a link
-or pincode — don't send/share anything with the 8 real attendees
-without that separate confirmation, even though the technical push
-itself is now complete.
+**Step 7 drafted, not sent.** New file
+`handover/member-instructions.md` — per-member table (personal magic
+link `?t=<token>` + pincode fallback for each of the 8 real members,
+TeamNL included for completeness), install steps for iOS/Android, and
+an English-only copy/paste message template. **Nothing has been sent
+to anyone** — this needs the user's separate explicit go-ahead before
+any link/pincode goes to a real attendee, per this project's standing
+rule. Open questions left for the user in that file: delivery channel
+not decided, translated message versions not done (app itself is
+localized, this message isn't, offered but not yet requested),
+TeamNL's message probably doesn't need the same "welcome" treatment.
+
+This file contains the same real credentials already committed in the
+table above — committed to the (private) repo following that same
+existing precedent, not gitignored.
+
+**This closes out the production push runbook** — all 7 steps are now
+either done or (step 7) drafted and awaiting the user's go-ahead to
+actually distribute anything.
 
 ## Production push runbook (steps 2-7 remaining)
 
