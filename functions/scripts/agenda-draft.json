@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam. Titles are per-language (en/nl/da/no); keep proper nouns, person names, hotel/city names, and team/department codes (ISS HQ NL, CLT, EGM, P&C, IT, Commercial, Finance/I&M) untranslated across all four. fi/pl title translations are NOT yet authored anywhere in this file (falls back to en) — that's a separate pass. 2026-08-24: real timing updates applied to Day 1 (management-trainees meeting dropped, Walk the Floor now has a short break + continues, dinner logistics reworded), Day 2 (15:30/17:00 titles updated), and Day 3 (fully rebuilt — new times/order/venue detail, 10 items instead of 9). nl/da/no translations for everything new/changed this pass are this AI's own machine translation, NOT verified by a native speaker — flag for a real review pass before the actual event. `excludeMembers` is still a PLACEHOLDER reduced schedule for the 3 members added 2026-08-06 (Peter/Maria/Maciej, both their dev member-* and staging staging-* IDs listed on each); the Day 3 rebuild dropped its old placeholder exclusion entirely rather than guess which of the new EGM Meeting blocks they should skip — needs the user's real answer, not carried forward from the old day-3 structure. `storyCards` (added 2026-08-16) is a SEPARATE array from `sessions` — the Home screen's story viewer now shows 3 time-gated categories per day (start/mid/end, unlocking 05:00/11:00/16:00) instead of one card per session; sessions no longer carry a `story` field at all. Exact card counts per category are NOT decided — every entry below except day-1/start's first 3 (migrated from the old per-session stories, including the one real photo set) is a PLACEHOLDER (`/placeholders/story-placeholder.svg` + \"coming soon\" text/title) purely so the unlock mechanism is testable end-to-end; replace/add real cards per category as content is authored, no code changes needed either way.",
+  "_status": "DRAFT / CONCEPT — not final. Times, hosts, and especially the Day 2 10:00 item (Martin & Linda, TBC) are likely to change. Edit this file directly and re-run `npm run seed:agenda` — no code changes needed. Times are 24h HH:MM, Europe/Amsterdam. Titles are per-language (en/nl/da/no); keep proper nouns, person names, hotel/city names, and team/department codes (ISS HQ NL, CLT, EGM, P&C, IT, Commercial, Finance/I&M) untranslated across all four. 2026-08-25: fi/pl title translations added for all 37 sessions and the 3 day titles (this AI's own machine translation, NOT verified by a native speaker — same caveat as nl/da/no). Also this pass: Peter/Maria/Maciej no longer get the personalized Walk the Floor rotation (excluded from the 14:15/15:50/16:05 entries) — they instead see a single plain 'Walk the floor' block at 14:15 (ends implicitly at 17:15 via the next session, 'To hotel', same as everyone else), confirmed with the user. 2026-08-24: real timing updates applied to Day 1 (management-trainees meeting dropped, Walk the Floor now has a short break + continues, dinner logistics reworded), Day 2 (15:30/17:00 titles updated), and Day 3 (fully rebuilt — new times/order/venue detail, 10 items instead of 9). nl/da/no translations for everything new/changed this pass are this AI's own machine translation, NOT verified by a native speaker — flag for a real review pass before the actual event. `excludeMembers` is still a PLACEHOLDER reduced schedule for the 3 members added 2026-08-06 (Peter/Maria/Maciej, both their dev member-* and staging staging-* IDs listed on each); the Day 3 rebuild dropped its old placeholder exclusion entirely rather than guess which of the new EGM Meeting blocks they should skip — needs the user's real answer, not carried forward from the old day-3 structure. `storyCards` (added 2026-08-16) is a SEPARATE array from `sessions` — the Home screen's story viewer now shows 3 time-gated categories per day (start/mid/end, unlocking 05:00/11:00/16:00) instead of one card per session; sessions no longer carry a `story` field at all. Exact card counts per category are NOT decided — every entry below except day-1/start's first 3 (migrated from the old per-session stories, including the one real photo set) is a PLACEHOLDER (`/placeholders/story-placeholder.svg` + \"coming soon\" text/title) purely so the unlock mechanism is testable end-to-end; replace/add real cards per category as content is authored, no code changes needed either way.",
   "days": [
     {
       "dayId": "day-1",
@@ -9,7 +9,9 @@
         "en": "Day 1",
         "nl": "Dag 1",
         "da": "Dag 1",
-        "no": "Dag 1"
+        "no": "Dag 1",
+        "fi": "Päivä 1",
+        "pl": "Dzień 1"
       },
       "teaser": ""
     },
@@ -21,7 +23,9 @@
         "en": "Day 2",
         "nl": "Dag 2",
         "da": "Dag 2",
-        "no": "Dag 2"
+        "no": "Dag 2",
+        "fi": "Päivä 2",
+        "pl": "Dzień 2"
       },
       "teaser": ""
     },
@@ -33,7 +37,9 @@
         "en": "Day 3",
         "nl": "Dag 3",
         "da": "Dag 3",
-        "no": "Dag 3"
+        "no": "Dag 3",
+        "fi": "Päivä 3",
+        "pl": "Dzień 3"
       },
       "teaser": ""
     }
@@ -46,7 +52,9 @@
         "en": "Arrival ISS HQ NL",
         "nl": "Aankomst ISS HQ NL",
         "da": "Ankomst ISS HQ NL",
-        "no": "Ankomst ISS HQ NL"
+        "no": "Ankomst ISS HQ NL",
+        "fi": "Saapuminen ISS HQ NL",
+        "pl": "Przyjazd ISS HQ NL"
       }
     },
     {
@@ -56,7 +64,9 @@
         "en": "Welcome — ISS HQ NL Facility Team",
         "nl": "Welkom — ISS HQ NL Facility Team",
         "da": "Velkomst — ISS HQ NL Facility Team",
-        "no": "Velkomst — ISS HQ NL Facility Team"
+        "no": "Velkomst — ISS HQ NL Facility Team",
+        "fi": "Tervetuloa — ISS HQ NL Facility Team",
+        "pl": "Powitanie — ISS HQ NL Facility Team"
       }
     },
     {
@@ -66,7 +76,9 @@
         "en": "Short tour ISS HQ NL — Koert Marrée (Sitemanager)",
         "nl": "Korte rondleiding ISS HQ NL — Koert Marrée (Sitemanager)",
         "da": "Kort rundvisning ISS HQ NL — Koert Marrée (Sitemanager)",
-        "no": "Kort omvisning ISS HQ NL — Koert Marrée (Sitemanager)"
+        "no": "Kort omvisning ISS HQ NL — Koert Marrée (Sitemanager)",
+        "fi": "Lyhyt kierros ISS HQ NL — Koert Marrée (Sitemanager)",
+        "pl": "Krótkie zwiedzanie ISS HQ NL — Koert Marrée (Sitemanager)"
       }
     },
     {
@@ -76,7 +88,9 @@
         "en": "Update ISS NL incl. lunch — Edu / Claire",
         "nl": "Update ISS NL inclusief lunch — Edu / Claire",
         "da": "Opdatering ISS NL inkl. frokost — Edu / Claire",
-        "no": "Oppdatering ISS NL inkl. lunsj — Edu / Claire"
+        "no": "Oppdatering ISS NL inkl. lunsj — Edu / Claire",
+        "fi": "Päivitys ISS NL, sis. lounas — Edu / Claire",
+        "pl": "Aktualizacja ISS NL wraz z lunchem — Edu / Claire"
       }
     },
     {
@@ -86,7 +100,9 @@
         "en": "Meet the CLT (with break)",
         "nl": "Ontmoet het CLT (met pauze)",
         "da": "Mød CLT (med pause)",
-        "no": "Møt CLT (med pause)"
+        "no": "Møt CLT (med pause)",
+        "fi": "Tapaa CLT (sis. tauko)",
+        "pl": "Spotkanie z CLT (z przerwą)"
       }
     },
     {
@@ -96,7 +112,9 @@
         "en": "Preparation Townhall — Content and technique team",
         "nl": "Voorbereiding Townhall — Content- en techniekteam",
         "da": "Forberedelse Townhall — Indholds- og teknikteam",
-        "no": "Forberedelse Townhall — Innholds- og teknikkteam"
+        "no": "Forberedelse Townhall — Innholds- og teknikkteam",
+        "fi": "Valmistelu Townhall — sisältö- ja tekniikkatiimi",
+        "pl": "Przygotowanie do Townhall — zespół ds. treści i techniki"
       }
     },
     {
@@ -106,7 +124,9 @@
         "en": "Townhall: meet ISS NL colleagues",
         "nl": "Townhall: ontmoet ISS NL-collega's",
         "da": "Townhall: mød ISS NL-kolleger",
-        "no": "Townhall: møt ISS NL-kolleger"
+        "no": "Townhall: møt ISS NL-kolleger",
+        "fi": "Townhall: tapaa ISS NL -kollegat",
+        "pl": "Townhall: poznaj kolegów z ISS NL"
       }
     },
     {
@@ -116,7 +136,9 @@
         "en": "Personalized Walk the Floor — P&C, Finance, Operations, Commercial & IT",
         "nl": "Persoonlijke Walk the Floor — P&C, Finance, Operations, Commercial & IT",
         "da": "Personlig Walk the Floor — P&C, Finance, Operations, Commercial & IT",
-        "no": "Personlig Walk the Floor — P&C, Finance, Operations, Commercial & IT"
+        "no": "Personlig Walk the Floor — P&C, Finance, Operations, Commercial & IT",
+        "fi": "Henkilökohtainen Walk the Floor — P&C, Finance, Operations, Commercial & IT",
+        "pl": "Spersonalizowany Walk the Floor — P&C, Finance, Operations, Commercial & IT"
       },
       "personalizedStops": {
         "member-kasper": [
@@ -527,7 +549,14 @@
           }
         ]
       },
-      "excludeMembers": []
+      "excludeMembers": [
+        "member-peter",
+        "member-maria",
+        "member-maciej",
+        "staging-peter",
+        "staging-maria",
+        "staging-maciej"
+      ]
     },
     {
       "dayId": "day-1",
@@ -536,9 +565,18 @@
         "en": "Short break",
         "nl": "Korte pauze",
         "da": "Kort pause",
-        "no": "Kort pause"
+        "no": "Kort pause",
+        "fi": "Lyhyt tauko",
+        "pl": "Krótka przerwa"
       },
-      "excludeMembers": []
+      "excludeMembers": [
+        "member-peter",
+        "member-maria",
+        "member-maciej",
+        "staging-peter",
+        "staging-maria",
+        "staging-maciej"
+      ]
     },
     {
       "dayId": "day-1",
@@ -547,9 +585,41 @@
         "en": "Continue personalized Walk the Floor",
         "nl": "Vervolg persoonlijke Walk the Floor",
         "da": "Fortsæt personlig Walk the Floor",
-        "no": "Fortsett personlig Walk the Floor"
+        "no": "Fortsett personlig Walk the Floor",
+        "fi": "Jatkoa henkilökohtaiseen Walk the Flooriin",
+        "pl": "Kontynuacja spersonalizowanego Walk the Floor"
       },
-      "excludeMembers": []
+      "excludeMembers": [
+        "member-peter",
+        "member-maria",
+        "member-maciej",
+        "staging-peter",
+        "staging-maria",
+        "staging-maciej"
+      ]
+    },
+    {
+      "dayId": "day-1",
+      "time": "14:15",
+      "title": {
+        "en": "Walk the floor",
+        "nl": "Walk the floor",
+        "da": "Walk the floor",
+        "no": "Walk the floor",
+        "fi": "Walk the floor",
+        "pl": "Walk the floor"
+      },
+      "excludeMembers": [
+        "member-kasper",
+        "member-mads",
+        "member-troels",
+        "member-carl-frederik",
+        "member-liz",
+        "staging-dummy-en",
+        "staging-dummy-nl",
+        "staging-dummy-da",
+        "staging-dummy-no"
+      ]
     },
     {
       "dayId": "day-1",
@@ -558,7 +628,9 @@
         "en": "To hotel — Karel V in Utrecht",
         "nl": "Naar hotel — Karel V in Utrecht",
         "da": "Til hotel — Karel V i Utrecht",
-        "no": "Til hotell — Karel V i Utrecht"
+        "no": "Til hotell — Karel V i Utrecht",
+        "fi": "Hotellille — Karel V, Utrecht",
+        "pl": "Do hotelu — Karel V w Utrechcie"
       }
     },
     {
@@ -568,7 +640,9 @@
         "en": "Meet in the Karel V lobby for dinner",
         "nl": "Verzamelen in de lobby van Karel V voor het diner",
         "da": "Mød i Karel V's lobby til middag",
-        "no": "Møt i Karel V-lobbyen til middag"
+        "no": "Møt i Karel V-lobbyen til middag",
+        "fi": "Tapaaminen Karel V:n aulassa illallista varten",
+        "pl": "Spotkanie w lobby Karel V przed kolacją"
       }
     },
     {
@@ -578,7 +652,9 @@
         "en": "Dinner with successors, Edu, Claire and Gemmie — Karel V in Utrecht",
         "nl": "Diner met opvolgers, Edu, Claire en Gemmie — Karel V in Utrecht",
         "da": "Middag med efterfølgere, Edu, Claire og Gemmie — Karel V i Utrecht",
-        "no": "Middag med etterfølgere, Edu, Claire og Gemmie — Karel V i Utrecht"
+        "no": "Middag med etterfølgere, Edu, Claire og Gemmie — Karel V i Utrecht",
+        "fi": "Illallinen seuraajien kanssa: Edu, Claire ja Gemmie — Karel V, Utrecht",
+        "pl": "Kolacja z następcami: Edu, Claire i Gemmie — Karel V w Utrechcie"
       }
     },
     {
@@ -588,7 +664,9 @@
         "en": "Departure from hotel — Taxi",
         "nl": "Vertrek vanuit hotel — Taxi",
         "da": "Afgang fra hotel — Taxi",
-        "no": "Avreise fra hotell — Taxi"
+        "no": "Avreise fra hotell — Taxi",
+        "fi": "Lähtö hotellilta — Taksi",
+        "pl": "Wyjazd z hotelu — Taksówka"
       }
     },
     {
@@ -598,7 +676,9 @@
         "en": "Arrival Heineken, Zoeterwoude",
         "nl": "Aankomst Heineken, Zoeterwoude",
         "da": "Ankomst Heineken, Zoeterwoude",
-        "no": "Ankomst Heineken, Zoeterwoude"
+        "no": "Ankomst Heineken, Zoeterwoude",
+        "fi": "Saapuminen Heinekenille, Zoeterwoude",
+        "pl": "Przyjazd do Heineken, Zoeterwoude"
       }
     },
     {
@@ -608,7 +688,9 @@
         "en": "Meet ISS Facility Heineken team",
         "nl": "Ontmoet het ISS Facility Heineken-team",
         "da": "Mød ISS Facility Heineken-team",
-        "no": "Møt ISS Facility Heineken-team"
+        "no": "Møt ISS Facility Heineken-team",
+        "fi": "Tapaa ISS Facility Heineken -tiimi",
+        "pl": "Spotkanie z zespołem ISS Facility Heineken"
       }
     },
     {
@@ -618,7 +700,9 @@
         "en": "Coffee and tour Heineken",
         "nl": "Koffie en rondleiding Heineken",
         "da": "Kaffe og rundvisning Heineken",
-        "no": "Kaffe og omvisning Heineken"
+        "no": "Kaffe og omvisning Heineken",
+        "fi": "Kahvit ja kierros Heinekenillä",
+        "pl": "Kawa i zwiedzanie Heineken"
       }
     },
     {
@@ -628,7 +712,9 @@
         "en": "Meet the customer + presentation — Martin & Linda (TBC — role to confirm)",
         "nl": "Ontmoet de klant + presentatie — Martin & Linda (TBC — rol te bevestigen)",
         "da": "Mød kunden + præsentation — Martin & Linda (TBC — rolle skal bekræftes)",
-        "no": "Møt kunden + presentasjon — Martin & Linda (TBC — rolle bekreftes senere)"
+        "no": "Møt kunden + presentasjon — Martin & Linda (TBC — rolle bekreftes senere)",
+        "fi": "Tapaa asiakas + esitys — Martin & Linda (TBC — rooli vahvistetaan)",
+        "pl": "Spotkanie z klientem + prezentacja — Martin & Linda (TBC — rola do potwierdzenia)"
       }
     },
     {
@@ -638,7 +724,9 @@
         "en": "Break",
         "nl": "Pauze",
         "da": "Pause",
-        "no": "Pause"
+        "no": "Pause",
+        "fi": "Tauko",
+        "pl": "Przerwa"
       }
     },
     {
@@ -648,7 +736,9 @@
         "en": "Deepdive Commercial — Remco Martens (CCO)",
         "nl": "Deepdive Commercial — Remco Martens (CCO)",
         "da": "Deepdive Commercial — Remco Martens (CCO)",
-        "no": "Deepdive Commercial — Remco Martens (CCO)"
+        "no": "Deepdive Commercial — Remco Martens (CCO)",
+        "fi": "Deepdive Commercial — Remco Martens (CCO)",
+        "pl": "Deepdive Commercial — Remco Martens (CCO)"
       },
       "excludeMembers": [
         "member-peter",
@@ -666,7 +756,9 @@
         "en": "Lunch at Heineken",
         "nl": "Lunch bij Heineken",
         "da": "Frokost hos Heineken",
-        "no": "Lunsj hos Heineken"
+        "no": "Lunsj hos Heineken",
+        "fi": "Lounas Heinekenillä",
+        "pl": "Lunch w Heineken"
       }
     },
     {
@@ -676,7 +768,9 @@
         "en": "Deepdive Smart FM — Natascha Gravenbeek (IT Director)",
         "nl": "Deepdive Smart FM — Natascha Gravenbeek (IT-directeur)",
         "da": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)",
-        "no": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)"
+        "no": "Deepdive Smart FM — Natascha Gravenbeek (IT-direktør)",
+        "fi": "Deepdive Smart FM — Natascha Gravenbeek (IT Director)",
+        "pl": "Deepdive Smart FM — Natascha Gravenbeek (IT Director)"
       },
       "excludeMembers": [
         "member-peter",
@@ -694,7 +788,9 @@
         "en": "Drive to Amsterdam",
         "nl": "Rit naar Amsterdam",
         "da": "Kørsel til Amsterdam",
-        "no": "Kjøretur til Amsterdam"
+        "no": "Kjøretur til Amsterdam",
+        "fi": "Ajo Amsterdamiin",
+        "pl": "Przejazd do Amsterdamu"
       }
     },
     {
@@ -704,7 +800,9 @@
         "en": "Dutch activity in Amsterdam",
         "nl": "Nederlandse activiteit in Amsterdam",
         "da": "Hollandsk aktivitet i Amsterdam",
-        "no": "Nederlandsk aktivitet i Amsterdam"
+        "no": "Nederlandsk aktivitet i Amsterdam",
+        "fi": "Hollantilainen aktiviteetti Amsterdamissa",
+        "pl": "Holenderska aktywność w Amsterdamie"
       }
     },
     {
@@ -714,7 +812,9 @@
         "en": "Drinks with CLT — in café de Smalle in Amsterdam",
         "nl": "Borrel met CLT — in café de Smalle in Amsterdam",
         "da": "Drinks med CLT — i café de Smalle i Amsterdam",
-        "no": "Drinks med CLT — i café de Smalle i Amsterdam"
+        "no": "Drinks med CLT — i café de Smalle i Amsterdam",
+        "fi": "Drinkit CLT:n kanssa — café de Smallessa Amsterdamissa",
+        "pl": "Drinki z CLT — w café de Smalle w Amsterdamie"
       }
     },
     {
@@ -724,7 +824,9 @@
         "en": "Dinner with CLT — boat tour in Amsterdam",
         "nl": "Diner met CLT — boottocht in Amsterdam",
         "da": "Middag med CLT — bådtur i Amsterdam",
-        "no": "Middag med CLT — båttur i Amsterdam"
+        "no": "Middag med CLT — båttur i Amsterdam",
+        "fi": "Illallinen CLT:n kanssa — veneretki Amsterdamissa",
+        "pl": "Kolacja z CLT — rejs statkiem w Amsterdamie"
       }
     },
     {
@@ -734,7 +836,9 @@
         "en": "Breakfast with counterpart EGM — CLT — restaurant Karel V, Utrecht",
         "nl": "Ontbijt met tegenhanger EGM — CLT — restaurant Karel V, Utrecht",
         "da": "Morgenmad med modpart EGM — CLT — restaurant Karel V, Utrecht",
-        "no": "Frokost med motpart EGM — CLT — restaurant Karel V, Utrecht"
+        "no": "Frokost med motpart EGM — CLT — restaurant Karel V, Utrecht",
+        "fi": "Aamiainen EGM-vastinparin kanssa — CLT — ravintola Karel V, Utrecht",
+        "pl": "Śniadanie z odpowiednikiem EGM — CLT — restauracja Karel V, Utrecht"
       }
     },
     {
@@ -744,7 +848,9 @@
         "en": "Departure to ISS HQ NL — by CLT members",
         "nl": "Vertrek naar ISS HQ NL — door CLT-leden",
         "da": "Afgang til ISS HQ NL — af CLT-medlemmer",
-        "no": "Avreise til ISS HQ NL — av CLT-medlemmer"
+        "no": "Avreise til ISS HQ NL — av CLT-medlemmer",
+        "fi": "Lähtö ISS HQ NL:ään — CLT:n jäsenten kanssa",
+        "pl": "Wyjazd do ISS HQ NL — z członkami CLT"
       }
     },
     {
@@ -754,7 +860,9 @@
         "en": "Arrival ISS HQ NL",
         "nl": "Aankomst ISS HQ NL",
         "da": "Ankomst ISS HQ NL",
-        "no": "Ankomst ISS HQ NL"
+        "no": "Ankomst ISS HQ NL",
+        "fi": "Saapuminen ISS HQ NL",
+        "pl": "Przyjazd ISS HQ NL"
       }
     },
     {
@@ -764,7 +872,9 @@
         "en": "Start EGM Meeting — boardroom 3rd floor, ISS HQ NL",
         "nl": "Start EGM-vergadering — boardroom 3e verdieping, ISS HQ NL",
         "da": "Start EGM-møde — boardroom 3. sal, ISS HQ NL",
-        "no": "Start EGM-møte — boardroom 3. etasje, ISS HQ NL"
+        "no": "Start EGM-møte — boardroom 3. etasje, ISS HQ NL",
+        "fi": "EGM-kokous alkaa — kokoushuone 3. kerros, ISS HQ NL",
+        "pl": "Rozpoczęcie spotkania EGM — sala konferencyjna, 3. piętro, ISS HQ NL"
       }
     },
     {
@@ -774,7 +884,9 @@
         "en": "Break",
         "nl": "Pauze",
         "da": "Pause",
-        "no": "Pause"
+        "no": "Pause",
+        "fi": "Tauko",
+        "pl": "Przerwa"
       }
     },
     {
@@ -784,7 +896,9 @@
         "en": "EGM Meeting — boardroom 3rd floor, ISS HQ NL",
         "nl": "EGM-vergadering — boardroom 3e verdieping, ISS HQ NL",
         "da": "EGM-møde — boardroom 3. sal, ISS HQ NL",
-        "no": "EGM-møte — boardroom 3. etasje, ISS HQ NL"
+        "no": "EGM-møte — boardroom 3. etasje, ISS HQ NL",
+        "fi": "EGM-kokous — kokoushuone 3. kerros, ISS HQ NL",
+        "pl": "Spotkanie EGM — sala konferencyjna, 3. piętro, ISS HQ NL"
       }
     },
     {
@@ -794,7 +908,9 @@
         "en": "Lunch, restaurant ISS HQ NL",
         "nl": "Lunch, restaurant ISS HQ NL",
         "da": "Frokost, restaurant ISS HQ NL",
-        "no": "Lunsj, restaurant ISS HQ NL"
+        "no": "Lunsj, restaurant ISS HQ NL",
+        "fi": "Lounas, ravintola ISS HQ NL",
+        "pl": "Lunch, restauracja ISS HQ NL"
       }
     },
     {
@@ -804,7 +920,9 @@
         "en": "EGM Meeting — boardroom 3rd floor, ISS HQ NL",
         "nl": "EGM-vergadering — boardroom 3e verdieping, ISS HQ NL",
         "da": "EGM-møde — boardroom 3. sal, ISS HQ NL",
-        "no": "EGM-møte — boardroom 3. etasje, ISS HQ NL"
+        "no": "EGM-møte — boardroom 3. etasje, ISS HQ NL",
+        "fi": "EGM-kokous — kokoushuone 3. kerros, ISS HQ NL",
+        "pl": "Spotkanie EGM — sala konferencyjna, 3. piętro, ISS HQ NL"
       }
     },
     {
@@ -814,7 +932,9 @@
         "en": "To Airport — by CLT members",
         "nl": "Naar de luchthaven — door CLT-leden",
         "da": "Til lufthavnen — af CLT-medlemmer",
-        "no": "Til flyplassen — av CLT-medlemmer"
+        "no": "Til flyplassen — av CLT-medlemmer",
+        "fi": "Lentokentälle — CLT:n jäsenten kanssa",
+        "pl": "Na lotnisko — z członkami CLT"
       }
     },
     {
@@ -824,7 +944,9 @@
         "en": "Meet Walter Seib at Schiphol Airport — Panorama restaurant, Departure Hall 1",
         "nl": "Ontmoet Walter Seib op Schiphol — Panorama restaurant, vertrekhal 1",
         "da": "Mød Walter Seib i Schiphol Lufthavn — Panorama restaurant, Afgangshal 1",
-        "no": "Møt Walter Seib på Schiphol lufthavn — Panorama restaurant, Avgangshall 1"
+        "no": "Møt Walter Seib på Schiphol lufthavn — Panorama restaurant, Avgangshall 1",
+        "fi": "Tapaa Walter Seib Schiphol-lentokentällä — Panorama-ravintola, lähtöhalli 1",
+        "pl": "Spotkanie z Walter Seib na lotnisku Schiphol — restauracja Panorama, hala odlotów 1"
       }
     }
   ],
