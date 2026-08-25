@@ -63,9 +63,76 @@ now returns `200` with the correct `<title>EGM Experience</title>`
 6, after functions/rules are deployed) — right now it'll just show the
 login screen, nothing behind it works yet.
 
-**Resume at step 4 (deploy Firestore rules)** of the runbook
-immediately below — steps 5-7 are unchanged from before this session
-started.
+**Steps 4-6 are also done and verified — the production push's core
+technical work is complete.** Full detail:
+
+- **Step 4 (Firestore rules)**: deployed cleanly, no issues.
+- **Step 5 (functions — genuine first deploy)**: hit **two new gotchas
+  not previously documented anywhere in this file** — worth knowing if
+  a fresh project is ever set up again:
+  - **The project must be on the Blaze (pay-as-you-go) plan.** Spark
+    (free) blocks `cloudbuild.googleapis.com`, which Cloud Functions
+    deploy needs — the CLI fails with an explicit "must be on the
+    Blaze plan" error and a console upgrade link. This is a
+    console-only, billing-related action — the user did it manually.
+    Still effectively free at this app's scale (small user base, low
+    traffic), it only bills past Spark's free tier.
+  - **`firebase functions:artifacts:setpolicy` needs an explicit
+    `--location`** — it defaults to `us-central1`, but this app
+    deploys to `europe-west4`; without the flag it fails claiming the
+    Artifact Registry repo doesn't exist. Fixed by running
+    `firebase functions:artifacts:setpolicy --location europe-west4
+    --project sept-1e2g3m` (1-day image retention, same as the
+    default). Run this once per project after any first functions
+    deploy, or a small monthly storage cost accumulates from unpruned
+    container images.
+  - After that, all 3 functions (`ping`, `login`, `getToday`) deployed
+    successfully to `europe-west4`, confirmed via
+    `firebase functions:list`.
+- **The known IAM gotcha (Service Account Token Creator) did occur,
+  exactly as predicted** — first real login attempt failed with the
+  misleading "That link or pincode isn't valid," root cause confirmed
+  via Cloud Functions logs as `iam.serviceAccounts.signBlob` denied on
+  `641405073977-compute@developer.gserviceaccount.com`. **Fixed by the
+  user** via Cloud Console IAM → Grant Access → that service account →
+  role "Service Account Token Creator" (the account had *no* prior
+  role bindings at all, so it didn't appear as an existing row to
+  edit — had to be added fresh via "Grant access", not found via
+  search on the IAM page).
+- **New gotcha for next time**: `firebase functions:log` had a real
+  multi-minute indexing lag for this 2nd-gen deploy — after the IAM
+  fix, retries kept showing only the *old* pre-fix error in the CLI
+  log output, which looked like the fix hadn't taken effect. It had —
+  confirmed by calling the function's HTTPS endpoint directly via
+  `fetch` from the browser console, which returned a real signed
+  custom token immediately. If a fix seems like it "isn't working" via
+  `firebase functions:log` right after an IAM change, don't trust it —
+  test the actual behavior directly instead of waiting on log
+  propagation.
+- **Step 6 (real login verification) — done, on a fresh browser tab**
+  (an earlier tab's console still showed the pre-fix 500/error,
+  another logging-lag-shaped red herring — a brand new tab confirmed
+  the real current state cleanly): logged in with Kasper's actual
+  pincode (`2385`). Reached Visit Pass correctly — real name
+  ("Kasper"), real language (Danish: "Godmorgen, Kasper..."), correct
+  countdown to the real Sept 1-3 event dates. **Home/Day Planning/story
+  cards were not reachable** — this is *correct*, not a bug: today's
+  real date (Aug 25) is before `EVENT_START` (Sept 1), and production
+  intentionally has no `NOW_OVERRIDE`/`EVENT_START_OVERRIDE` unlike
+  staging, so the countdown-only phase is exactly the honest
+  server-side gating working as designed. Sign-out tested and works
+  (back to a clean pincode screen). Also confirmed: `X-Robots-Tag:
+  noindex, nofollow` present, HSTS present
+  (`Strict-Transport-Security: max-age=31556926; includeSubDomains;
+  preload`), both automatic as expected.
+
+**Resume at step 7** of the runbook immediately below — writing real
+member login / "add to home screen" instructions. This is the last
+step, and per this project's standing rule needs the user's explicit
+go-ahead before anyone outside this project actually receives a link
+or pincode — don't send/share anything with the 8 real attendees
+without that separate confirmation, even though the technical push
+itself is now complete.
 
 ## Production push runbook (steps 2-7 remaining)
 
@@ -122,25 +189,21 @@ sharing real credentials/the real link with the 8 attendees):**
    sessions, 12 story cards verified in production Firestore.
 3. ✅ **Build + deploy hosting — DONE**, see the top of this doc.
    `egm-experience-2026.web.app` is live (200, correct title).
-4. **Deploy Firestore rules.**
-   `npx firebase-tools deploy --only firestore:rules --project sept-1e2g3m`
-   (no target needed for rules, just hosting).
-5. **Deploy functions — the real first deploy.**
-   `npx firebase-tools deploy --only functions --project sept-1e2g3m`.
-   Watch for API-enablement prompts/errors and handle them (either the
-   CLI auto-enables, or follow the activation link it gives you).
-6. **Verify a real login before telling anyone.** The
-   `egm-experience-2026.web.app` URL isn't discoverable by anyone who
-   isn't given it — deploying it is not the same as going live. Log in
-   with a real member's actual pincode (or generate one throwaway test
-   login) and confirm the full flow: login → Visit Pass → Home → Day
-   Planning → a story card → sign out. If login fails, see the IAM
-   gotcha above. Also worth a quick check: `noindex` header present,
-   HTTPS/HSTS automatic (both should just work, same as staging).
+4. ✅ **Deploy Firestore rules — DONE**, clean deploy, no issues.
+5. ✅ **Deploy functions — DONE**, the real first deploy. Hit the
+   predicted IAM gotcha plus two new ones (Blaze plan requirement,
+   `artifacts:setpolicy` region flag) — see the top of this doc for
+   full detail. All 3 functions live in `europe-west4`.
+6. ✅ **Verify a real login — DONE.** Logged in as Kasper (`2385`),
+   reached Visit Pass with correct name/language/countdown, sign-out
+   works, `noindex`/HSTS both present. Home/Day Planning/story cards
+   correctly not reachable yet (today precedes real `EVENT_START`,
+   exactly as designed) — see the top of this doc.
 7. **Only after all of that passes** does this become "item 10" —
    writing real member login / "add to home screen" instructions,
    which itself needs the user's explicit go-ahead before anyone
    outside this project actually receives a link or pincode.
+   **← we are here now, all technical work above is complete.**
 
 **Also still true, not blockers, just remember them:** Peter/Maria/
 Maciej's Walk-the-Floor rotation content itself (the *stops* the other
