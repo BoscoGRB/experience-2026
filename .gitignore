@@ -19,6 +19,7 @@ ui-debug.log
 web/.env
 web/.env.local
 web/.env.staging
+web/.env.production
 functions/.env
 functions/.env.local
 functions/.env.egm-experience-staging
