@@ -63,7 +63,7 @@ const REAL_MEMBERS: SeedMember[] = [
   { memberId: "member-peter", name: "Peter", language: "da", token: "eYLck14w7MnGxENodO7q_xv0", pincode: "2497" },
   { memberId: "member-maria", name: "Maria", language: "fi", token: "gMFszbjIMO80hMsgY8WX82Hq", pincode: "6071" },
   { memberId: "member-maciej", name: "Maciej", language: "pl", token: "Jm_nF5ZQkBhdCCK-DJ6W4Jtw", pincode: "4487" },
-  // Shared monitoring account for the Dutch ISS team, added 2026-08-26 —
+  // Shared monitoring account for the Dutch ISS team, added 2026-08-25 —
   // same access/view as any real member (full agenda, story cards, no
   // excludeMembers reduction), just a different name/language. Not one
   // of the 8 actual EGM attendees.
