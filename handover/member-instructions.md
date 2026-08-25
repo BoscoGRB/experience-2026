@@ -1,9 +1,10 @@
-# EGM Experience — member login & install instructions (DRAFT, not yet sent to anyone)
+# EGM Experience — member login & install instructions
 
-**Status: draft for your review.** Nothing here has been sent to any of
-the 8 real members. Per this project's standing rule, sharing any of
-this — the link, a pincode, or a message built from this template —
-needs your explicit go-ahead first, separate from just drafting it.
+**Status: emailed to the user (nataschagravenbeek@gmail.com) on
+2026-08-25, ready-to-copy per-member messages already filled in — see
+`handover/STATUS.md`'s top section.** Nothing has been sent to any of
+the 8 real members directly by this AI; the user distributes those
+themselves from their own inbox, on their own timeline.
 
 Production URL: **https://egm-experience-2026.web.app**
 

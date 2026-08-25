@@ -126,17 +126,41 @@ technical work is complete.** Full detail:
   (`Strict-Transport-Security: max-age=31556926; includeSubDomains;
   preload`), both automatic as expected.
 
-**Step 7 drafted, not sent.** New file
-`handover/member-instructions.md` — per-member table (personal magic
-link `?t=<token>` + pincode fallback for each of the 8 real members,
-TeamNL included for completeness), install steps for iOS/Android, and
-an English-only copy/paste message template. **Nothing has been sent
-to anyone** — this needs the user's separate explicit go-ahead before
-any link/pincode goes to a real attendee, per this project's standing
-rule. Open questions left for the user in that file: delivery channel
-not decided, translated message versions not done (app itself is
-localized, this message isn't, offered but not yet requested),
-TeamNL's message probably doesn't need the same "welcome" treatment.
+**Step 7 drafted in `handover/member-instructions.md`, then actually
+sent — but only to the user's own inbox, not to any real attendee.**
+The user clarified the plan: they will personally distribute
+credentials to the 8 real members themselves, not this AI. Per
+explicit request in chat, emailed the 8 ready-to-copy per-member
+messages (name/link/pincode already filled in, English-only) plus
+TeamNL's raw credentials to **nataschagravenbeek@gmail.com** — the
+user's own address, confirmed via chat context, not a third party —
+satisfying the "explicit permission, sent to the user" bar, distinct
+from actually notifying a real attendee (still hasn't happened, still
+entirely the user's own next step, in their own hands from here).
+Gmail message id `1a039f8fca36fab0`. **This closes out step 7 from
+this AI's side** — nothing more to draft or send; whether/when the
+user forwards these onward is now outside this project's scope to
+track here.
+
+**Day 3 content plan clarified, same conversation — Day 3 is
+considered finished for now, not a gap.** The user will take photos
+*during* the real Day 1 and Day 2 (i.e., during the actual Sept 1-2
+event), then add those to Day 3 afterward so members can look back on
+the whole 3-day event on its last day — a deliberate post-event
+addition, not missing pre-event content. So "Day 3 finished" currently
+means: finished for what's addable *before* the event; more will be
+added *during* it, same incremental pattern as everything else this
+session (edit `agenda-draft.json`, rebuild+deploy, reseed — no new
+mechanism needed).
+
+**Also clarified: only 1 more photo is coming (not 2)** — the one
+already added as "Meet the Champions" slide 5
+(`day-1-champions/05-team-operations-performance.jpg`) was the first
+of the 2 originally mentioned; the second arrives tomorrow
+(2026-08-26). **Not yet confirmed which story it belongs to** — a
+fresh session should ask rather than assume it's automatically another
+"Meet the Champions" slide, given the mid-session correction earlier
+today about standalone-card vs. append-to-existing-story.
 
 This file contains the same real credentials already committed in the
 table above — committed to the (private) repo following that same
