@@ -202,6 +202,60 @@ forced the correct latest bundle
 If a just-deployed change doesn't seem live, don't trust a normal
 reload — check the actual loaded bundle hash first.
 
+**New story card added, same day: "Meet the Operations Performance
+team", Day 1 / start category.** First of what the user says will be
+a 3-photo set (this is slide 1 of what will likely become one
+multi-slide story, not 3 separate cards) — sourced from
+`C:\Users\Natas\Downloads\alle_afbeeldingen\Story 5\Team Operations
+Performance 1.jpeg`, a real photo (ISS Operations Performance team,
+office celebration with an ISS trophy). That folder also had 4 other
+files (`Story_5_1.jpg`, `Story_5_2.jpg`, `Story_5.png`, `Story_5_3.png`)
+from an earlier session — those turned out to be leftovers already
+used to build the existing "Meet the Champions" card (the `.png`
+matched its banner exactly), not part of this new card; only "Team
+Operations Performance 1.jpeg" was used here.
+
+Processed with `sharp` (rotate to fix EXIF orientation, resize to
+1600px wide preserving aspect ratio, jpeg quality 85 — no `.trim()`
+needed, this is a real photo not an AI banner) into
+`web/public/stories/day-1-operations-performance/01-cover-team.jpg`.
+Added as `day-1-start-05` in `agenda-draft.json`, positioned right
+after "Townhall Time!" and before "Meet the Champions" (mid).
+Currently single-slide, so it renders as a non-interactive banner tile
+(same `isBannerOnly` mechanism as "Update") until slide 2/3 arrive —
+when they do, append them to this same card's `slides` array rather
+than creating new cards, per the user's "photo 1 of 3" framing.
+Title translated into nl/da/no (not fi/pl, matching every other story
+card's existing pattern — this is a longer/lower-visibility string
+than the Visit Pass greeting, not the same "keep it English" case from
+[[feedback_translation_quality]]).
+
+**Deployed staging first, verified, then production** — the agreed
+pattern for all future content changes even though the main push is
+done. Verified staging via a direct `getToday` API call (not just the
+rendered page) confirming the card's exact position/unlock state in
+the full `storyCategories` response, then confirmed in the actual DOM
+that the right image loads at the right grid position with the same
+CSS classes as every working card. Also verified in production
+Firestore directly and confirmed the image asset itself returns `200
+image/jpeg` from `egm-experience-2026.web.app`.
+
+**Real mistake made and caught mid-deploy, worth remembering**: after
+building for staging (`vite build --mode staging`) and deploying
+`hosting:staging`, immediately ran `hosting:production` deploy
+*without rebuilding in production mode first* — this pushed the
+staging-configured bundle (wrong Firebase project embedded) to the
+production hosting site for a few minutes. Caught immediately by
+grepping the deployed bundle for the project ID before considering the
+production deploy done (a check that should happen on **every**
+hosting deploy from now on, not just the first one per session) —
+fixed by rebuilding with `--mode production` and redeploying. No
+member-facing impact expected (nothing was shared with real users
+yet), but this is exactly the kind of mistake that would be dangerous
+once real credentials are in real hands — **always rebuild in the
+correct mode immediately before each hosting deploy, never reuse a
+`dist/` folder built for a different target.**
+
 ## Production push runbook (steps 2-7 remaining)
 
 **Green light received 2026-08-25:** native-speaker translation review

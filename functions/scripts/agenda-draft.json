@@ -1107,6 +1107,23 @@
     },
     {
       "dayId": "day-1",
+      "category": "start",
+      "title": {
+        "en": "Meet the Operations Performance team",
+        "nl": "Maak kennis met het Operations Performance team",
+        "da": "Mød Operations Performance-teamet",
+        "no": "Møt Operations Performance-teamet"
+      },
+      "slides": [
+        {
+          "type": "image",
+          "url": "/stories/day-1-operations-performance/01-cover-team.jpg",
+          "alt": "The ISS Operations Performance team celebrating together with an ISS trophy"
+        }
+      ]
+    },
+    {
+      "dayId": "day-1",
       "category": "mid",
       "title": {
         "en": "Meet the Champions",
