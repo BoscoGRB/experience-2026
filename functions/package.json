@@ -13,6 +13,7 @@
     "seed:agenda": "ts-node --transpile-only scripts/seedAgenda.ts",
     "seed": "npm run seed:members && npm run seed:agenda",
     "seed:staging-members": "ts-node --transpile-only scripts/seedStagingMembers.ts",
+    "remove:dummy-members": "ts-node --transpile-only scripts/removeDummyMembers.ts",
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {

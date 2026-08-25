@@ -1,12 +1,55 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-25, end of session (deliberately closing
-here, in the middle of a very long day, to start the production push
-in a **fresh session with full context budget** rather than cramming
-it into an already-long one — the user's own call, and the right one
-for something this high-stakes).
+**Last updated:** 2026-08-25, mid production push (step 1 of the
+runbook below just completed).
 
-## ⚠⚠ NEXT SESSION: START HERE — production push runbook
+## ⚠⚠ PRODUCTION PUSH IN PROGRESS — step 1 done, resume at step 2
+
+**Step 1 (member changes) is done and verified**, with one real
+surprise along the way worth knowing before continuing:
+
+- **`sept-1e2g3m`'s Firestore was found completely empty** when this
+  step started — not just no DUMMY members, *zero collections at all*.
+  This contradicts older prose further down this doc claiming the 5
+  (later 8) real members were already seeded there in earlier sessions;
+  that claim was wrong/stale, whatever it referred to never actually
+  landed in this project's Firestore or was cleared at some point. Not
+  investigated further since it's moot now (see below) — just don't
+  trust older "already seeded in dev project" claims below this line
+  without re-verifying.
+- **Firebase Authentication had never been enabled/initialized for
+  `sept-1e2g3m`** — `auth.deleteUser()`/`auth.createUser()` both failed
+  with `auth/configuration-not-found` (the standard error for a
+  project whose Auth service was never initialized via console). The
+  production service account key **cannot** fix this itself — it's
+  scoped to Admin SDK data operations, not project configuration
+  (confirmed: it also gets a 403 trying to just *read* service-
+  enablement status). **Fixed by the user**, manually, in Firebase
+  Console → Authentication → "Get started" — no sign-in provider
+  needed, this app only uses `signInWithCustomToken`, which just needs
+  the Auth service to exist. If a *fresh* project ever needs this
+  again: same fix, same one click, no provider toggle required.
+- With Auth enabled, reran cleanly. New script
+  `functions/scripts/removeDummyMembers.ts` (also added as
+  `npm run remove:dummy-members` in `functions/package.json`) deletes
+  `member-01`..`member-06`'s Firestore doc + Auth user each — ran
+  against production, no-op since nothing existed there yet (Firestore
+  was empty, confirmed above), safe/idempotent if ever needed again.
+  Then `npm run seed:members` (with
+  `GOOGLE_APPLICATION_CREDENTIALS=./production-service-account.json
+  FIREBASE_PROJECT_ID=sept-1e2g3m`) seeded the 8 real members + TeamNL.
+  **Verified directly against both Firestore and Auth**: exactly 9
+  entries in each (`member-kasper`, `member-mads`, `member-troels`,
+  `member-carl-frederik`, `member-liz`, `member-peter`, `member-maria`,
+  `member-maciej`, `member-team-nl`), matching in both places, zero
+  dummies, zero leftovers.
+- `removeDummyMembers.ts` and the `package.json` script entry are new
+  source files — commit these along with this doc update.
+
+**Resume at step 2 (seed the agenda)** of the runbook immediately
+below — steps 3-7 are unchanged from before this session started.
+
+## Production push runbook (steps 2-7 remaining)
 
 **Green light received 2026-08-25:** native-speaker translation review
 explicitly **not required** (user's decision — don't re-raise it as a
@@ -53,16 +96,10 @@ each irreversible step, per this project's own standing instructions —
 particularly before deleting the dummy accounts and before ever
 sharing real credentials/the real link with the 8 attendees):**
 
-1. **Apply member changes for real.** The 6 old DUMMY accounts
-   (`member-01`...`member-06`) are still live in `sept-1e2g3m` right
-   now — `seedMembers.ts` only adds/updates, it does **not** delete.
-   Actually remove them: delete their `members/{id}` Firestore docs
-   *and* their Firebase Auth users (`auth.deleteUser(id)` for each) —
-   write a small one-off script for this, don't rely on the seed
-   script alone. Then run the updated `npm run seed:members` (from
-   `functions/`, with `GOOGLE_APPLICATION_CREDENTIALS=./production-service-account.json
-   FIREBASE_PROJECT_ID=sept-1e2g3m`) to seed the 8 real members +
-   `TeamNL` fresh.
+1. ✅ **Apply member changes for real — DONE**, see the top of this
+   doc for the full detail (Auth had to be enabled first, Firestore
+   turned out to be empty going in). 9 members verified in both
+   Firestore and Auth on `sept-1e2g3m`.
 2. **Seed the agenda.** `sept-1e2g3m`'s Firestore does **not** have
    any of this session's new content (Day 1-3 story cards, fi/pl
    titles, the Walk the Floor change, the EVENT_END extension) — only
