@@ -29,32 +29,35 @@ Started item 7 (pre-production cleanup) from the 2026-08-24 todo list:
   logs in with pincode `9188`, visit pass shows "TeamNL" both in the
   card and in the (previously-truncating) greeting, language is
   genuinely Dutch (`Goedemorgen...`).
-- **⚠ NOT yet applied to the real `sept-1e2g3m` project.** Everything
-  above is source-code-only, emulator-verified. The actual DUMMY
-  members (and their Firebase Auth users) are still live in
-  `sept-1e2g3m` right now — `seedMembers.ts` only adds/updates entries
-  in its list, it does **not** delete Firestore docs or Auth users for
-  entries removed from the list, so simply re-running it against
-  production would leave the 6 old dummy accounts still sitting there
-  alongside the new TeamNL one. Actually removing them needs an
-  explicit delete step (Firestore doc delete + `auth.deleteUser()` for
-  each of member-01 through member-06) before or alongside running the
-  updated seed. **Asked the user whether to run this against production
-  now (using the new `functions/production-service-account.json`) or
-  hold until the full production push — not yet answered when the
-  session paused.**
-- **Also asked, not yet answered:** confirmation that the 8 real
-  members' `language` fields are actually correct (Kasper/Mads/Troels/
-  Peter = da, Carl-Frederik = no, Liz = en, Maria = fi, Maciej = pl) —
-  this is the second half of item 7, still open.
+- **⚠ Deliberately NOT applied to the real `sept-1e2g3m` project —
+  both open questions now resolved, both land on "wait":**
+  - Language fields: user checked and **confirmed correct** (Kasper/
+    Mads/Troels/Peter = da, Carl-Frederik = no, Liz = en, Maria = fi,
+    Maciej = pl) — no code change needed, `seedMembers.ts` already had
+    these right.
+  - Applying the member changes to production: user said **hold until
+    the full production push**, not now. So the actual DUMMY members
+    (and their Firebase Auth users) are still live in `sept-1e2g3m`
+    as of this update — everything above is source-code-only,
+    emulator-verified, deliberately not yet run against production.
+    Remember when the push does happen: `seedMembers.ts` only
+    adds/updates entries in its list, it does **not** delete Firestore
+    docs or Auth users for entries removed from the list, so actually
+    removing the 6 old dummy accounts needs an explicit delete step
+    (Firestore doc delete + `auth.deleteUser()` for each of member-01
+    through member-06) run alongside the updated seed, not just
+    re-running `npm run seed` alone.
 
-**Next session starts with:** getting answers to those two open
-questions, then (if confirmed) actually running the member changes
-against `sept-1e2g3m` for real — this would be the first-ever write to
-that project's real Firestore/Auth data via this session's tooling, so
-double-check the production service account key is still the one being
-used (`functions/production-service-account.json`, not staging's) before
-running anything.
+**Item 7 (pre-production cleanup) is effectively done/decided** — both
+sub-items resolved, the only remaining action is applying it to
+production, which is intentionally deferred to item 9 (the push
+itself). Item 8 (Dutch monitoring account) is also done, built as
+`member-team-nl`/"TeamNL" above. Next up is genuinely just item 9 (the
+production push) whenever the user's ready to give the go-ahead, or
+whatever else the user wants to do first (Day 3 story content is still
+pending from the user "the day before" the event; native-speaker
+translation review and the Peter/Maria/Maciej Walk-the-Floor sanity
+check are still open but were never treated as hard blockers).
 
 ---
 
