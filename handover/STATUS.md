@@ -1,9 +1,62 @@
 # Handover — EGM Experience 2026
 
 **Last updated:** 2026-08-25, end of session (user explicitly ending
-here — "let's do that tomorrow" — this is a real close-out, not a
-mid-work checkpoint. Continuing tomorrow with pre-production cleanup,
-see the todo list a few sections down).
+here — "you can close the session", said they'll continue "in a short
+while" — same calendar day as the section below, just a later
+continuation, not a new day).
+
+## 2026-08-25 session, continued — pre-production cleanup started
+
+Same day as the section below, picked back up after a short break.
+Started item 7 (pre-production cleanup) from the 2026-08-24 todo list:
+
+- **DUMMY test members removed** from `functions/scripts/seedMembers.ts`
+  — the 6 `DUMMY_MEMBERS` (member-01 through member-06) are gone from
+  source; `ALL_MEMBERS`/`DUMMY_MEMBERS` indirection removed too, the
+  script now just seeds `REAL_MEMBERS` directly.
+- **New shared monitoring account added: `member-team-nl`**, display
+  name **"TeamNL"** (one word — deliberately chosen after testing showed
+  the app's greeting logic splits names on spaces and only shows the
+  first word, e.g. "Team NL" would have greeted as just "Team"; "TeamNL"
+  avoids that), language `nl`, pincode `9188`, full member-level access
+  (no `excludeMembers` reduction) — confirmed with the user this account
+  needs the exact same access/view as a real member, nothing reduced.
+  Token: `5mfp9HYDPHxsIkS2ZT7M8Kb5` (not secret-critical like a real
+  member's, but treat normally anyway).
+- **Verified via the local Firebase emulator**, not staging (this is
+  dev/production member data, doesn't belong on staging): fresh seed
+  produces exactly 9 members (8 real + TeamNL, zero dummies), TeamNL
+  logs in with pincode `9188`, visit pass shows "TeamNL" both in the
+  card and in the (previously-truncating) greeting, language is
+  genuinely Dutch (`Goedemorgen...`).
+- **⚠ NOT yet applied to the real `sept-1e2g3m` project.** Everything
+  above is source-code-only, emulator-verified. The actual DUMMY
+  members (and their Firebase Auth users) are still live in
+  `sept-1e2g3m` right now — `seedMembers.ts` only adds/updates entries
+  in its list, it does **not** delete Firestore docs or Auth users for
+  entries removed from the list, so simply re-running it against
+  production would leave the 6 old dummy accounts still sitting there
+  alongside the new TeamNL one. Actually removing them needs an
+  explicit delete step (Firestore doc delete + `auth.deleteUser()` for
+  each of member-01 through member-06) before or alongside running the
+  updated seed. **Asked the user whether to run this against production
+  now (using the new `functions/production-service-account.json`) or
+  hold until the full production push — not yet answered when the
+  session paused.**
+- **Also asked, not yet answered:** confirmation that the 8 real
+  members' `language` fields are actually correct (Kasper/Mads/Troels/
+  Peter = da, Carl-Frederik = no, Liz = en, Maria = fi, Maciej = pl) —
+  this is the second half of item 7, still open.
+
+**Next session starts with:** getting answers to those two open
+questions, then (if confirmed) actually running the member changes
+against `sept-1e2g3m` for real — this would be the first-ever write to
+that project's real Firestore/Auth data via this session's tooling, so
+double-check the production service account key is still the one being
+used (`functions/production-service-account.json`, not staging's) before
+running anything.
+
+---
 
 ## 2026-08-25 session — story content, goodbye screen, EVENT_END extension, production key
 
@@ -180,11 +233,11 @@ Walk-the-Floor sanity check, native-speaker translation review of
 everything machine-translated this month (now including today's new
 story captions and the goodbye message).
 
-**Next session starts with:** pre-production cleanup (item 7) — remove
-`DUMMY_MEMBERS` from `functions/scripts/seedMembers.ts`, verify all 8
-real members' `language` fields are correct, then the Dutch monitoring
-account (item 8, needs the user to specify what it should be able to
-see/do first).
+**Superseded by the "continued" section above (same day, later):** item
+7 (DUMMY removal + language field check) was started, item 8 (Dutch
+monitoring account) turned out to just need full member-level access,
+now built and emulator-verified as `member-team-nl` — see that section
+for exactly what's done vs. still open.
 
 ---
 
