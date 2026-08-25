@@ -2,5 +2,22 @@
   "projects": {
     "default": "sept-1e2g3m",
     "staging": "egm-experience-staging"
-  }
+  },
+  "targets": {
+    "sept-1e2g3m": {
+      "hosting": {
+        "production": [
+          "egm-experience-2026"
+        ]
+      }
+    },
+    "egm-experience-staging": {
+      "hosting": {
+        "staging": [
+          "egm-experience-staging"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
