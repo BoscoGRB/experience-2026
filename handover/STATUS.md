@@ -171,6 +171,37 @@ live on a fresh tab logged in as TeamNL: Dutch shows "Ben je klaar,
 TeamNL?", English shows "Are you ready, TeamNL?", both immediately
 followed by the still-correct countdown timer.
 
+**Immediate follow-up, same day — the user (a native Dutch speaker)
+caught that the machine translation itself was subtly off:** "Ben je
+klaar" is a literal rendering, the natural Dutch is "Ben je er klaar
+voor?" — exactly the kind of thing this app's "not verified by a
+native speaker" caveat exists for, and exactly why real-device/
+real-language testing matters, not just that a translation key
+resolves. Rather than trying to get all 5 non-English translations
+native-quality (fi/pl in particular have nobody to check them),
+**the user's call: this one line stays English for everyone during
+countdown**, regardless of `lang` — every other string on the page
+(eyebrow, countdown label, date range, sign-out button, etc.) still
+renders in the member's real language, unchanged. Implemented in
+`VisitPass.tsx` by forcing `t("en", ...)` for just this string when
+`isCountdown` is true (see the inline comment there for why); removed
+the now-unused `visitPassGreetingCountdown` translations from
+`nl/da/no/fi/pl.json` (kept in `en.json`, now used for everyone, not
+just English-language members). Deployed to `hosting:production`
+again, verified live as TeamNL with language set to Dutch: "Are you
+ready, TeamNL?" now renders in English while "JOUW PERSOONLIJKE
+TOEGANGSPAS"/"WE BEGINNEN OVER..."/"Uitloggen" stay Dutch, exactly as
+intended. **Real gotcha hit during this verification** (matches a
+known recurring issue flagged elsewhere in this doc): a fresh browser
+tab initially still loaded the *first* deploy's JS bundle
+(`index-CP2G9nje.js`, from step 3, two deploys ago) despite being
+freshly opened and freshly logged in — confirmed by checking
+`document.scripts` directly. A `?_cb=` cache-busting query string
+forced the correct latest bundle
+(`index-DUzl7QaT.js`) to load, after which the fix verified correctly.
+If a just-deployed change doesn't seem live, don't trust a normal
+reload — check the actual loaded bundle hash first.
+
 ## Production push runbook (steps 2-7 remaining)
 
 **Green light received 2026-08-25:** native-speaker translation review

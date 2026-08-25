@@ -126,7 +126,6 @@
   "wordSearchDutchWords": "Hollantilaiset sanat",
   "visitPassEyebrow": "Henkilökohtainen vierailukorttisi",
   "visitPassGreeting": "Hyvää huomenta, {firstName}. Päiväsi ISS:llä on valmis.",
-  "visitPassGreetingCountdown": "Oletko valmis, {firstName}?",
   "visitPassDateLabel": "Voimassa",
   "visitPassEnter": "Aloita päiväni →",
   "themeToggleToDark": "Vaihda tummaan tilaan",

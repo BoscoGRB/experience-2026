@@ -85,7 +85,13 @@ export default function VisitPass() {
   if (!data) return null;
 
   const firstName = member?.name?.split(" ")[0] ?? "";
-  const greeting = t(lang, isCountdown ? "visitPassGreetingCountdown" : "visitPassGreeting").replace(
+  // Deliberately always English during countdown, regardless of `lang` --
+  // the per-language "Are you ready?" translations read awkwardly
+  // machine-translated (e.g. Dutch "Ben je klaar" vs. the more natural
+  // "Ben je er klaar voor"), so this one line stays English for everyone
+  // rather than risk the same issue in the other 4 languages. Once live,
+  // the rest of the greeting still uses the member's real language.
+  const greeting = t(isCountdown ? "en" : lang, isCountdown ? "visitPassGreetingCountdown" : "visitPassGreeting").replace(
     "{firstName}",
     firstName
   );
