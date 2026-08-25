@@ -256,6 +256,31 @@ once real credentials are in real hands — **always rebuild in the
 correct mode immediately before each hosting deploy, never reuse a
 `dist/` folder built for a different target.**
 
+**Immediate correction, same day — the user clarified this was meant
+as an additional slide on the existing "Meet the Champions" card, not
+a new standalone card.** The photo was moved from its own
+`day-1-operations-performance/` folder into
+`web/public/stories/day-1-champions/05-team-operations-performance.jpg`
+(matching that folder's existing numbering), the standalone
+`day-1-start-05` entry was removed from `agenda-draft.json` entirely,
+and a 5th slide was appended to "Meet the Champions" instead — with
+caption heading "Meet the Operations Performance team", matching the
+exact pattern its 3 existing per-team slides already used ("Meet the
+P&C team", "Meet the Finance & IT team", "Meet the IT team"). Rebuilt
++ redeployed hosting and reseeded the agenda on **staging first**
+(this time correctly rebuilding in the right mode before each deploy),
+verified two ways — direct Firestore check (5 slides, correct order,
+old standalone doc gone, 12 total story cards restored) and a real
+click-through in the browser opening the actual story dialog and
+paging to slide 5, confirming both the image and caption render
+correctly — then repeated the same for **production**, verified the
+same way via Firestore + direct image-asset fetch (`200 image/jpeg`,
+correct byte size). The old now-unused `/stories/day-1-operations-
+performance/...` URL still returns `200` on both — turned out to be a
+false alarm, it's Firebase Hosting's SPA catch-all serving `index.html`
+(confirmed via `Content-Type: text/html`), not a genuinely leftover
+asset; nothing links to that path anymore.
+
 ## Production push runbook (steps 2-7 remaining)
 
 **Green light received 2026-08-25:** native-speaker translation review
