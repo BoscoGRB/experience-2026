@@ -53,8 +53,18 @@ underlying issue, this step doesn't touch Auth anyway). Verified
 directly against Firestore: 3 `days`, 37 `sessions`, 12 `storyCards`,
 matching the seed script's own console output exactly.
 
-**Resume at step 3 (build + deploy hosting)** of the runbook
-immediately below — steps 4-7 are unchanged from before this session
+**Step 3 (build + deploy hosting) is also done and verified.** Before
+building, confirmed the production bundle actually embeds
+`sept-1e2g3m` (grepped the built JS, no `egm-experience-staging`
+references) — `.env.production` picked up correctly. Deployed to the
+`hosting:production` target; `https://egm-experience-2026.web.app`
+now returns `200` with the correct `<title>EGM Experience</title>`
+(was "Site Not Found" before this). Login not yet tested (that's step
+6, after functions/rules are deployed) — right now it'll just show the
+login screen, nothing behind it works yet.
+
+**Resume at step 4 (deploy Firestore rules)** of the runbook
+immediately below — steps 5-7 are unchanged from before this session
 started.
 
 ## Production push runbook (steps 2-7 remaining)
@@ -110,9 +120,8 @@ sharing real credentials/the real link with the 8 attendees):**
    Firestore and Auth on `sept-1e2g3m`.
 2. ✅ **Seed the agenda — DONE**, see the top of this doc. 3 days, 37
    sessions, 12 story cards verified in production Firestore.
-3. **Build + deploy hosting.** `cd web && npx vite build --mode
-   production`, then from repo root:
-   `npx firebase-tools deploy --only hosting:production --project sept-1e2g3m`.
+3. ✅ **Build + deploy hosting — DONE**, see the top of this doc.
+   `egm-experience-2026.web.app` is live (200, correct title).
 4. **Deploy Firestore rules.**
    `npx firebase-tools deploy --only firestore:rules --project sept-1e2g3m`
    (no target needed for rules, just hosting).
