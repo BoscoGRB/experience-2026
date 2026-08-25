@@ -1,6 +1,5 @@
 /**
- * Seeds member records: the real EGM group, plus DUMMY test members kept
- * around for continued testing (remove DUMMY_MEMBERS before go-live).
+ * Seeds member records: the real EGM group.
  *
  * Nothing in the app assumes a fixed member count — the login Cloud
  * Function (functions/src/auth.ts) validates against whatever's actually
@@ -36,22 +35,11 @@ type SeedMember = {
   pincode: string;
 };
 
-// Clearly-marked dummy data — remove once the real members above have been
-// tested against and go-live is near.
-const DUMMY_MEMBERS: SeedMember[] = [
-  { memberId: "member-01", name: "DUMMY Member One", language: "en", token: "DUMMY-TOKEN-AAA111", pincode: "1001" },
-  { memberId: "member-02", name: "DUMMY Member Two", language: "en", token: "DUMMY-TOKEN-BBB222", pincode: "1002" },
-  { memberId: "member-03", name: "DUMMY Member Three", language: "nl", token: "DUMMY-TOKEN-CCC333", pincode: "1003" },
-  { memberId: "member-04", name: "DUMMY Member Four", language: "nl", token: "DUMMY-TOKEN-DDD444", pincode: "1004" },
-  { memberId: "member-05", name: "DUMMY Member Five", language: "da", token: "DUMMY-TOKEN-EEE555", pincode: "1005" },
-  { memberId: "member-06", name: "DUMMY Member Six", language: "no", token: "DUMMY-TOKEN-FFF666", pincode: "1006" },
-];
-
-// The real 5 EGM members. Tokens are 18 random bytes, base64url-encoded
+// The real EGM members. Tokens are 18 random bytes, base64url-encoded
 // (crypto.randomBytes(18).toString("base64url")) — generated once, kept
 // fixed here so previously shared personal links keep working across
 // reseeds. Pincodes are random 4-digit codes, checked for no collisions
-// against each other or the dummy set above.
+// against each other.
 const REAL_MEMBERS: SeedMember[] = [
   { memberId: "member-kasper", name: "Kasper", language: "da", token: "aMe9Nev36oYdm7gFXIpKUV6L", pincode: "2385" },
   { memberId: "member-mads", name: "Mads", language: "da", token: "Nw4dT8-OIKGicv4lNThPx_jb", pincode: "5997" },
@@ -75,15 +63,18 @@ const REAL_MEMBERS: SeedMember[] = [
   { memberId: "member-peter", name: "Peter", language: "da", token: "eYLck14w7MnGxENodO7q_xv0", pincode: "2497" },
   { memberId: "member-maria", name: "Maria", language: "fi", token: "gMFszbjIMO80hMsgY8WX82Hq", pincode: "6071" },
   { memberId: "member-maciej", name: "Maciej", language: "pl", token: "Jm_nF5ZQkBhdCCK-DJ6W4Jtw", pincode: "4487" },
+  // Shared monitoring account for the Dutch ISS team, added 2026-08-26 —
+  // same access/view as any real member (full agenda, story cards, no
+  // excludeMembers reduction), just a different name/language. Not one
+  // of the 8 actual EGM attendees.
+  { memberId: "member-team-nl", name: "TeamNL", language: "nl", token: "5mfp9HYDPHxsIkS2ZT7M8Kb5", pincode: "9188" },
 ];
-
-const ALL_MEMBERS: SeedMember[] = [...DUMMY_MEMBERS, ...REAL_MEMBERS];
 
 async function seed() {
   const auth = getAuth();
   const db = getFirestore();
 
-  for (const member of ALL_MEMBERS) {
+  for (const member of REAL_MEMBERS) {
     await auth
       .createUser({ uid: member.memberId })
       .catch((err) => {
