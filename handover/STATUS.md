@@ -46,8 +46,16 @@ surprise along the way worth knowing before continuing:
 - `removeDummyMembers.ts` and the `package.json` script entry are new
   source files — commit these along with this doc update.
 
-**Resume at step 2 (seed the agenda)** of the runbook immediately
-below — steps 3-7 are unchanged from before this session started.
+**Step 2 (seed the agenda) is also done and verified.** Ran
+`npm run seed:agenda` against production with the same env vars —
+completed cleanly, no gotchas this time (Auth being enabled fixed the
+underlying issue, this step doesn't touch Auth anyway). Verified
+directly against Firestore: 3 `days`, 37 `sessions`, 12 `storyCards`,
+matching the seed script's own console output exactly.
+
+**Resume at step 3 (build + deploy hosting)** of the runbook
+immediately below — steps 4-7 are unchanged from before this session
+started.
 
 ## Production push runbook (steps 2-7 remaining)
 
@@ -100,11 +108,8 @@ sharing real credentials/the real link with the 8 attendees):**
    doc for the full detail (Auth had to be enabled first, Firestore
    turned out to be empty going in). 9 members verified in both
    Firestore and Auth on `sept-1e2g3m`.
-2. **Seed the agenda.** `sept-1e2g3m`'s Firestore does **not** have
-   any of this session's new content (Day 1-3 story cards, fi/pl
-   titles, the Walk the Floor change, the EVENT_END extension) — only
-   staging does. Run `npm run seed:agenda` against production with the
-   same env vars as step 1.
+2. ✅ **Seed the agenda — DONE**, see the top of this doc. 3 days, 37
+   sessions, 12 story cards verified in production Firestore.
 3. **Build + deploy hosting.** `cd web && npx vite build --mode
    production`, then from repo root:
    `npx firebase-tools deploy --only hosting:production --project sept-1e2g3m`.
