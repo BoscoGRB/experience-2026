@@ -1,9 +1,44 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-08-25, end of session (user explicitly ending
-here — "you can close the session", said they'll continue "in a short
-while" — same calendar day as the section below, just a later
-continuation, not a new day).
+**Last updated:** 2026-08-25, still going (multiple resumes the same
+calendar day — check `git log -1` for the real current HEAD).
+
+## 2026-08-25 session, continued further — custom Hosting site (⚠ deploy commands changed)
+
+**The user doesn't like `sept-1e2g3m` showing up in the app's URL** once
+production goes live. Fixed with a Firebase Hosting feature, not a
+project rename (project IDs can never be renamed): created a second
+Hosting site, **`egm-experience-2026`**, under the `sept-1e2g3m`
+project. Its URL will be `https://egm-experience-2026.web.app` — the
+default `sept-1e2g3m.web.app` site still exists (Firebase never lets
+you delete/rename the default site) but is deliberately never deployed
+to or shared, so nobody ever sees it.
+
+**⚠ This changes the hosting deploy command syntax for BOTH projects,
+not just production** — `firebase.json`'s `hosting` key is now an
+**array** of two targeted configs (`"production"` → `sept-1e2g3m`'s new
+`egm-experience-2026` site, `"staging"` → `egm-experience-staging`'s own
+default site, registered as a target too so both projects can share one
+`firebase.json`). Plain `--only hosting` no longer resolves to a single
+implicit site — every hosting deploy from now on needs the target
+suffix:
+```
+firebase deploy --only hosting:production --project sept-1e2g3m
+firebase deploy --only hosting:staging --project egm-experience-staging
+```
+(functions/firestore-rules deploy commands are unaffected — only
+hosting has targets now.) **Verified:** redeployed staging under
+`hosting:staging` successfully to the same URL, no regression; confirmed
+`egm-experience-2026.web.app` resolves (site reserved) but shows
+"Site Not Found" (nothing deployed there yet) — correct, matches the
+user's decision to hold the actual production push. See `.firebaserc`
+for the full target mapping if this needs touching again.
+
+**Not yet done:** actually deploying the app *to* `egm-experience-2026`
+— that only happens as part of the real production push (item 9),
+same as everything else that's been deliberately held.
+
+---
 
 ## 2026-08-25 session, continued — pre-production cleanup started
 
