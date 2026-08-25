@@ -146,6 +146,31 @@ existing precedent, not gitignored.
 either done or (step 7) drafted and awaiting the user's go-ahead to
 actually distribute anything.
 
+**Post-push fix, same day:** the user, testing production as TeamNL,
+saw the Visit Pass greeting say "Your day at ISS is ready" while still
+in the countdown phase — flagged as looking wrong. **Investigated: not
+a bug in the date-gating** (confirmed via a live TeamNL login that the
+countdown timer itself was present and correctly counting down to
+Sept 1-3, right below that greeting line — the screenshot the user
+saw was just cropped above it). It *was* a real, pre-existing copy
+issue though: `visitPassGreeting` was a single static string shown in
+both phases, never phase-conditional, present since the original Visit
+Pass design (predates this session) — same in every language, not
+Netherlands-specific.
+
+**Fixed**: added a new `visitPassGreetingCountdown` i18n key ("Are you
+ready, {firstName}?") in all 6 languages
+(`web/src/i18n/{en,nl,da,no,fi,pl}.json`), and `VisitPass.tsx` now
+picks between it and the existing `visitPassGreeting` based on
+`isCountdown`. Machine-translated like the rest of this app's non-en
+copy (same caveat, not native-reviewed) — Polish uses
+"gotowy/gotowa" to sidestep the gendered-adjective issue rather than
+guess a member's gender. Built, deployed to `hosting:production`
+(client-only change, no functions/rules touch needed), and verified
+live on a fresh tab logged in as TeamNL: Dutch shows "Ben je klaar,
+TeamNL?", English shows "Are you ready, TeamNL?", both immediately
+followed by the still-correct countdown timer.
+
 ## Production push runbook (steps 2-7 remaining)
 
 **Green light received 2026-08-25:** native-speaker translation review

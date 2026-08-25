@@ -126,6 +126,7 @@
   "wordSearchDutchWords": "Dutch words",
   "visitPassEyebrow": "Your personal visit pass",
   "visitPassGreeting": "Good morning, {firstName}. Your day at ISS is ready.",
+  "visitPassGreetingCountdown": "Are you ready, {firstName}?",
   "visitPassDateLabel": "Valid",
   "visitPassEnter": "Enter my day →",
   "themeToggleToDark": "Switch to dark mode",

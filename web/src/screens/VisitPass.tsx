@@ -85,7 +85,10 @@ export default function VisitPass() {
   if (!data) return null;
 
   const firstName = member?.name?.split(" ")[0] ?? "";
-  const greeting = t(lang, "visitPassGreeting").replace("{firstName}", firstName);
+  const greeting = t(lang, isCountdown ? "visitPassGreetingCountdown" : "visitPassGreeting").replace(
+    "{firstName}",
+    firstName
+  );
   const dateRange = formatEventDateRange(data.eventDates, lang);
 
   return (

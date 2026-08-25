@@ -126,6 +126,7 @@
   "wordSearchDutchWords": "Nederlandse woorden",
   "visitPassEyebrow": "Jouw persoonlijke toegangspas",
   "visitPassGreeting": "Goedemorgen, {firstName}. Je dag bij ISS is klaar.",
+  "visitPassGreetingCountdown": "Ben je klaar, {firstName}?",
   "visitPassDateLabel": "Geldig",
   "visitPassEnter": "Start mijn dag →",
   "themeToggleToDark": "Schakel naar donkere modus",
