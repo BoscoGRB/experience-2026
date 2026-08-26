@@ -1000,7 +1000,16 @@
         },
         {
           "type": "image",
-          "url": "/stories/day-1-item-02/05-celebration.jpg",
+          "url": "/stories/day-1-item-02/05-loubna.jpg",
+          "alt": "Loubna preparing coffee at the espresso machine",
+          "caption": {
+            "heading": "Meet Loubna",
+            "body": "Need a caffeine boost? Loubna's got you covered. She's the magic behind every perfect cup at De Meern. Say hi and watch her work her latte art magic!"
+          }
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-1-item-02/06-celebration.jpg",
           "alt": "The ISS team celebrating together",
           "caption": {
             "heading": "Let the fun begin!"
