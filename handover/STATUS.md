@@ -162,6 +162,36 @@ fresh session should ask rather than assume it's automatically another
 "Meet the Champions" slide, given the mid-session correction earlier
 today about standalone-card vs. append-to-existing-story.
 
+**Resolved 2026-08-26: that 2nd photo arrived and was added.** This
+time asked which story it belonged to rather than assuming (per the
+lesson above) — the user specified "Welcome to ISS HQ NL"
+(`day-1-item-02`/`day-1-start-01`), as slide 5 of what becomes 6 total
+(their counting excludes the technical duplicate-cover-slide entry —
+see the `isBannerOnly`/cover-exclusion mechanism note earlier in this
+doc; the raw Firestore array has 7 entries, 6 "browsable" ones from
+the user's perspective). Real photo of Loubna at the espresso machine,
+source `C:\Users\Natas\Downloads\alle_afbeeldingen\Story 1\foto
+1.3.1.jpeg`, processed the same way as the previous photo (`sharp`,
+rotate + resize to 1600px wide + jpeg q85, no `.trim()` — real photo,
+not an AI banner). Saved as
+`web/public/stories/day-1-item-02/05-loubna.jpg`; the old
+`05-celebration.jpg` was renamed to `06-celebration.jpg` to keep the
+folder's sequential numbering meaningful after the insert. Caption
+("Meet Loubna" / the barista blurb) supplied verbatim by the user.
+
+**This time followed the user's own explicit "staging first, approve,
+then production" instruction as two distinct steps** rather than
+deploying both immediately: built+deployed+reseeded staging, verified
+via direct Firestore check *and* a real click-through (opened the
+actual story dialog, paged to slide 5, confirmed image+caption,
+confirmed slide 6 is still "Let the fun begin!" right after) — then
+paused for the user's explicit "approved" before touching production.
+Production done the same way afterward (rebuilt in the correct mode
+this time, learned from the earlier mistake), verified via Firestore
+(7 raw entries, same order as staging) + a direct asset fetch
+confirming the image byte-matches the local file. **Both projects now
+fully consistent, this session's content work is done.**
+
 This file contains the same real credentials already committed in the
 table above — committed to the (private) repo following that same
 existing precedent, not gitignored.
