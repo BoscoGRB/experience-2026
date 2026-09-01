@@ -1,5 +1,41 @@
 # Handover — EGM Experience 2026
 
+**Last updated:** 2026-09-01 — ⚠ THE EVENT IS LIVE. Today is Day 1 of
+the real 3-day event (confirmed via a direct `getToday` check:
+`phase: "live", dayNumber: 1`). Real members are actively using
+production right now. Any change from here on is a live edit affecting
+real people in real time — verify fast, verify for real, don't
+speculate.
+
+**Live correction, same day**: Day 2's first session, "Departure from
+hotel — Taxi", moved **08:00 → 07:45** per the user (a real schedule
+change relayed to them). Given this is a pure Firestore data change
+(session `time` field only — no hosting/functions/JS involved, the
+exact same `seed:agenda` path used successfully throughout this whole
+project) and time-critical (needed before tomorrow morning, event
+already live), **pushed directly to production rather than
+staging-first** — a deliberate, reasoned exception to this session's
+usual staging-first pattern (which exists for higher-risk visual/
+layout changes, not a single well-tested data field). Verified two
+ways: direct Firestore read on `sessions/day-2-item-01`
+(`startTime: 2026-09-02T05:45:00.000Z` UTC = 07:45 CEST, correct), and
+— more importantly — a live `getToday` call as the `member-team-nl`
+(TeamNL) monitoring account confirming **today's real Day-1 members
+already see the corrected 07:45 in their "tomorrow" teaser
+(`nextDayPreview`)** right now, not just in the raw data. Used TeamNL
+specifically for this live check, not a real attendee's own
+credentials, since they may be actively using the app right now.
+Staging synced to match afterward (not urgent, just consistency).
+
+**Standing note for any further live-event session**: TeamNL
+(`member-team-nl`, pincode `9188`) is the correct account for any
+live spot-check during the actual event — never log in as one of the
+8 real attendees for testing purposes while the event is live.
+
+---
+
+## Pre-event handover (everything below predates 2026-09-01)
+
 **Last updated:** 2026-08-25, mid production push (step 1 of the
 runbook below just completed).
 
