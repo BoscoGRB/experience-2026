@@ -1443,6 +1443,36 @@
           "type": "image",
           "url": "/stories/day-3-great-time/01-cover-great-time.jpg",
           "alt": "We hope you had a great time!"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/02-kasper-anniversary-1.jpg",
+          "alt": "Kasper celebrating his 3-year anniversary as ISS Group CEO"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/03-boat-dinner-speech-1.jpg",
+          "alt": "A speech during the Amsterdam boat dinner"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/04-boat-cockpit.jpg",
+          "alt": "Steering the Amsterdam canal boat"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/05-boat-dinner-interior.jpg",
+          "alt": "The group enjoying dinner on the Amsterdam boat"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/06-kasper-anniversary-2.jpg",
+          "alt": "Kasper celebrating his 3-year anniversary as ISS Group CEO"
+        },
+        {
+          "type": "image",
+          "url": "/stories/day-3-great-time/07-boat-dinner-speech-2.jpg",
+          "alt": "A speech during the Amsterdam boat dinner"
         }
       ]
     }
