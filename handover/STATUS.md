@@ -1,11 +1,35 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-09-01 — ⚠ THE EVENT IS LIVE. Today is Day 1 of
-the real 3-day event (confirmed via a direct `getToday` check:
-`phase: "live", dayNumber: 1`). Real members are actively using
-production right now. Any change from here on is a live edit affecting
-real people in real time — verify fast, verify for real, don't
-speculate.
+**Last updated:** 2026-09-02 evening — ⚠ THE EVENT IS LIVE, currently
+Day 2. Real members are actively using production right now. Any
+change from here on is a live edit affecting real people in real
+time — verify fast, verify for real, don't speculate.
+
+## ⚠ IN PROGRESS: Day 3 recap story, staging-only, NOT YET IN PRODUCTION
+
+**"We hope you had a great time!"** (Day 3, was a single-slide banner)
+now has **6 real recap photos on staging only** (slides 2-7: Kasper's
+3-year CEO anniversary celebration ×2, Amsterdam boat dinner speeches
+×2, boat cockpit, boat dinner interior) — turning it into a full
+tappable story, `isBannerOnly` mechanism auto-handles that once slide
+count > 1, no code change needed. Sources were in `C:\Users\Natas\
+Downloads\alle_afbeeldingen\Day 3 recap fotos\`, processed the usual
+way (`sharp`, rotate + resize 1600px wide + jpeg q85), no captions per
+the user. Deployed + reseeded to **staging only**, verified via a full
+real click-through of all 6 slides in order — confirmed correct.
+
+**Deliberately NOT pushed to production yet — explicit user
+instruction.** The user is still collecting more event photos (taken
+during the real Day 1/Day 2, per the plan discussed pre-event) and
+wants to keep adding to staging as more arrive, then push the
+*complete* final set to production in one go — expected **tomorrow
+morning (2026-09-03, Day 3 itself)**, before/as Day 3 actually starts.
+**Whoever picks this up next: check with the user whether more photos
+have arrived before assuming this is ready for production** — do not
+push this partial 6-photo set to production without an explicit
+go-ahead, per their own instruction. When ready: same flow as always
+(rebuild `--mode production`, deploy `hosting:production`, reseed
+`FIREBASE_PROJECT_ID=sept-1e2g3m`, verify).
 
 **Live correction, same day**: Day 2's first session, "Departure from
 hotel — Taxi", moved **08:00 → 07:45** per the user (a real schedule
