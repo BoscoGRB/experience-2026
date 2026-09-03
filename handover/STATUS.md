@@ -1,35 +1,40 @@
 # Handover — EGM Experience 2026
 
-**Last updated:** 2026-09-02 evening — ⚠ THE EVENT IS LIVE, currently
-Day 2. Real members are actively using production right now. Any
-change from here on is a live edit affecting real people in real
-time — verify fast, verify for real, don't speculate.
+**Last updated:** 2026-09-03 morning — ⚠ THE EVENT IS LIVE, currently
+Day 3 (the final day). Real members are actively using production
+right now. Any change from here on is a live edit affecting real
+people in real time — verify fast, verify for real, don't speculate.
 
-## ⚠ IN PROGRESS: Day 3 recap story, staging-only, NOT YET IN PRODUCTION
+## Day 3 recap story — 21 real photos, LIVE IN PRODUCTION
 
-**"We hope you had a great time!"** (Day 3, was a single-slide banner)
-now has **6 real recap photos on staging only** (slides 2-7: Kasper's
-3-year CEO anniversary celebration ×2, Amsterdam boat dinner speeches
-×2, boat cockpit, boat dinner interior) — turning it into a full
-tappable story, `isBannerOnly` mechanism auto-handles that once slide
-count > 1, no code change needed. Sources were in `C:\Users\Natas\
-Downloads\alle_afbeeldingen\Day 3 recap fotos\`, processed the usual
-way (`sharp`, rotate + resize 1600px wide + jpeg q85), no captions per
-the user. Deployed + reseeded to **staging only**, verified via a full
-real click-through of all 6 slides in order — confirmed correct.
+**"We hope you had a great time!"** (Day 3's final story card) now has
+**21 real recap photos as slides 2-22** (was a single-slide banner,
+now a full 22-slide tappable story) — photos from the anniversary
+celebration/boat dinner (Day 2 evening, 6 photos) plus a second batch
+covering the EGM Q&A panel, the Amsterdam bike tour, Heineken group
+photo, AR glasses demo, several ISS HQ NL boardroom/office moments,
+and food spreads (15 photos). No captions, no specific order, per the
+user. Sources were in `C:\Users\Natas\Downloads\alle_afbeeldingen\Day
+3 recap fotos\`, processed the usual way (`sharp`, rotate + resize
+1600px wide + jpeg q85).
 
-**Deliberately NOT pushed to production yet — explicit user
-instruction.** The user is still collecting more event photos (taken
-during the real Day 1/Day 2, per the plan discussed pre-event) and
-wants to keep adding to staging as more arrive, then push the
-*complete* final set to production in one go — expected **tomorrow
-morning (2026-09-03, Day 3 itself)**, before/as Day 3 actually starts.
-**Whoever picks this up next: check with the user whether more photos
-have arrived before assuming this is ready for production** — do not
-push this partial 6-photo set to production without an explicit
-go-ahead, per their own instruction. When ready: same flow as always
-(rebuild `--mode production`, deploy `hosting:production`, reseed
-`FIREBASE_PROJECT_ID=sept-1e2g3m`, verify).
+**Pushed directly to production per explicit user instruction** (not
+staging-first this time — the user asked for production directly,
+given Day 3 was starting imminently). Verified thoroughly regardless:
+direct Firestore check (22 slides, correct order), spot-checked image
+assets (`200 image/jpeg`), and a full real click-through as the
+TeamNL monitoring account on production itself — confirmed the card
+is genuinely tappable (not stuck as a banner), opened the story
+dialog, and paged all the way through to slide 22 correctly. Staging
+synced to match afterward for consistency.
+
+**If more recap photos arrive later today**: same pattern — process
+with `sharp` into `web/public/stories/day-3-great-time/` continuing
+the numbering from `23-...`, append to the `slides` array in
+`agenda-draft.json`, rebuild+deploy+reseed. Ask the user whether they
+want staging-first or straight to production this time, since they've
+asked for both at different points this session — don't assume either
+default.
 
 **Live correction, same day**: Day 2's first session, "Departure from
 hotel — Taxi", moved **08:00 → 07:45** per the user (a real schedule
